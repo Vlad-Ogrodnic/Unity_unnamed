@@ -1,32 +1,60 @@
 # Unity Dungeon Crawler
 
-## Unity Version
-**Unity 6000.6.6f1**
+A 3D top-down roguelite dungeon crawler with an orthographic camera. Explore a procedurally assembled floor of handcrafted rooms and fight enemies using ranged and melee attacks.
 
-## About the Game
-A 3D top-down roguelite dungeon crawler (orthographic camera, twin-stick controls) where players explore procedurally assembled floors of handmade rooms and fight their way through enemies. Design: [docs/gdd/GDD.md](docs/gdd/GDD.md); plan: [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md).
+## Play the current prototype
 
-## Current Progress
-The camera system is functional but still under development and subject to further improvements.
+1. Open the project with **Unity 6000.6.6f1**.
+2. In the **Project** panel, go to `Assets → _Game → Scenes → Sandbox`.
+3. Double-click [Sandbox_M3_Floor.unity](Assets/_Game/Scenes/Sandbox/Sandbox_M3_Floor.unity), then press **Play** in the Unity toolbar.
 
-The camera currently supports:
-- **Small rooms (`RoomS`):** Automatically centers and adjusts its height to fit the room.
-- **Large rooms (`RoomB`):** Maintains the camera settings from the previous small room and follows the player when they move outside a defined area, while respecting room boundaries.
-- **Entrances:** Detect when the player enters a different room and update the camera accordingly.
-- **Transitions:** Smooth camera movement between rooms.
+`Sandbox_M3_Floor` brings together floor generation, combat, room transitions, and the minimap. Open it directly in the editor for playtesting. The current build settings still point to `SampleScene`.
 
-## Testing
-The current camera functionality can be tested in:
+To play through the handcrafted room layouts in a fixed arrangement, open [Sandbox_M3_Rooms.unity](Assets/_Game/Scenes/Sandbox/Sandbox_M3_Rooms.unity).
 
-`Assets/Scenes/TestScene`
+### Controls
 
-**Note:** Player movement, room prefabs, and `TestScene` were created exclusively to test the camera system. They are temporary testing components and should not be considered finalized gameplay features.
+| Input | Action |
+| --- | --- |
+| WASD | Move |
+| Mouse | Aim |
+| Hold left click | Fire ranged projectiles |
+| Right click | Melee attack |
+| Q | Drink a healing potion |
+| R | Restart from the death screen |
 
-## Development Status
-The camera system is still being refined. Additional adjustments and improvements may be introduced as development progresses.
+Potions are picked up automatically when you touch them, provided you have room in your inventory.
+
+## Current gameplay
+
+- The floor is generated from a seed using handcrafted room layouts.
+- Combat rooms lock when you enter and reopen after you defeat all enemies inside.
+- Three enemy types are available. Chasers pursue you, Shooters keep their distance and fire projectiles, and Chargers signal before rushing toward you.
+- Combat includes knockback, brief invulnerability after taking damage, and melee impact effects such as hit stop and screen shake.
+- The camera transitions between rooms and follows you within the bounds of larger rooms. The minimap shows your current room, visited rooms, and discovered neighbors.
+
+The current prototype covers a single floor. Multi-floor runs, a boss encounter, coins, passive items, and Forge upgrades are planned for the next milestone.
+
+## Project structure
+
+- `Assets/_Game/Scripts/Runtime/` contains the gameplay code.
+- `Assets/_Game/Scripts/Editor/` contains Unity editor tools, including the room prefab builder.
+- `Assets/_Game/Scripts/Tests/` contains EditMode and PlayMode tests.
+- `Assets/_Game/Data/` contains gameplay configuration and text-based room layouts.
+- `Assets/_Game/Prefabs/` contains the player, enemies, projectiles, pickups, and rooms.
+- `Assets/_Game/Scenes/Sandbox/` contains the gameplay and feature test scenes.
+
+## Documentation
+
+- [Game design document](docs/gdd/GDD.md)
+- [Feature plan](docs/FEATURE_PLAN.md)
+- [Code architecture](docs/ARCHITECTURE.md)
+- [Room layout format](Assets/_Game/Data/RoomLayouts/README.md)
+- [Contribution guide](CONTRIBUTING.md)
 
 ## Team Members
-- Marta Gabriela Popescu
+
+- Marta Gabriela Popescu (Team Leader)
 - Vlad Ogrodnic
 - Miruna Alexandra Vișan
 - Alexandru Morteanu
