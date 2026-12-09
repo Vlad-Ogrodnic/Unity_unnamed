@@ -7,12 +7,12 @@ namespace Game.UI
 {
     /// <summary>
     /// PROVISIONAL (M2-02), replaced by the real end screen in M4-07: when the player dies the game
-    /// stops and "Ai murit — R pentru restart" appears; R reloads the scene. Drawn with IMGUI on
+    /// stops and "You died — press R to restart" appears; R reloads the scene. Drawn with IMGUI on
     /// purpose, so it needs no UI assets.
     /// </summary>
     public sealed class ProvisionalDeathScreen : MonoBehaviour
     {
-        private const string Message = "Ai murit — R pentru restart";
+        private const string Message = "You died — press R to restart";
 
         [SerializeField] private Health _playerHealth;
         [SerializeField] private PlayerInputReader _input;
@@ -50,6 +50,9 @@ namespace Game.UI
             if (!_shown)
                 return;
 
+            // The scene loads at the end of the frame; LateUpdate still runs before that and would
+            // set the time scale back to 0, so the new scene would start frozen.
+            _shown = false;
             Time.timeScale = 1f;
             Scene scene = SceneManager.GetActiveScene();
 #if UNITY_EDITOR

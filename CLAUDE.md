@@ -63,3 +63,4 @@ If the Editor isn't reachable, ask the user to open the project in Unity (or foc
 - **Never write anything about teammates (names, assignments, deadlines) in any file** unless the user explicitly approves it.
 - **Git:** commit or push only when the user asks. Work on a branch (e.g. `feat/M1-04-ranged-attack`), never directly on `main`; changes reach `main` only through a PR. Before any push, list for the user exactly which files will be pushed and which are gitignored.
 - Talk to the user in Romanian; write code and code comments in English.
+- **All in-game text is in English** (menus, HUD, prompts, item names and descriptions). Design docs stay in Romanian.
