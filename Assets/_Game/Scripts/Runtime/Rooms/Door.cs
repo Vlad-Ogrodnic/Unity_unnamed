@@ -23,6 +23,9 @@ namespace Game.Rooms
         [Tooltip("A neighbouring room is behind this door. Set by whoever builds the floor.")]
         [SerializeField] private bool _connected;
 
+        [Tooltip("The room behind this door is the boss room. Set by whoever builds the floor.")]
+        [SerializeField] private bool _leadsToBoss;
+
         private DoorState _state = DoorState.Sealed;
 
         /// <summary>For the visual on <c>Visual</c>.</summary>
@@ -32,6 +35,7 @@ namespace Game.Rooms
         public Vector2Int Cell => _cell;
         public DoorState State => _state;
         public bool IsConnected => _connected;
+        public bool LeadsToBoss => _leadsToBoss;
 
         private void Awake()
         {
@@ -40,9 +44,10 @@ namespace Game.Rooms
         }
 
         /// <summary>Called by whoever builds the floor when a neighbouring room is behind this door.</summary>
-        public void Connect()
+        public void Connect(bool leadsToBoss = false)
         {
             _connected = true;
+            _leadsToBoss = leadsToBoss;
             SetState(DoorState.Open);
         }
 

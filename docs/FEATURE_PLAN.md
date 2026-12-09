@@ -1,6 +1,6 @@
 # Feature plan
 
-Lista de lucru pentru MVP, împărțită pe milestones, în ordinea din GDD cap. 13. Ce e încă nedecis stă în **De decis înainte de MVP**, iar ce am scos din MVP în **După MVP**, la final.
+Lista de lucru pentru MVP, împărțită pe milestones, în ordinea din GDD cap. 13. Ce am scos din MVP stă la final, în **După MVP**.
 
 **Cum se citește un task**
 - **Depinde de:** ce trebuie să fie gata înainte.
@@ -111,7 +111,7 @@ Scop: kit-ul de luptă al jucătorului din MVP și cele 3 tipuri de inamici, în
 | M2-07 | Inamicul Charger | M1-05 |
 | M2-09 | Hit stop și screen shake | M1-03 |
 
-Paralel: melee / inventar / inamici / feedback sunt independente. (M2-04 și M2-05 sunt la **De decis**, M2-08 în **După MVP**.)
+Paralel: melee / inventar / inamici / feedback sunt independente. (M2-04, M2-05 și M2-08 sunt în **După MVP**.)
 
 - [x] **M2-01 Atacul melee:** RMB, arc de ~90° spre aim (GDD: ~120°, redus după primul playtest), rază scurtă, ~3× damage-ul unui proiectil, knockback, cooldown ~0,8 s, separat de ranged. *Gata când:* lovește doar inamicii din arc, îi împinge, cooldown-ul se respectă, ranged și melee pot fi alternate. **GDD:** cap. 4, Atacul melee.
 - [x] **M2-02 Moartea jucătorului și restart (provizoriu):** la 0 HP jocul se oprește și apare un ecran simplu „Ai murit — R pentru restart”. Tasta R există doar pe acest ecran provizoriu, care se înlocuiește în M4-07. *Gata când:* restart-ul readuce room-ul la starea inițială.
@@ -147,7 +147,7 @@ Paralel: M3-01 și M3-02 sunt independente; M3-05 se poate face de un designer i
 - [x] **M3-02 Generarea layout-ului:** `FloorLayoutGenerator` cu seed, pe grid. Rooms ocupă 1×1, 2×1, 1×2 sau 2×2 celule. În M3: un start room și combat rooms (tipurile Boss, Choice, Forge vin în M4). *Gata când:* teste EditMode: toate rooms accesibile din start, exact un start room, rooms nu se suprapun, ușile leagă doar rooms vecine, același seed dă același layout. **GDD:** cap. 2, Structura unui etaj.
 - [x] **M3-03 Construirea etajului:** `FloorBuilder` instanțiază template-uri potrivite ca mărime și le leagă ușile. *Gata când:* la fiecare Play apare un etaj diferit, toate ușile duc unde trebuie.
 - [x] **M3-04 Camera între rooms și în rooms mari:** tranziție lină la intrarea într-un room nou; în rooms mai mari decât ecranul, camera urmărește jucătorul în limitele room-ului. Înlocuiește logica veche bazată pe tag-uri. **GDD:** cap. 1, Camera.
-- [~] **M3-05 Template-uri de rooms:** ~15 prefabs, în toate cele 4 mărimi, cu obstacole și puncte de spawn. Rooms se descriu ca text în `Data/RoomLayouts/` (format și reguli în README-ul de acolo) și se construiesc cu **Game → Rooms → Rebuild Room Prefabs**. Primul set: 7 rooms de luptă (1×1, 2×1, 2×2), doar cu obstacole fixe, plus un start room; scena `Sandbox_M3_Rooms` le leagă într-o buclă, ca să poată fi jucate pe rând. **Deocamdată setul ăsta ajunge** (decizie de design); restul până la ~15 se face mai târziu. Design-ul rooms depinde de bombe (vezi **De decis**), deci decizia vine înainte de setul final. Ghid scurt pentru cine face rooms noi. **GDD:** cap. 8 (de scris).
+- [~] **M3-05 Template-uri de rooms:** ~15 prefabs, în toate cele 4 mărimi, cu obstacole și puncte de spawn. Rooms se descriu ca text în `Data/RoomLayouts/` (format și reguli în README-ul de acolo) și se construiesc cu **Game → Rooms → Rebuild Room Prefabs**. Primul set: 7 rooms de luptă (1×1, 2×1, 2×2), doar cu obstacole fixe, plus un start room; scena `Sandbox_M3_Rooms` le leagă într-o buclă, ca să poată fi jucate pe rând. **Deocamdată setul ăsta ajunge** (decizie de design); restul până la ~15 se face mai târziu. Ghid scurt pentru cine face rooms noi. **GDD:** cap. 8 (de scris).
 - [x] **M3-06 Minimap:** arată rooms vizitate, room-ul curent și vecinii descoperiți. **GDD:** cap. 2.
 
 **Demo M3:** un etaj complet explorabil, cu inamici în fiecare combat room. Scena: `Sandbox_M3_Floor` (alt etaj la fiecare Play; un seed fix se pune în `FloorGenerationConfig`).
@@ -158,33 +158,40 @@ Paralel: M3-01 și M3-02 sunt independente; M3-05 se poate face de un designer i
 
 Scop: de la main menu la final de run: 3 etaje cu boss, scară, items și economie.
 
+Inventory system-ul (coins, items, `PlayerStats`), HUD-ul și main menu-ul se lucrează separat, în paralel cu M4; specificațiile lor sunt mai jos, la **Lucrate separat**. Task-urile din M4 care le folosesc (choice room, Forge, coins în HUD) se leagă de ele când sunt gata.
+
 | ID | Task | Depinde de |
 |---|---|---|
 | M4-01 | RunManager, 3 etaje și scara | M3-03 |
-| M4-02 | Coins și drop-uri | M2-03, M3-01 |
-| M4-03 | Items pasive și PlayerStats | M2-03 |
 | M4-04 | Choice room | M4-03 |
 | M4-05 | Forge | M4-02, M4-03 |
-| M4-06 | HUD | M2-03 |
-| M4-07 | Main menu, pauză, final de run | M4-01 |
+| M4-07 | Pauză și final de run | M4-01 |
 | M4-08 | Boss | M3-03 |
 | M4-09 | Damage și HP-ul inamicilor ×10 | M2 |
 
-Paralel: M4-02 / M4-03 / M4-06 / M4-08 sunt independente.
+Paralel: M4-01 / M4-08 / M4-09 sunt independente.
 
-- [ ] **M4-01 RunManager, 3 etaje și scara:** etajul se termină când ai învins boss-ul sau ai curățat toate combat rooms; atunci apare scara spre etajul următor **în ultimul room vizitat**, folosită cu F (cu prompt). După etajul 3: victorie. HP-ul, potions, coins și items se păstrează între etaje. Fără creștere de dificultate în MVP. **GDD:** cap. 2, Structura unui run.
+- [x] **M4-01 RunManager, 3 etaje și scara:** etajul se termină când ai învins boss-ul sau ai curățat toate combat rooms; atunci apare scara spre etajul următor **în ultimul room vizitat**, folosită cu F (cu prompt deasupra scării: componenta de interacțiune cu F și un prompt simplu, refolosite apoi de choice room și Forge). După etajul 3: victorie. HP-ul, potions, coins și items se păstrează între etaje. Fără creștere de dificultate în MVP. **GDD:** cap. 2, Structura unui run.
+- [ ] **M4-04 Choice room:** 3 items, alegi unul cu F, celelalte dispar; garantat pe fiecare etaj. Când stai lângă un item apar numele și efectul lui. Folosește items din M4-03. **GDD:** cap. 2.
+- [ ] **M4-05 Forge:** upgrades generice plătite cu coins, cumpărate cu F, cu prețul crescând la fiecare cumpărare: +1 HP maxim, +10% damage ranged, +10% fire rate, +10% damage melee, −10% cooldown melee, +1 potion. Room garantat pe fiecare etaj. Folosește coins (M4-02) și `PlayerStats` (M4-03). **GDD:** cap. 2.
+- [x] **M4-07 Pauză și final de run:** minimal, doar cât să ne putem plimba între ecrane la playtest. Pauză (Esc): Resume / Main menu. Final de run: „Victory” sau „You died”, etajul atins, Restart / Main menu. Înlocuiește ecranul provizoriu din M2-02. Main menu-ul (Play / Quit) se face separat.
+- [x] **M4-08 Boss „Warden”:** boss room, de obicei în cel mai îndepărtat punct față de start. Alternează un charge peste room (cu săgeata de avertizare a Charger-ului) cu un cerc de proiectile în toate direcțiile. La 50% HP: mai rapid și cheamă 2 Chasers. Are bară de viață, sus pe ecran, cât timp ești în boss room, și cam de 15–20 de ori HP-ul unui inamic obișnuit. Boss room-ul e un room 1×1 dedicat, fără alți inamici. Ușa spre boss room are un cadru roșu, iar pe minimap boss room-ul apare roșu de cum e descoperit, ca să nu intri din greșeală. **GDD:** cap. 2, cap. 6.
+- [x] **M4-09 Damage și HP-ul inamicilor ×10:** valorile interne de damage și HP ale inamicilor se înmulțesc cu 10 (proiectil 10, Chaser 30 HP), ca procentele de la items și Forge să conteze. Jucătorul nu vede diferența; HP-ul jucătorului rămâne discret (6). Se face înainte de M4-03 și M4-05.
+
+**Demo M4 = MVP:** un run complet de 3 etaje, jucabil de la main menu până la ecranul de final. Scena jocului: `Scenes/Main/Game.unity` (prima în Build Settings).
+
+---
+
+## Lucrate separat
+
+Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. Specificațiile rămân aici ca referință.
+
 - [ ] **M4-02 Coins și drop-uri:** coins doar la curățarea unui room, nu din inamici; drop-urile după config. **GDD:** cap. 2, Bucla unui room.
 - [ ] **M4-03 Items pasive și PlayerStats:** `ItemDefinition`, `StatModifier`, items pasive; teste EditMode pentru stats. Lista (nume în engleză):
   - *Stats:* **Spare Heart** (+1 HP maxim, vindecă 1), **Light Boots** (+15% viteză), **Hair Trigger** (+25% fire rate), **Scope** (+30% bătaie, +20% viteza proiectilului), **Iron Tip** (+20% damage ranged), **Heavy Gloves** (+30% damage melee), **Long Blade** (+30% rază melee), **Wide Swing** (+30° unghi melee), **Balanced Grip** (−25% cooldown melee).
   - *Comportament:* **Double Barrel** (2 proiectile în evantai, fire rate −20%), **Piercing Bolt** (proiectilele străpung primul inamic), **Ricochet** (proiectilele ricoșează o dată din pereți), **Potion Belt** (+1 la numărul maxim de potions).
-- [ ] **M4-04 Choice room:** 3 items, alegi unul cu F, celelalte dispar; garantat pe fiecare etaj. Când stai lângă un item apar numele și efectul lui. **GDD:** cap. 2.
-- [ ] **M4-05 Forge:** upgrades generice plătite cu coins, cumpărate cu F, cu prețul crescând la fiecare cumpărare: +1 HP maxim, +10% damage ranged, +10% fire rate, +10% damage melee, −10% cooldown melee, +1 potion. Room garantat pe fiecare etaj. **GDD:** cap. 2.
-- [ ] **M4-06 HUD:** HP ca bară segmentată, potions, coins, prompt-ul de interacțiune (și bombe, dacă intră). Bară de viață doar pentru boss; inamicii obișnuiți nu au bară. **GDD:** cap. 3.
-- [ ] **M4-07 Main menu, pauză, final de run:** minimal, doar cât să ne putem plimba între ecrane la playtest. Main menu: Play / Quit. Pauză (Esc): Resume / Main menu. Final de run: „Victory” sau „You died”, etajul atins, Restart / Main menu. Înlocuiește ecranul provizoriu din M2-02.
-- [ ] **M4-08 Boss „Warden”:** boss room, de obicei în cel mai îndepărtat punct față de start. Alternează un charge peste room (cu săgeata de avertizare a Charger-ului) cu un cerc de proiectile în toate direcțiile. La 50% HP: mai rapid și cheamă 2 Chasers. Are bară de viață (M4-06). **GDD:** cap. 2, cap. 6.
-- [ ] **M4-09 Damage și HP-ul inamicilor ×10:** valorile interne de damage și HP ale inamicilor se înmulțesc cu 10 (proiectil 10, Chaser 30 HP), ca procentele de la items și Forge să conteze. Jucătorul nu vede diferența; HP-ul jucătorului rămâne discret (6). Se face înainte de M4-03 și M4-05.
-
-**Demo M4 = MVP:** un run complet de 3 etaje, jucabil de la main menu până la ecranul de final.
+- [ ] **M4-06 HUD:** HP ca bară segmentată, potions, prompt-ul de interacțiune; coins când există M4-02 (și bombe, dacă intră). Inamicii obișnuiți nu au bară de viață; bara boss-ului se face în M4-08. **GDD:** cap. 3.
+- [ ] **Main menu:** Play / Quit, minimal (vezi M4-07 pentru pauză și ecranul de final).
 
 ---
 
@@ -195,17 +202,13 @@ Paralel: M4-02 / M4-03 / M4-06 / M4-08 sunt independente.
 
 ---
 
-## De decis înainte de MVP
-
-- **Bombe (M2-04) și obstacole distructibile (M2-05):** intră sau nu în MVP. Trebuie decis înainte de setul final de template-uri (M3-05), pentru că design-ul rooms depinde de bombe. Dacă intră: design-ul din GDD cap. 7, iar explozia rănește și jucătorul (decis).
-
----
-
 ## După MVP
 
 Task-urile scoase din MVP (cu ID-ul păstrat) și ideile notate. Se detaliază în task-uri când ajungem la ele.
 
 **Scoase din MVP**
+- **M2-04 Bombe** (de implementat la un moment dat, nu neapărat în MVP): design-ul din GDD cap. 7: cât e ținut E apare cercul de aterizare (limitat la distanța maximă); la eliberare bomba zboară în arc peste obstacole, cu umbră pe podea, și explodează la aterizare, lovind tot din rază, **inclusiv jucătorul**, și distrugând obstacolele distructibile. Stoc limitat, gol la start; bombele se iau automat ca pickup. *Gata când:* bomba se vede, aterizează unde arată cercul, explozia face damage în rază și declanșează hit stop / screen shake. **GDD:** cap. 7, Bombe.
+- **M2-05 Obstacole distructibile:** `DestructibleObstacle`, distrus de explozie; caracterul `X` din layout-urile de rooms devine permis. Obstacolele normale blochează mișcarea și proiectilele. **GDD:** cap. 8.
 - **M2-08 Inamicul Turret:** staționar.
 
 **Idei notate**

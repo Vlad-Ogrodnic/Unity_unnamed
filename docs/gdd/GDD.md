@@ -1,4 +1,4 @@
-<!-- Copie a GDD-ului. Versiunea principală e Google Doc-ul echipei; această copie se actualizează manual. Modificările de design se fac în Google Doc, nu aici. -->
+<!-- GDD-ul oficial al proiectului. Lead game designer-ul îl modifică direct aici, pe GitHub. -->
 
 # Game Design Document
 
@@ -87,28 +87,28 @@ Pilonii descriu experiența pe care vrem s-o ofere jocul. Sunt **ghiduri, nu reg
 
 ## Structura unui run
 
-Un run are mai multe **etaje**. Fiecare etaj se termină cu un **boss**; după ce e învins, jucătorul urcă la etajul următor. Învingerea ultimului boss înseamnă câștigarea run-ului.
+Un run are mai multe **etaje**, fiecare cu un **boss**. Un etaj se termină când jucătorul a învins boss-ul sau a curățat toate combat rooms. Atunci apare o **scară** în ultimul room vizitat; jucătorul urcă la etajul următor cu **F** (apare un prompt). Terminarea ultimului etaj înseamnă câștigarea run-ului.
 
-Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului.
+Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului. Creșterea de dificultate nu intră în MVP și **nu** se face crescând HP-ul aceluiași inamic (ar fi ciudat ca același inamic să devină mai puternic); modul exact e de decis.
 
 *Valori inițiale: 3 etaje în MVP, un run complet de ~20–30 de minute. Scope-ul pornește mic și se poate extinde ulterior.*
 
 ## Structura unui etaj
 
-Un etaj e un **grid de rooms** legate prin uși, generat la începutul etajului din rooms făcute de mână. Tipuri de rooms:
+Un etaj e un **grid de rooms** legate prin uși, generat la începutul etajului din rooms făcute de mână. Un room ocupă 1×1, 2×1, 1×2 sau 2×2 celule (detalii în cap. 8). Tipuri de rooms:
 
 - **Start room:** sigur și gol.
 - **Combat rooms (majoritatea):** inamici și obstacole.
 - **Choice room (garantat):** 3 items, dintre care jucătorul alege unul, iar celelalte dispar.
 - **Forge (garantat):** jucătorul cheltuie coins pe upgrades pentru atacul ranged sau melee și pe consumables.
-- **Merchant (nu e garantat):** face schimburi, de exemplu un item pe alt item sau HP pe un item.
-- **Boss room:** de obicei în cel mai îndepărtat punct față de start.
+- **Merchant (nu e garantat, după MVP):** face schimburi, de exemplu un item pe alt item sau HP pe un item.
+- **Boss room:** un room 1×1 dedicat, de obicei în cel mai îndepărtat punct față de start.
 
-Jucătorul explorează etajul în ce ordine vrea. Un **minimap** arată rooms vizitate și pe cele vecine descoperite.
+Jucătorul explorează etajul în ce ordine vrea. Un **minimap** arată rooms vizitate și pe cele vecine descoperite (cap. 10).
 
 ## Bucla unui room
 
-Când jucătorul intră într-un combat room nou, **ușile se închid** până sunt eliminați toți inamicii. Apoi se deschid, iar room-ul poate lăsa un drop: coins, healing sau consumables. Rooms curățate rămân sigure. Explorarea completă a etajului aduce mai multe resurse, dar costă HP și timp.
+Când jucătorul intră într-un combat room nou, **ușile se închid** până sunt eliminați toți inamicii. Apoi se deschid, iar room-ul poate lăsa un drop: coins, healing sau consumables. Inamicii nu lasă coins, doar room-ul curățat. Rooms curățate rămân sigure. Explorarea completă a etajului aduce mai multe resurse, dar costă HP și timp.
 
 *Posibil pe viitor: items care permit ieșirea dintr-un room înainte de a fi curățat.*
 
@@ -117,10 +117,10 @@ Când jucătorul intră într-un combat room nou, **ușile se închid** până s
 - **HP:** nu se regenerează automat (healing-ul e detaliat în cap. 3).
 - **Coins:** se cheltuie la Forge și se pierd la finalul run-ului.
 - **Items:** modifică atacurile, stats sau comportamentul jucătorului și se cumulează pe parcursul run-ului.
-- **Consumables:** potions și bombe, detaliate în cap. 3 și 7.
+- **Consumables:** potions și bombe (bombele după MVP), detaliate în cap. 3 și 7.
 - **Arme și armură (după MVP):** câte una din fiecare tip, detaliate în cap. 7.
 
-Tot ce are jucătorul trece la etajul următor. La moarte pierde tot, în afară de unlocks și vertical upgrades (cap. 1).
+Jucătorul începe run-ul **fără nimic în inventar**. Tot ce are trece la etajul următor. La moarte pierde tot, în afară de unlocks și vertical upgrades (cap. 1).
 
 ---
 
@@ -146,7 +146,7 @@ Valorile exacte se stabilesc la balans și stau în date configurabile, nu în c
 | Atac melee | Click dreapta |
 | Potion | Q |
 | Bombă (ții apăsat pentru țintire, eliberezi pentru aruncare) | E |
-| Interacțiune (choice room, Forge, Merchant) | F |
+| Interacțiune (choice room, Forge, Merchant, scară) | F |
 | Dash (doar dacă e deblocat) | Space |
 | Pauză | Esc |
 
@@ -165,6 +165,7 @@ Jucătorul nu se vindecă la ridicarea unui pickup, ci prin **potions** pe care 
 - poate avea **maximum 3 potions**;
 - fiecare vindecă o cantitate fixă, de exemplu 2 HP;
 - băutul e **instant** și nu încetinește jucătorul (de verificat în playtest);
+- cu HP plin nu se poate bea; un mic semnal vizual arată că n-a mers;
 - potions se găsesc ca drops și se cumpără de la Forge.
 
 ## Dash
@@ -180,14 +181,14 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 ## Atacul ranged
 
 - Cât ții apăsat click stânga, jucătorul trage automat, cam 3 proiectile pe secundă, în direcția aim-ului.
-- Proiectilele au viteză medie și bătaie limitată: dispar după aproximativ 2/3 din lățimea unui room.
+- Proiectilele au viteză medie și bătaie limitată: dispar după aproximativ jumătate din lățimea unui room.
 - Proiectilele sunt blocate de obstacole.
 - Fiecare proiectil face 1 damage, iar un inamic de bază moare din 3–4 lovituri.
 - La Forge se pot îmbunătăți damage-ul, rata de tragere, bătaia și viteza proiectilelor.
 
 ## Atacul melee
 
-- Click dreapta dă o lovitură în arc, de aproximativ 120°, în direcția aim-ului, cu rază scurtă.
+- Click dreapta dă o lovitură în arc, de aproximativ 90°, în direcția aim-ului, cu rază scurtă.
 - Face cam 3× damage-ul unui proiectil și aplică knockback.
 - Are un cooldown de aproximativ 0,8 s.
 - Melee-ul e varianta riscantă, dar puternică: trebuie să intri aproape, dar faci mult damage dintr-o dată.
@@ -202,25 +203,76 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 
 - Inamicul lovit clipește alb.
 - Lovitura melee și explozia bombei au un mic hit stop (o pauză de câteva frames) și un screen shake mic.
-- Nu afișăm cifre de damage, ca ecranul să rămână curat.
+- Nu afișăm cifre de damage, ca ecranul să rămână curat. Inamicii obișnuiți nu au bară de viață; doar boss-ul are.
 
 ---
 
 # 5. Inamici
 
-*TODO: arhetipuri de comportament, lista inamicilor, scalarea dificultății pe etaje.*
+În MVP sunt **3 tipuri de inamici**. Fiecare are un comportament ușor de citit, ca jucătorul să înțeleagă ce urmează să facă.
+
+- **Chaser:** merge direct spre jucător și ia HP la contact.
+- **Shooter:** păstrează distanța față de jucător și trage proiectile lente spre el.
+- **Charger:** stă, apoi **telegrafiază** atacul (clipește, iar o săgeată pe podea arată direcția), apoi face charge în linie dreaptă până într-un perete sau obstacol. Direcția se fixează la începutul avertizării, ca jucătorul să se poată feri.
+
+Toți inamicii iau 1 HP la contact și pot fi omorâți cu ambele atacuri.
+
+*După MVP:* un inamic staționar (turret) și alte tipuri noi. Idee de încercat: inamici care trag și în alte direcții decât spre jucător (de exemplu în jurul lor), ca lupta să se apropie de un bullet hell ușor. Scalarea dificultății pe etaje e în cap. 2.
 
 ---
 
 # 6. Bosses
 
-*TODO: rolul bosses în run, structura unui boss fight (faze, attack patterns), lista bosses.*
+Fiecare etaj are un boss, în boss room. Boss-ul are o **bară de viață** pe ecran și cam de 15–20 de ori HP-ul unui inamic obișnuit.
+
+## Warden (MVP)
+
+- Alternează un **charge** peste room, avertizat cu o săgeată pe podea (ca la Charger), cu un **cerc de proiectile** în toate direcțiile.
+- La jumătate din HP intră în **faza a doua**: devine mai rapid și cheamă 2 Chasers.
+
+## Tower (după MVP)
+
+- Stă în centrul unui room cu stâlpi și trage proiectile în spirală; stâlpii sunt acoperire.
+- Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc.
 
 ---
 
 # 7. Items și economie
 
-*TODO: tipuri de items, coins, choice room, Forge, Merchant, raritate și item pools.*
+*TODO: raritate și item pools, Merchant.*
+
+## Items pasive (MVP)
+
+Items se găsesc în choice room. Când jucătorul stă lângă un item, îi apar numele și efectul. Numele sunt în engleză, ca tot textul din joc.
+
+| Item | Efect |
+|---|---|
+| Spare Heart | +1 HP maxim, vindecă 1 HP |
+| Light Boots | +15% viteză de mișcare |
+| Hair Trigger | +25% fire rate |
+| Scope | +30% bătaie, +20% viteza proiectilului |
+| Iron Tip | +20% damage ranged |
+| Heavy Gloves | +30% damage melee |
+| Long Blade | +30% rază melee |
+| Wide Swing | +30° unghi melee |
+| Balanced Grip | −25% cooldown melee |
+| Double Barrel | 2 proiectile în evantai, fire rate −20% |
+| Piercing Bolt | proiectilele străpung primul inamic |
+| Ricochet | proiectilele ricoșează o dată din pereți |
+| Potion Belt | +1 la numărul maxim de potions |
+
+## Forge (MVP)
+
+Forge-ul vinde upgrades generice pe coins, cu **F**. Prețul unui upgrade crește de fiecare dată când e cumpărat.
+
+- +1 HP maxim
+- +10% damage ranged, +10% fire rate
+- +10% damage melee, −10% cooldown melee
+- +1 potion
+
+## Coins
+
+Coins cad la curățarea unui room (nu din inamici), se cheltuie la Forge și se pierd la finalul run-ului. Meta currency e o monedă separată (cap. 1, 9).
 
 ## Arme și armură (după MVP)
 
@@ -232,14 +284,14 @@ Jucătorul păstrează cele două atacuri din cap. 4, dar arma cu care le face s
 - **Upgrade-urile de la Forge țin de atac, nu de armă:** dacă schimbi arma, cea nouă le primește.
 - **Armura** transformă loviturile puternice (2 HP) în lovituri de 1 HP. Loviturile normale rămân de 1 HP.
 
-## Bombe (propunere, de confirmat prin playtest)
+## Bombe (după MVP; detaliile se confirmă prin playtest)
 
-Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru a distruge obstacole.
+Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru a distruge obstacole distructibile (cap. 8).
 
 - Cât timp ții tasta apăsată, pe podea apare un **cerc care arată unde va ateriza**. Cercul urmează cursorul, până la o distanță maximă.
 - Bomba e aruncată **în arc, peste obstacole și inamici**, și explodează la aterizare. Spre deosebire de atacul ranged, nu e blocată de obstacole, deci poate lovi inamicii ascunși.
 - Bomba are o **umbră pe podea**, ca să se vadă unde e, la orice unghi al camerei.
-- Explozia face damage pe zonă și distruge obstacolele din raza ei. Secret rooms nu intră în MVP.
+- Explozia face damage pe zonă, **inclusiv jucătorului**, și distruge obstacolele distructibile din raza ei. Secret rooms nu intră în MVP.
 
 *Variante de testat: o fracțiune de secundă de fuse după aterizare; items care modifică bomba (de exemplu mină sau shockwave).*
 
@@ -247,7 +299,26 @@ Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru
 
 # 8. Dungeon și level design
 
-*TODO: reguli de generare a etajelor, ghid de design pentru rooms, obstacole și elemente de mediu.*
+## Grid și rooms
+
+- Etajul e un grid de celule. Un room ocupă **1×1, 2×1, 1×2 sau 2×2** celule; o celulă are podea de 18 × 10 m, plus pereți.
+- Ușile sunt la mijlocul fiecărei laturi de celulă. Între două rooms vecine există mereu o ușă, deci etajul poate avea bucle.
+- Etajul se ramifică: un room nou atinge cel mult 2 rooms existente, ca să nu se adune grămadă.
+- În MVP un etaj are cam 8 combat rooms, plus start room, choice room, Forge și boss room (valoare de reglat).
+- În rooms mai mari decât ecranul, camera urmărește jucătorul (cap. 1).
+
+## Obstacole
+
+- **Obstacole fixe:** blochează mișcarea și proiectilele.
+- **Obstacole distructibile (după MVP, odată cu bombele):** blochează la fel, dar le distruge explozia unei bombe.
+
+## Ghid pentru rooms
+
+Rooms se descriu ca text (`Assets/_Game/Data/RoomLayouts/`, format în README-ul de acolo). Reguli pentru orice room:
+
+- intrarea în fiecare ușă e liberă;
+- orice zonă de podea se poate atinge;
+- inamicii nu încep lângă uși, ca intrarea să fie corectă.
 
 ---
 
@@ -259,7 +330,12 @@ Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru
 
 # 10. UI / UX
 
-*TODO: HUD, minimap, meniuri (main menu, pauză, unlocks), ecranul de final de run.*
+**Tot textul din joc e în engleză** (meniuri, HUD, prompts, items).
+
+- **HUD:** HP ca bară segmentată, potions, coins (bombe după MVP) și prompt-ul de interacțiune deasupra obiectelor (F). Bara de viață a boss-ului apare doar în lupta cu el.
+- **Minimap** (sus-dreapta): room-ul curent, rooms vizitate și vecinii descoperiți prin uși; restul e ascuns. *Idee:* rooms 1×1 desenate ca pătrat.
+- **Meniuri (MVP, minimale):** main menu (Play / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- *După MVP:* meniul de unlocks.
 
 **Keybinds custom (nice to have):** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
 
@@ -283,21 +359,23 @@ Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru
 
 Scopul MVP-ului e un run complet, jucabil de la început la final, cu placeholder art.
 
-- **Jucătorul:** mișcare, aim 360°, ranged, melee, HP discret cu i-frames, potions, bombe.
-- **Camera:** orthographic la 75°, încadrarea fiecărui room și tranziția între rooms.
-- **Rooms:** uși care se blochează și se deblochează, obstacole (unele distruse de bombe), aproximativ 15 template-uri făcute de mână.
-- **Etaje:** generare pe grid cu start room, combat rooms, choice room, Forge și boss room, plus minimap. 3 etaje.
-- **Inamici:** 4 arhetipuri simple: unul care te urmărește, unul care trage de la distanță, unul care face charge, unul staționar (turret).
-- **Items și economie:** coins, aproximativ 10–15 items pasive, choice room, upgrades la Forge.
-- **UI:** HUD (HP, potions, bombe, coins), main menu, pauză, ecranul de final de run.
-- **Boss:** opțional pentru MVP. Dacă nu avem timp pentru un boss, ultimul room al etajului e un room de luptă mai greu.
+- **Jucătorul:** mișcare, aim 360°, ranged, melee, HP discret cu i-frames, potions.
+- **Camera:** orthographic la 75°, încadrarea fiecărui room, urmărirea în rooms mari și tranziția între rooms.
+- **Rooms:** uși care se blochează și se deblochează, obstacole fixe, template-uri făcute de mână în 4 mărimi.
+- **Etaje:** generare pe grid cu start room, combat rooms, choice room, Forge și boss room, plus minimap și scara spre etajul următor. 3 etaje.
+- **Inamici:** 3 tipuri: Chaser, Shooter, Charger (cap. 5).
+- **Boss:** Warden, pe fiecare etaj (cap. 6).
+- **Items și economie:** coins, 13 items pasive, choice room, upgrades la Forge (cap. 7).
+- **UI:** HUD, minimap, main menu, pauză, ecranul de final de run, tot în engleză (cap. 10).
 
 ## Nice to have
 
 - Meta-progression (meta currency, unlocks), primul pe listă după MVP.
 - Merchant, dash-ul ca item.
 - Arme și armură interschimbabile (cap. 7).
-- Câte un boss pe fiecare etaj.
+- Bombe și obstacole distructibile (cap. 7, 8): de implementat la un moment dat, nu neapărat în MVP.
+- Inamici noi (de exemplu turret) și creșterea dificultății pe etaje.
+- Bosses diferiți pe etaje (de exemplu Tower, cap. 6).
 - Rooms cu mecanisme, de exemplu pressure plates care deschid ușile.
 - Keybinds custom, setarea unghiului camerei.
 - Secret rooms, mai multe personaje, hub.
@@ -310,7 +388,7 @@ Controller, multiplayer, mobile, poveste sau dialoguri.
 
 1. **Cleanup:** structura de foldere, asmdefs, Input System, scene de test.
 2. **Un room jucabil:** mișcare, aim, atacul ranged, un inamic, camera orthographic.
-3. **Lupta completă:** melee, HP și i-frames, potions, bombe, cele 4 tipuri de inamici.
+3. **Lupta completă:** melee, HP și i-frames, potions, cele 3 tipuri de inamici.
 4. **Dungeon:** componenta Room, uși, generarea etajelor, minimap.
-5. **Run complet:** coins, Forge, choice room, items, 3 etaje, ecranul de final de run (plus boss, dacă e timp).
+5. **Run complet:** 3 etaje cu scară și boss, coins, Forge, choice room, items, HUD, meniuri.
 6. **Meta-progression și polish.**

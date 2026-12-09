@@ -10,12 +10,12 @@ University team project (Unity 6000.6.6f1, URP, 3D). A top-down twin-stick **rog
 
 | File | What it is | When to read |
 |---|---|---|
-| [docs/gdd/GDD.md](docs/gdd/GDD.md) | Game design (Romanian, informal). **Source of truth for gameplay rules and starting values.** Snapshot of the team's Google Doc. | The chapter your task references |
+| [docs/gdd/GDD.md](docs/gdd/GDD.md) | Game design (Romanian, informal). **Source of truth for gameplay rules and starting values.** The official GDD, kept here on GitHub. | The chapter your task references |
 | [docs/FEATURE_PLAN.md](docs/FEATURE_PLAN.md) | Milestones and tasks with IDs, dependencies, acceptance criteria | Always: find your task here |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Folders, namespaces, systems, contracts, layers | Always, before creating any file |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, commits, PRs, prefab rules, Definition of Done | Before committing |
 
-The main GDD is a Google Doc the team edits; `docs/gdd/GDD.md` is a copy updated by hand when the user asks. Don't edit it on your own initiative. If something in it seems outdated or contradicts the user, ask.
+`docs/gdd/GDD.md` is the official GDD (there is no separate Google Doc any more). The user, as lead game designer, edits it directly. Don't edit it on your own initiative; change it only when the user asks. If something in it seems outdated or contradicts the user, ask.
 
 `docs/gdd/GDD_alternative.md` and `docs/gdd/GDD.html` are local, gitignored working files. Ignore them unless asked.
 

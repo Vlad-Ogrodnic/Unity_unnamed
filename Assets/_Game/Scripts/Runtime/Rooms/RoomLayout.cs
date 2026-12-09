@@ -11,14 +11,15 @@ namespace Game.Rooms
         Destructible,
         Chaser,
         Shooter,
-        Charger
+        Charger,
+        Warden
     }
 
     /// <summary>
     /// A room described as text. First line: <c>size: WxH</c> in cells (e.g. <c>size: 2x1</c>),
     /// then one line per row of interior tiles, north row first. Lines starting with <c>//</c> are comments.
     /// Legend: <c>.</c> floor, <c>#</c> obstacle, <c>X</c> destructible obstacle (reserved, not built yet),
-    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger. See Data/RoomLayouts/README.md.
+    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>W</c> Warden (boss). See Data/RoomLayouts/README.md.
     /// </summary>
     public sealed class RoomLayout
     {
@@ -104,6 +105,7 @@ namespace Game.Rooms
                 case 'C': return RoomTile.Chaser;
                 case 'S': return RoomTile.Shooter;
                 case 'R': return RoomTile.Charger;
+                case 'W': return RoomTile.Warden;
                 default:
                     throw new FormatException($"{name}: unknown tile '{c}' at row {row}, column {column}.");
             }

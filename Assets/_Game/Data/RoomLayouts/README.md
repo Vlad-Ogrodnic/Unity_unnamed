@@ -14,16 +14,17 @@ size: 1x1
 - Apoi câte un rând de caractere pentru fiecare rând de podea, **primul rând = nordul** (sus pe ecran). Un caracter = 1 m.
 - Mărimi: `1x1` = 18 × 10, `2x1` = 38 × 10, `1x2` = 18 × 22, `2x2` = 38 × 22 (coloane × rânduri). Pereții nu se desenează.
 - Liniile care încep cu `//` sunt comentarii.
-- Fișierele `Room_Start*.txt` sunt start rooms (fără inamici); restul sunt combat rooms. Generatorul de etaj le ia din `Data/RoomCatalog.asset`, completat automat la rebuild.
+- Fișierele `Room_Start*.txt` sunt start rooms (fără inamici), `Room_Boss*.txt` sunt boss rooms (1×1, cu boss-ul); restul sunt combat rooms. Generatorul de etaj le ia din `Data/RoomCatalog.asset`, completat automat la rebuild.
 
 | Caracter | Ce e |
 |---|---|
 | `.` | podea |
 | `#` | obstacol (blochează mișcarea și proiectilele) |
-| `X` | obstacol distructibil, **rezervat**: nu se construiește încă (bombele sunt nedecise) |
+| `X` | obstacol distructibil, **rezervat**: se construiește după M2-05 (bombe și obstacole distructibile) |
 | `C` | Chaser |
 | `S` | Shooter |
 | `R` | Charger |
+| `W` | Warden (boss) |
 
 ## Reguli (verificate de testul `RoomLayoutTests` și la rebuild)
 

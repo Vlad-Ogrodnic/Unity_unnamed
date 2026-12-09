@@ -10,14 +10,15 @@ namespace Game.Dungeon
     /// slots, and puts a new room of a random size behind it if the cells are free. A new room
     /// may touch at most <see cref="MaxTouchedRooms"/> existing rooms, which keeps floors branching
     /// instead of clumping. Every pair of neighbouring rooms gets connected by a door.
-    /// Same seed, same floor.
+    /// Optionally a 1×1 boss room is added last, as a dead end next to the room farthest from
+    /// the start (GDD ch. 2). Same seed, same floor.
     /// </summary>
     public static class FloorLayoutGenerator
     {
         public const int MaxTouchedRooms = 2;
         private const int AttemptsPerRoom = 200;
 
-        public static FloorLayout Generate(int seed, int combatRoomCount, IReadOnlyList<FloorGenerationConfig.ShapeWeight> shapes)
+        public static FloorLayout Generate(int seed, int combatRoomCount, IReadOnlyList<FloorGenerationConfig.ShapeWeight> shapes, bool addBossRoom = false)
         {
             if (combatRoomCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(combatRoomCount));
@@ -53,7 +54,73 @@ namespace Game.Dungeon
                 }
             }
 
+            if (addBossRoom)
+                AddBossRoom(rooms, occupied);
+
             return new FloorLayout(seed, rooms, Connect(rooms, occupied));
+        }
+
+        /// <summary>
+        /// Puts a 1×1 boss room behind the room farthest from the start (by doors), on a free cell
+        /// that touches no other room, so the boss room is a dead end. Tries the next farthest
+        /// rooms if there's no such cell.
+        /// </summary>
+        private static void AddBossRoom(List<PlacedRoom> rooms, Dictionary<Vector2Int, int> occupied)
+        {
+            int[] distance = DistancesFromStart(rooms, occupied);
+            var order = new List<PlacedRoom>(rooms);
+            order.Sort((a, b) => distance[b.Index].CompareTo(distance[a.Index]));
+
+            foreach (PlacedRoom from in order)
+            {
+                foreach (DoorSlot slot in DoorSlot.All(from.Size))
+                {
+                    Vector2Int cell = from.Origin + slot.Cell + DoorSlot.Offset(slot.Side);
+                    if (occupied.ContainsKey(cell) || TouchesOtherThan(cell, from.Index, occupied))
+                        continue;
+
+                    var boss = new PlacedRoom(rooms.Count, cell, Vector2Int.one, RoomType.Boss);
+                    rooms.Add(boss);
+                    occupied[cell] = boss.Index;
+                    return;
+                }
+            }
+            throw new InvalidOperationException("Couldn't place a boss room.");
+        }
+
+        private static bool TouchesOtherThan(Vector2Int cell, int allowed, Dictionary<Vector2Int, int> occupied)
+        {
+            foreach (DoorSide side in AllSides)
+            {
+                if (occupied.TryGetValue(cell + DoorSlot.Offset(side), out int other) && other != allowed)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Doors to walk through from the start room to each room (rooms touching share a door).</summary>
+        private static int[] DistancesFromStart(List<PlacedRoom> rooms, Dictionary<Vector2Int, int> occupied)
+        {
+            var distance = new int[rooms.Count];
+            for (int i = 0; i < distance.Length; i++)
+                distance[i] = -1;
+            distance[0] = 0;
+            var queue = new Queue<int>();
+            queue.Enqueue(0);
+            while (queue.Count > 0)
+            {
+                PlacedRoom room = rooms[queue.Dequeue()];
+                foreach (DoorSlot slot in DoorSlot.All(room.Size))
+                {
+                    Vector2Int next = room.Origin + slot.Cell + DoorSlot.Offset(slot.Side);
+                    if (occupied.TryGetValue(next, out int other) && distance[other] < 0)
+                    {
+                        distance[other] = distance[room.Index] + 1;
+                        queue.Enqueue(other);
+                    }
+                }
+            }
+            return distance;
         }
 
         private static DoorSlot RandomSlot(Vector2Int size, System.Random random)

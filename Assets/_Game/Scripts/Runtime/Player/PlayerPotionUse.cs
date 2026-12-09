@@ -45,6 +45,10 @@ namespace Game.Player
             return true;
         }
 
-        private void OnPotionPressed() => TryDrink();
+        private void OnPotionPressed()
+        {
+            if (!GameTime.IsFrozen)
+                TryDrink();
+        }
     }
 }

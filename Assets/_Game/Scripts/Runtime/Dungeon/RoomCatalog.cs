@@ -10,9 +10,11 @@ namespace Game.Dungeon
     {
         [SerializeField] private Room[] _startRooms = System.Array.Empty<Room>();
         [SerializeField] private Room[] _combatRooms = System.Array.Empty<Room>();
+        [SerializeField] private Room[] _bossRooms = System.Array.Empty<Room>();
 
         public IReadOnlyList<Room> StartRooms => _startRooms;
         public IReadOnlyList<Room> CombatRooms => _combatRooms;
+        public bool HasBossRoom => _bossRooms.Length > 0;
 
         public bool HasCombatRoom(Vector2Int size)
         {
@@ -27,7 +29,7 @@ namespace Game.Dungeon
         /// <summary>A random template of the given type and size (null if none).</summary>
         public Room Pick(RoomType type, Vector2Int size, System.Random random)
         {
-            Room[] source = type == RoomType.Start ? _startRooms : _combatRooms;
+            Room[] source = type == RoomType.Start ? _startRooms : type == RoomType.Boss ? _bossRooms : _combatRooms;
             var matches = new List<Room>();
             foreach (Room room in source)
             {
