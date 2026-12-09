@@ -7,7 +7,8 @@ namespace Game.Dungeon
     public enum RoomType
     {
         Start,
-        Combat
+        Combat,
+        Boss
     }
 
     /// <summary>A room placed on the floor grid. Origin is its south-west cell.</summary>

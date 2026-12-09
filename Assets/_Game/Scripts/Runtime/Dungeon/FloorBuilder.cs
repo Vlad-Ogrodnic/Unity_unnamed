@@ -30,11 +30,23 @@ namespace Game.Dungeon
 
         private void Start()
         {
-            Build(_config.FixedSeed != 0 ? _config.FixedSeed : Environment.TickCount);
+            Build(_config.FixedSeed != 0 ? _config.FixedSeed : NewSeed());
         }
 
+        /// <summary>A fresh random seed for the next floor.</summary>
+        public int NewSeed() => Environment.TickCount ^ (_lastSeed * 31 + 17);
+
+        /// <summary>Removes the current floor (if any) and builds a new one, with the player in its start room.</summary>
         public void Build(int seed)
         {
+            foreach (Room old in _rooms)
+            {
+                if (old != null)
+                    Destroy(old.gameObject);
+            }
+            _rooms.Clear();
+            _cameraRig.ResetRoom();
+
             _lastSeed = seed;
             var shapes = new List<FloorGenerationConfig.ShapeWeight>();
             foreach (FloorGenerationConfig.ShapeWeight shape in _config.Shapes)
@@ -43,7 +55,7 @@ namespace Game.Dungeon
                     shapes.Add(shape);
             }
 
-            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes);
+            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes, _config.AddBossRoom && _catalog.HasBossRoom);
             var random = new System.Random(seed);
 
             foreach (PlacedRoom placed in Layout.Rooms)
@@ -60,8 +72,10 @@ namespace Game.Dungeon
 
             foreach (RoomConnection connection in Layout.Connections)
             {
-                ConnectSide(connection.RoomA, connection.CellA, connection.SideA);
-                ConnectSide(connection.RoomB, connection.CellB, connection.SideB);
+                // Both sides of a boss door are marked, so the player sees it coming and going.
+                bool boss = Layout.Rooms[connection.RoomA].Type == RoomType.Boss || Layout.Rooms[connection.RoomB].Type == RoomType.Boss;
+                ConnectSide(connection.RoomA, connection.CellA, connection.SideA, boss);
+                ConnectSide(connection.RoomB, connection.CellB, connection.SideB, boss);
             }
 
             foreach (Room room in _rooms)
@@ -75,11 +89,11 @@ namespace Game.Dungeon
             FloorBuilt?.Invoke(Layout, _rooms);
         }
 
-        private void ConnectSide(int roomIndex, Vector2Int cell, DoorSide side)
+        private void ConnectSide(int roomIndex, Vector2Int cell, DoorSide side, bool leadsToBoss)
         {
             PlacedRoom placed = Layout.Rooms[roomIndex];
             Door door = _rooms[roomIndex].FindDoor(cell - placed.Origin, side);
-            door.Connect();
+            door.Connect(leadsToBoss);
         }
     }
 }

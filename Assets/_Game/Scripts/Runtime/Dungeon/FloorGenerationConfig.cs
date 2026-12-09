@@ -31,7 +31,11 @@ namespace Game.Dungeon
         [Tooltip("0 = a new random floor every time. Any other value always gives the same floor (for debugging).")]
         [SerializeField] private int _fixedSeed;
 
+        [Tooltip("Add a boss room (GDD ch. 2). Off only for test scenes without a boss template.")]
+        [SerializeField] private bool _addBossRoom = true;
+
         public int CombatRoomCount => _combatRoomCount;
+        public bool AddBossRoom => _addBossRoom;
         public ShapeWeight[] Shapes => _shapes;
         public int FixedSeed => _fixedSeed;
     }

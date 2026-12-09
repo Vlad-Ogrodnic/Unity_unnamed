@@ -1,3 +1,4 @@
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Feedback
@@ -6,7 +7,6 @@ namespace Game.Feedback
     public sealed class HitStop : MonoBehaviour
     {
         private float _endTime;
-        private float _previousTimeScale = 1f;
         private bool _active;
 
         public void Play(float duration)
@@ -14,14 +14,9 @@ namespace Game.Feedback
             if (duration <= 0f)
                 return;
 
-            if (!_active)
-            {
-                _previousTimeScale = Time.timeScale;
-                _active = true;
-            }
-
-            _endTime = Mathf.Max(_endTime, Time.unscaledTime + duration);
-            Time.timeScale = 0f;
+            _endTime = Mathf.Max(_active ? _endTime : 0f, Time.unscaledTime + duration);
+            _active = true;
+            GameTime.Freeze(this);
         }
 
         private void Update()
@@ -39,7 +34,7 @@ namespace Game.Feedback
         private void Stop()
         {
             _active = false;
-            Time.timeScale = _previousTimeScale;
+            GameTime.Release(this);
         }
     }
 }

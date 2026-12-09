@@ -48,6 +48,12 @@ namespace Game.Rooms
         public Vector2Int Cells => _cells;
         public IReadOnlyList<Door> Doors => _doors;
 
+        /// <summary>The room's enemies (inactive until the player enters).</summary>
+        public IReadOnlyList<Health> Enemies => _enemies;
+
+        /// <summary>Free spot near the middle of the room, for drops and the stairs.</summary>
+        public Vector3 DropPoint => _dropPoint.position;
+
         /// <summary>Walkable floor of the room, flattened to the floor plane.</summary>
         public Bounds PlayArea => Flatten(_playArea.bounds, _playArea.bounds.min.y);
 
@@ -76,9 +82,10 @@ namespace Game.Rooms
             if (health == null || health.Team != Team.Player)
                 return;
 
-            PlayerEntered?.Invoke(this, health.transform);
+            // Wake the enemies first, so listeners of PlayerEntered (e.g. the boss bar) see them ready.
             if (State == RoomState.Unvisited)
                 Activate(health.transform);
+            PlayerEntered?.Invoke(this, health.transform);
         }
 
         private void Activate(Transform player)

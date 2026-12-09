@@ -1,4 +1,5 @@
 using Game.Combat;
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Player
@@ -22,9 +23,14 @@ namespace Game.Player
 
         private void Update()
         {
-            _ranged.TriggerHeld = _input.FireHeld;
+            // No attacks while the game is paused or ended.
+            _ranged.TriggerHeld = _input.FireHeld && !GameTime.IsFrozen;
         }
 
-        private void OnMeleePressed() => _melee.TryAttack();
+        private void OnMeleePressed()
+        {
+            if (!GameTime.IsFrozen)
+                _melee.TryAttack();
+        }
     }
 }

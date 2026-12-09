@@ -61,6 +61,13 @@ namespace Game.CameraRig
             room.PlayerEntered += OnPlayerEntered;
         }
 
+        /// <summary>Forgets the current room, so the next room entered is framed instantly (new floor).</summary>
+        public void ResetRoom()
+        {
+            _hasRoom = false;
+            _transitioning = false;
+        }
+
         /// <summary>Frames a room. Both areas are boxes on the floor plane; <paramref name="focus"/> is followed in big rooms.</summary>
         public void SetRoom(Bounds playArea, Bounds roomArea, Transform focus, bool transition)
         {

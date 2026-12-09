@@ -9,7 +9,7 @@ namespace Game.Enemies
     /// Charge in a straight line until it hits a wall or obstacle → Recover → Wait.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
+    public sealed class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour, IChargeTelegraph
     {
         private enum State
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Dungeon;
 using NUnit.Framework;
 using UnityEngine;
@@ -50,6 +51,36 @@ namespace Game.Tests.EditMode
                 Assert.That(layout.RoomAt(c.CellA), Is.EqualTo(c.RoomA));
                 Assert.That(layout.RoomAt(c.CellB), Is.EqualTo(c.RoomB));
             }
+        }
+
+        [TestCaseSource(nameof(Seeds))]
+        public void BossRoom_IsA1x1DeadEnd_FarthestFromTheStart(int seed)
+        {
+            FloorLayout layout = FloorLayoutGenerator.Generate(seed, 8, Shapes, addBossRoom: true);
+
+            var bosses = layout.Rooms.Where(r => r.Type == RoomType.Boss).ToList();
+            Assert.That(bosses.Count, Is.EqualTo(1));
+            PlacedRoom boss = bosses[0];
+            Assert.That(boss.Size, Is.EqualTo(Vector2Int.one));
+            Assert.That(layout.Neighbours(boss.Index).Count, Is.EqualTo(1), "dead end");
+
+            int[] distance = Distances(layout);
+            Assert.That(distance.Max(), Is.EqualTo(distance[boss.Index]), "no room is farther than the boss room");
+        }
+
+        private static int[] Distances(FloorLayout layout)
+        {
+            var d = Enumerable.Repeat(-1, layout.Rooms.Count).ToArray();
+            d[0] = 0;
+            var queue = new Queue<int>();
+            queue.Enqueue(0);
+            while (queue.Count > 0)
+            {
+                int r = queue.Dequeue();
+                foreach (int n in layout.Neighbours(r))
+                    if (d[n] < 0) { d[n] = d[r] + 1; queue.Enqueue(n); }
+            }
+            return d;
         }
 
         [Test]

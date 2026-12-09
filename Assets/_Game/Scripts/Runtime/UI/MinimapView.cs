@@ -19,6 +19,8 @@ namespace Game.UI
         [SerializeField] private Color _visited = new Color(0.75f, 0.75f, 0.78f, 0.9f);
         [SerializeField] private Color _current = Color.white;
         [SerializeField] private Color _discovered = new Color(0.35f, 0.35f, 0.4f, 0.8f);
+        [Tooltip("The boss room once it's on the map (and not the current room).")]
+        [SerializeField] private Color _boss = new Color(0.8f, 0.12f, 0.15f, 0.9f);
         [SerializeField, Min(0f)] private float _gapPixels = 2f;
 
         private readonly List<Image> _images = new List<Image>();
@@ -100,6 +102,7 @@ namespace Game.UI
                 MinimapState.RoomVisibility visibility = _state[i];
                 _images[i].enabled = visibility != MinimapState.RoomVisibility.Hidden;
                 _images[i].color = i == _state.Current ? _current
+                    : _layout.Rooms[i].Type == RoomType.Boss ? _boss
                     : visibility == MinimapState.RoomVisibility.Visited ? _visited : _discovered;
             }
         }

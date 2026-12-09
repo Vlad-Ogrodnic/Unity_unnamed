@@ -1,5 +1,6 @@
 using Game.Enemies;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.Feedback
 {
@@ -10,7 +11,11 @@ namespace Game.Feedback
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class ChargeDirectionIndicator : MonoBehaviour
     {
-        [SerializeField] private ChargerBehaviour _charger;
+        [Tooltip("Component implementing IChargeTelegraph (a Charger or the Warden).")]
+        [FormerlySerializedAs("_charger")]
+        [SerializeField] private MonoBehaviour _source;
+
+        private IChargeTelegraph _charger;
 
         [Header("Arrow shape (visual only)")]
         [SerializeField, Min(0.1f)] private float _startOffset = 0.6f;
@@ -24,6 +29,7 @@ namespace Game.Feedback
 
         private void Awake()
         {
+            _charger = (IChargeTelegraph)_source;
             _renderer = GetComponent<MeshRenderer>();
             _mesh = BuildArrow();
             GetComponent<MeshFilter>().sharedMesh = _mesh;

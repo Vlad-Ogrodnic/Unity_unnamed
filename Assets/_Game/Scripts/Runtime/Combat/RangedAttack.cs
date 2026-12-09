@@ -55,9 +55,14 @@ namespace Game.Combat
             _nextShotTime = Time.time + 1f / _config.FireRate;
         }
 
-        private void Fire()
+        private void Fire() => FireOnce(_aim.AimDirection);
+
+        /// <summary>Fires one projectile in a given direction right now, ignoring the fire rate (e.g. a boss's ring of shots).</summary>
+        public void FireOnce(Vector3 direction)
         {
-            Vector3 direction = _aim.AimDirection;
+            direction = PlanarMath.FlattenAndNormalize(direction);
+            if (direction == Vector3.zero)
+                return;
             Vector3 origin = transform.position + Vector3.up * _config.SpawnHeight + direction * _config.SpawnOffset;
             Projectile projectile = _pool.Get(origin, Quaternion.LookRotation(direction, Vector3.up));
             projectile.Launch(direction, _config.Stats, gameObject, _release);
