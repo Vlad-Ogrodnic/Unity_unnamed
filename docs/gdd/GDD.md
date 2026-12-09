@@ -118,6 +118,9 @@ Când jucătorul intră într-un combat room nou, **ușile se închid** până s
 - **Coins:** se cheltuie la Forge și se pierd la finalul run-ului.
 - **Items:** modifică atacurile, stats sau comportamentul jucătorului și se cumulează pe parcursul run-ului.
 - **Consumables:** potions și bombe, detaliate în cap. 3 și 7.
+- **Arme și armură (după MVP):** câte una din fiecare tip, detaliate în cap. 7.
+
+Tot ce are jucătorul trece la etajul următor. La moarte pierde tot, în afară de unlocks și vertical upgrades (cap. 1).
 
 ---
 
@@ -219,6 +222,16 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 
 *TODO: tipuri de items, coins, choice room, Forge, Merchant, raritate și item pools.*
 
+## Arme și armură (după MVP)
+
+Jucătorul păstrează cele două atacuri din cap. 4, dar arma cu care le face se poate schimba. În run se găsesc **arme diferite** pentru fiecare tip de atac, plus **armuri**.
+
+- Jucătorul are **câte un slot**: o armă ranged, o armă melee și o armură. Așa, ambele atacuri sunt mereu disponibile.
+- Nu există arme de rezervă. Când iei o armă nouă, cea veche **rămâne pe jos** și o poți lua înapoi.
+- Schimbul se face cu **F**, cu prompt deasupra obiectului, pentru că înlocuiește ceva. Se poate face oricând, inclusiv în luptă.
+- **Upgrade-urile de la Forge țin de atac, nu de armă:** dacă schimbi arma, cea nouă le primește.
+- **Armura** transformă loviturile puternice (2 HP) în lovituri de 1 HP. Loviturile normale rămân de 1 HP.
+
 ## Bombe (propunere, de confirmat prin playtest)
 
 Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru a distruge obstacole.
@@ -283,6 +296,7 @@ Scopul MVP-ului e un run complet, jucabil de la început la final, cu placeholde
 
 - Meta-progression (meta currency, unlocks), primul pe listă după MVP.
 - Merchant, dash-ul ca item.
+- Arme și armură interschimbabile (cap. 7).
 - Câte un boss pe fiecare etaj.
 - Rooms cu mecanisme, de exemplu pressure plates care deschid ușile.
 - Keybinds custom, setarea unghiului camerei.
