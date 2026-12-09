@@ -182,6 +182,28 @@ Paralel: M4-01 / M4-08 / M4-09 sunt independente.
 
 ---
 
+## M5 · Bombe și al doilea boss (după MVP)
+
+Primul pas după MVP. Nu depinde de inventarul lucrat separat, cu o excepție: stocul de bombe stă în `PlayerInventory`, deci se face coordonat cu cine lucrează la inventar.
+
+| ID | Task | Depinde de |
+|---|---|---|
+| M2-04 | Bombe | M2 |
+| M2-05 | Obstacole distructibile | M2-04 |
+| M5-01 | Boss „Tower” și boss pe etaje | M4-08 |
+| M3-05 | Restul rooms (până la ~15) | M3-05 (primul set); `X` după M2-05 |
+
+Paralel: M2-04 și M5-01 sunt independente; rooms se pot face oricând.
+
+- [ ] **M2-04 Bombe:** cât e ținut E apare pe podea cercul de aterizare, care urmează cursorul până la o distanță maximă; la eliberare bomba zboară în arc peste obstacole și inamici (cam o secundă de zbor, ca inamicii să poată reacționa), cu umbră pe podea, și explodează la aterizare. Explozia lovește tot din rază, și prin obstacole: omoară orice inamic obișnuit (damage ~60), jucătorului îi ia 1 HP, îi împinge pe toți dinspre centru, cu hit stop și screen shake. Run-ul începe cu **1 bombă**; restul vin ca drop la curățarea unui room, cu șansă proprie (independentă de potion); se iau automat la atingere; stoc maxim **5**. Contorul din HUD se adaugă de cine face HUD-ul. *Gata când:* bomba aterizează unde arată cercul, explozia lovește în rază (inclusiv jucătorul), stocul respectă limitele. **GDD:** cap. 7, Bombe.
+- [ ] **M2-05 Obstacole distructibile:** `DestructibleObstacle`: blochează mișcarea și proiectilele ca un obstacol normal; e distrus de explozia unei bombe **și de charge-ul unui Charger sau al Warden-ului**. La distrugere, ~5% șansă de potion sau bombă. Caracterul `X` din layout-urile de rooms devine permis. *Gata când:* bomba și charge-ul distrug obstacolele `X`, proiectilele și melee-ul nu. **GDD:** cap. 8, Obstacole.
+- [ ] **M5-01 Boss „Tower” și boss pe etaje:** stă în centrul unui boss room 1×1 cu stâlpi (acoperire). Alternează patterns: spirală, rafală țintită spre jucător, linii (lasere) avertizate pe podea, chemarea a 1–2 Shooters (mor odată cu el). Periodic se „deschide” câteva secunde: clipește înainte, are altă culoare cât e deschis, trage la fel; doar atunci ia damage, iar melee-ul îi face dublu. Același HP ca Warden, aceeași bară de viață. La 50% HP puțin mai rapid, doar dacă rămâne echilibrat. Etajul 1 are Warden, etajul 2 Tower, etajul 3 unul dintre ei la întâmplare. *Gata când:* Tower ia damage doar deschis, melee-ul face dublu atunci, fiecare etaj are boss-ul corect. **GDD:** cap. 6.
+- [ ] **M3-05 Restul rooms:** de la primul set (7 combat rooms + start) la ~15, în toate mărimile (inclusiv 1×2), cu combinații de inamici; după M2-05 și rooms cu obstacole `X`. Se fac după ghidul din `Data/RoomLayouts/README.md` și GDD cap. 8. *Gata când:* fiecare mărime are cel puțin 2 rooms, toate trec validarea la **Rebuild Room Prefabs**. **GDD:** cap. 8.
+
+**Demo M5:** un run în care bombele deschid drumul prin obstacole `X`, iar etajul 2 are Tower.
+
+---
+
 ## Lucrate separat
 
 Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. Specificațiile rămân aici ca referință.
@@ -207,15 +229,13 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 Task-urile scoase din MVP (cu ID-ul păstrat) și ideile notate. Se detaliază în task-uri când ajungem la ele.
 
 **Scoase din MVP**
-- **M2-04 Bombe** (de implementat la un moment dat, nu neapărat în MVP): design-ul din GDD cap. 7: cât e ținut E apare cercul de aterizare (limitat la distanța maximă); la eliberare bomba zboară în arc peste obstacole, cu umbră pe podea, și explodează la aterizare, lovind tot din rază, **inclusiv jucătorul**, și distrugând obstacolele distructibile. Stoc limitat, gol la start; bombele se iau automat ca pickup. *Gata când:* bomba se vede, aterizează unde arată cercul, explozia face damage în rază și declanșează hit stop / screen shake. **GDD:** cap. 7, Bombe.
-- **M2-05 Obstacole distructibile:** `DestructibleObstacle`, distrus de explozie; caracterul `X` din layout-urile de rooms devine permis. Obstacolele normale blochează mișcarea și proiectilele. **GDD:** cap. 8.
-- **M2-08 Inamicul Turret:** staționar.
+- **M2-04 Bombe**, **M2-05 Obstacole distructibile**: mutate în M5.
+- **M2-08 Inamicul Turret:** staționar. Nu acum, poate mai târziu.
 
 **Idei notate**
-- Mai multe tipuri de inamici.
-- Al doilea boss (după MVP), **Tower**: staționar în centrul unui room cu stâlpi, trage în spirală și ia damage doar când se „deschide” periodic, iar melee-ul îi face atunci damage dublu.
+- Mai multe tipuri de inamici (vor fi necesare pentru dificultatea pe etaje; care anume, de decis).
+- Dificultatea pe etaje: rooms mai grele **și** tipuri noi de inamici pe etajele de sus (decis ca direcție); **nu** prin HP mai mare pentru același inamic; cum exact, de decis când ajungem acolo.
 - **Tot jocul e în engleză** (decis): meniuri, HUD, prompts, nume și descrieri de items.
-- Dificultatea pe etaje: **nu** prin multiplicator de HP pentru același inamic (ar fi ciudat ca același inamic să devină mai puternic). Modul exact e de decis.
 - Un item care îți dă un avantaj la run-ul următor.
 - Arme și armură interschimbabile (GDD cap. 7): câte un slot pentru armă ranged, armă melee și armură; schimb cu F, arma veche rămâne pe jos.
 - Minimap: rooms 1×1 desenate ca pătrat, nu dreptunghi.

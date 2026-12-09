@@ -89,7 +89,7 @@ Pilonii descriu experiența pe care vrem s-o ofere jocul. Sunt **ghiduri, nu reg
 
 Un run are mai multe **etaje**, fiecare cu un **boss**. Un etaj se termină când jucătorul a învins boss-ul sau a curățat toate combat rooms. Atunci apare o **scară** în ultimul room vizitat; jucătorul urcă la etajul următor cu **F** (apare un prompt). Terminarea ultimului etaj înseamnă câștigarea run-ului.
 
-Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului. Creșterea de dificultate nu intră în MVP și **nu** se face crescând HP-ul aceluiași inamic (ar fi ciudat ca același inamic să devină mai puternic); modul exact e de decis.
+Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului. Creșterea de dificultate nu intră în MVP și **nu** se face crescând HP-ul aceluiași inamic (ar fi ciudat ca același inamic să devină mai puternic). Direcția: pe etajele de sus apar **rooms mai grele** (mai mulți inamici, combinații mai grele) și **tipuri noi de inamici**; detaliile și inamicii noi se decid mai târziu.
 
 *Valori inițiale: 3 etaje în MVP, un run complet de ~20–30 de minute. Scope-ul pornește mic și se poate extinde ulterior.*
 
@@ -120,7 +120,7 @@ Când jucătorul intră într-un combat room nou, **ușile se închid** până s
 - **Consumables:** potions și bombe (bombele după MVP), detaliate în cap. 3 și 7.
 - **Arme și armură (după MVP):** câte una din fiecare tip, detaliate în cap. 7.
 
-Jucătorul începe run-ul **fără nimic în inventar**. Tot ce are trece la etajul următor. La moarte pierde tot, în afară de unlocks și vertical upgrades (cap. 1).
+Jucătorul începe run-ul **fără nimic în inventar** (după MVP, cu excepția unei bombe, cap. 7). Tot ce are trece la etajul următor. La moarte pierde tot, în afară de unlocks și vertical upgrades (cap. 1).
 
 ---
 
@@ -225,6 +225,8 @@ Toți inamicii iau 1 HP la contact și pot fi omorâți cu ambele atacuri.
 
 Fiecare etaj are un boss, în boss room. Boss-ul are o **bară de viață** pe ecran și cam de 15–20 de ori HP-ul unui inamic obișnuit.
 
+Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unul dintre ei, la întâmplare.
+
 ## Warden (MVP)
 
 - Alternează un **charge** peste room, avertizat cu o săgeată pe podea (ca la Charger), cu un **cerc de proiectile** în toate direcțiile.
@@ -232,8 +234,11 @@ Fiecare etaj are un boss, în boss room. Boss-ul are o **bară de viață** pe e
 
 ## Tower (după MVP)
 
-- Stă în centrul unui room cu stâlpi și trage proiectile în spirală; stâlpii sunt acoperire.
-- Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc.
+- Stă în centrul unui room cu stâlpi; stâlpii sunt acoperire.
+- Alternează mai multe **attack patterns**: proiectile în **spirală**, o **rafală țintită** spre jucător, **linii (lasere)** avertizate pe podea, care apoi lovesc pe toată lungimea, și **chemarea a 1–2 Shooters**. Când moare, mor și inamicii chemați.
+- Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc. Cât e deschis **trage la fel ca de obicei**.
+- Înainte să se deschidă **clipește** scurt; cât e deschis are **altă culoare**. Cât e închis, loviturile nu-i fac nimic, și se vede asta.
+- La jumătate din HP poate deveni puțin mai rapid, doar dacă lupta rămâne echilibrată (se decide la playtest).
 
 ---
 
@@ -289,11 +294,12 @@ Jucătorul păstrează cele două atacuri din cap. 4, dar arma cu care le face s
 Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru a distruge obstacole distructibile (cap. 8).
 
 - Cât timp ții tasta apăsată, pe podea apare un **cerc care arată unde va ateriza**. Cercul urmează cursorul, până la o distanță maximă.
-- Bomba e aruncată **în arc, peste obstacole și inamici**, și explodează la aterizare. Spre deosebire de atacul ranged, nu e blocată de obstacole, deci poate lovi inamicii ascunși.
+- Bomba e aruncată **în arc, peste obstacole și inamici**, și explodează la aterizare. Zborul durează destul (cam o secundă) cât inamicii să poată reacționa; altfel bomba ar fi prea puternică. Spre deosebire de atacul ranged, nu e blocată de obstacole, deci poate lovi inamicii ascunși.
 - Bomba are o **umbră pe podea**, ca să se vadă unde e, la orice unghi al camerei.
-- Explozia face damage pe zonă, **inclusiv jucătorului**, și distruge obstacolele distructibile din raza ei. Secret rooms nu intră în MVP.
+- Explozia lovește **tot ce e în rază**, inclusiv în spatele obstacolelor fixe, și îi împinge pe toți dinspre centru (knockback). Omoară dintr-o lovitură orice inamic obișnuit; jucătorului îi ia **1 HP** (jumătate de inimă). Distruge obstacolele distructibile din rază. Secret rooms nu intră în MVP.
+- Run-ul începe cu **1 bombă**, ca jucătorul să afle că există; restul vin ca drop la curățarea unui room, cu o șansă proprie (independentă de potion, pot cădea amândouă). Stoc maxim: **5**.
 
-*Variante de testat: o fracțiune de secundă de fuse după aterizare; items care modifică bomba (de exemplu mină sau shockwave).*
+*Variante de testat: items care modifică bomba (de exemplu mină sau shockwave).*
 
 ---
 
@@ -310,7 +316,7 @@ Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru
 ## Obstacole
 
 - **Obstacole fixe:** blochează mișcarea și proiectilele.
-- **Obstacole distructibile (după MVP, odată cu bombele):** blochează la fel, dar le distruge explozia unei bombe.
+- **Obstacole distructibile (după MVP, odată cu bombele):** blochează la fel, dar le distruge explozia unei bombe sau charge-ul unui Charger / Warden (îl poți păcăli să-ți deschidă drumul). Foarte rar (~5%) lasă un potion sau o bombă (coins, când există).
 
 ## Ghid pentru rooms
 
