@@ -209,5 +209,7 @@ Task-urile scoase din MVP (cu ID-ul păstrat) și ideile notate. Se detaliază �
 - Mai multe tipuri de inamici.
 - Dificultatea pe etaje: **nu** prin multiplicator de HP pentru același inamic (ar fi ciudat ca același inamic să devină mai puternic). Modul exact e de decis.
 - Un item care îți dă un avantaj la run-ul următor.
+- Arme și armură interschimbabile (GDD cap. 7): câte un slot pentru armă ranged, armă melee și armură; schimb cu F, arma veche rămâne pe jos.
+- Minimap: rooms 1×1 desenate ca pătrat, nu dreptunghi.
 
 **Din GDD cap. 13, Nice to have:** meta-progression, Merchant, dash ca item, câte un boss pe fiecare etaj, rooms cu pressure plates, keybinds custom, setarea unghiului camerei, secret rooms, personaje noi, hub.
