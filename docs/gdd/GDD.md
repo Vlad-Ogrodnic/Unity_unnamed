@@ -234,8 +234,11 @@ Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unu
 
 ## Tower (după MVP)
 
-- Stă în centrul unui room cu stâlpi și trage proiectile în spirală; stâlpii sunt acoperire.
-- Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc.
+- Stă în centrul unui room cu stâlpi; stâlpii sunt acoperire.
+- Alternează mai multe **attack patterns**: proiectile în **spirală**, o **rafală țintită** spre jucător, **linii (lasere)** avertizate pe podea, care apoi lovesc pe toată lungimea, și **chemarea a 1–2 Shooters**. Când moare, mor și inamicii chemați.
+- Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc. Cât e deschis **trage la fel ca de obicei**.
+- Înainte să se deschidă **clipește** scurt; cât e deschis are **altă culoare**. Cât e închis, loviturile nu-i fac nimic, și se vede asta.
+- La jumătate din HP poate deveni puțin mai rapid, doar dacă lupta rămâne echilibrată (se decide la playtest).
 
 ---
 
@@ -291,12 +294,12 @@ Jucătorul păstrează cele două atacuri din cap. 4, dar arma cu care le face s
 Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru a distruge obstacole distructibile (cap. 8).
 
 - Cât timp ții tasta apăsată, pe podea apare un **cerc care arată unde va ateriza**. Cercul urmează cursorul, până la o distanță maximă.
-- Bomba e aruncată **în arc, peste obstacole și inamici**, și explodează la aterizare. Spre deosebire de atacul ranged, nu e blocată de obstacole, deci poate lovi inamicii ascunși.
+- Bomba e aruncată **în arc, peste obstacole și inamici**, și explodează la aterizare. Zborul durează destul (cam o secundă) cât inamicii să poată reacționa; altfel bomba ar fi prea puternică. Spre deosebire de atacul ranged, nu e blocată de obstacole, deci poate lovi inamicii ascunși.
 - Bomba are o **umbră pe podea**, ca să se vadă unde e, la orice unghi al camerei.
-- Explozia face damage pe zonă, **inclusiv jucătorului** (1 HP, adică jumătate de inimă), și distruge obstacolele distructibile din raza ei. Secret rooms nu intră în MVP.
-- Run-ul începe cu **1 bombă**, ca jucătorul să afle că există; restul vin ca drop la curățarea unui room, cu o șansă. Stoc maxim: **5**.
+- Explozia lovește **tot ce e în rază**, inclusiv în spatele obstacolelor fixe, și îi împinge pe toți dinspre centru (knockback). Omoară dintr-o lovitură orice inamic obișnuit; jucătorului îi ia **1 HP** (jumătate de inimă). Distruge obstacolele distructibile din rază. Secret rooms nu intră în MVP.
+- Run-ul începe cu **1 bombă**, ca jucătorul să afle că există; restul vin ca drop la curățarea unui room, cu o șansă proprie (independentă de potion, pot cădea amândouă). Stoc maxim: **5**.
 
-*Variante de testat: o fracțiune de secundă de fuse după aterizare; items care modifică bomba (de exemplu mină sau shockwave).*
+*Variante de testat: items care modifică bomba (de exemplu mină sau shockwave).*
 
 ---
 
@@ -313,7 +316,7 @@ Bomba e un consumable cu stoc limitat, folosit pentru damage pe zonă și pentru
 ## Obstacole
 
 - **Obstacole fixe:** blochează mișcarea și proiectilele.
-- **Obstacole distructibile (după MVP, odată cu bombele):** blochează la fel, dar le distruge explozia unei bombe.
+- **Obstacole distructibile (după MVP, odată cu bombele):** blochează la fel, dar le distruge explozia unei bombe sau charge-ul unui Charger / Warden (îl poți păcăli să-ți deschidă drumul). Foarte rar (~5%) lasă un potion sau o bombă (coins, când există).
 
 ## Ghid pentru rooms
 
