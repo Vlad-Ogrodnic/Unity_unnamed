@@ -1,4 +1,5 @@
 
+using Game.Run;
 using UnityEngine;
 
 namespace Game.UI
@@ -35,6 +36,8 @@ namespace Game.UI
             loadGamePanel.SetActive(false);
             settingsPanel.SetActive(true);
         }
+
+        public void PlayGame() => SceneLoader.Load("Game");
 
         public void QuitGame()
         {
