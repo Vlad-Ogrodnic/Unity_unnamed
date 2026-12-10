@@ -1,12 +1,17 @@
 using Game.Enemies;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.Feedback
 {
     /// <summary>Lives on a charger's <c>Visual</c>: blinks white while the charger telegraphs its charge.</summary>
     public sealed class TelegraphBlink : MonoBehaviour
     {
-        [SerializeField] private ChargerBehaviour _charger;
+        [Tooltip("Component implementing IChargeTelegraph (a Charger or the Warden).")]
+        [FormerlySerializedAs("_charger")]
+        [SerializeField] private MonoBehaviour _source;
+
+        private IChargeTelegraph _charger;
         [SerializeField] private FeedbackConfig _config;
         [Tooltip("Renderers to affect. Empty = every renderer under this object.")]
         [SerializeField] private Renderer[] _renderers = System.Array.Empty<Renderer>();
@@ -17,6 +22,7 @@ namespace Game.Feedback
 
         private void Awake()
         {
+            _charger = (IChargeTelegraph)_source;
             _flash = new RendererFlash(TargetRenderers(), _config.HitFlashMaterial);
         }
 

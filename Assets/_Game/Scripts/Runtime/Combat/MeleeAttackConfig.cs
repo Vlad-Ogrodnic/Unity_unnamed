@@ -6,8 +6,8 @@ namespace Game.Combat
     [CreateAssetMenu(menuName = "Game/Melee Attack Config", fileName = "MeleeAttackConfig")]
     public sealed class MeleeAttackConfig : ScriptableObject
     {
-        [Tooltip("GDD: about 3x the damage of one projectile.")]
-        [SerializeField, Min(0)] private int _damage = 3;
+        [Tooltip("GDD: about 3x the damage of one projectile. Enemy HP and damage dealt to enemies are in tenths (M4-09): a projectile does 10.")]
+        [SerializeField, Min(0)] private int _damage = 30;
 
         [Tooltip("Width of the hit arc in degrees, centred on the aim (GDD: ~120; 90 after the first playtest).")]
         [SerializeField, Range(10f, 360f)] private float _arcDegrees = 90f;

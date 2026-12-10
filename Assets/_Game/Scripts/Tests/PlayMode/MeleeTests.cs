@@ -29,7 +29,7 @@ namespace Game.Tests.PlayMode
             _created.Add(config);
             _targetConfig = ScriptableObject.CreateInstance<HealthConfig>();
             _created.Add(_targetConfig);
-            SetPrivate(_targetConfig, "_maxHealth", 10);
+            SetPrivate(_targetConfig, "_maxHealth", 100);
 
             var ownerConfig = ScriptableObject.CreateInstance<HealthConfig>();
             _created.Add(ownerConfig);
@@ -71,10 +71,10 @@ namespace Game.Tests.PlayMode
             _melee.Hit += n => hits = n;
             Assert.That(_melee.TryAttack(), Is.True);
 
-            Assert.That(inFront.Current, Is.EqualTo(7));
-            Assert.That(behind.Current, Is.EqualTo(10));
-            Assert.That(ally.Current, Is.EqualTo(10));
-            Assert.That(tooFar.Current, Is.EqualTo(10));
+            Assert.That(inFront.Current, Is.EqualTo(70));
+            Assert.That(behind.Current, Is.EqualTo(100));
+            Assert.That(ally.Current, Is.EqualTo(100));
+            Assert.That(tooFar.Current, Is.EqualTo(100));
             Assert.That(hits, Is.EqualTo(1));
         }
 
@@ -86,14 +86,14 @@ namespace Game.Tests.PlayMode
 
             Assert.That(_melee.TryAttack(), Is.True);
             Assert.That(_melee.TryAttack(), Is.False);
-            Assert.That(target.Current, Is.EqualTo(7));
+            Assert.That(target.Current, Is.EqualTo(70));
 
             float end = Time.time + 0.85f;
             while (Time.time < end)
                 yield return null;
 
             Assert.That(_melee.TryAttack(), Is.True);
-            Assert.That(target.Current, Is.EqualTo(4));
+            Assert.That(target.Current, Is.EqualTo(40));
         }
 
         private Health Target(Team team, Vector3 position)

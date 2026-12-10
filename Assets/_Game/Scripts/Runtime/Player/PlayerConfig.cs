@@ -19,7 +19,11 @@ namespace Game.Player
         [Tooltip("HP restored by one potion (GDD: 2).")]
         [SerializeField, Min(1)] private int _potionHealAmount = 2;
 
+        [Tooltip("How close (m) the player must be to use something with F.")]
+        [SerializeField, Min(0.1f)] private float _interactRange = 1.6f;
+
         public float MoveSpeed => _moveSpeed;
+        public float InteractRange => _interactRange;
         public float KnockbackDuration => _knockbackDuration;
         public int MaxPotions => _maxPotions;
         public int PotionHealAmount => _potionHealAmount;

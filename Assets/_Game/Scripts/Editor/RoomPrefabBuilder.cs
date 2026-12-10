@@ -20,6 +20,7 @@ namespace Game.Editor
         private const string RoomConfigPath = "Assets/_Game/Data/RoomConfig.asset";
         private const string CatalogPath = "Assets/_Game/Data/RoomCatalog.asset";
         private const string StartRoomPrefix = "Room_Start";
+        private const string BossRoomPrefix = "Room_Boss";
         private const string MaterialFolder = "Assets/_Game/Materials";
 
         private static readonly Dictionary<RoomTile, string> EnemyPrefabs = new Dictionary<RoomTile, string>
@@ -27,6 +28,7 @@ namespace Game.Editor
             { RoomTile.Chaser, "Assets/_Game/Prefabs/Enemies/Enemy_Chaser.prefab" },
             { RoomTile.Shooter, "Assets/_Game/Prefabs/Enemies/Enemy_Shooter.prefab" },
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
+            { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
         };
 
         [MenuItem("Game/Rooms/Rebuild Room Prefabs")]
@@ -66,6 +68,7 @@ namespace Game.Editor
             SceneManager.SetActiveScene(temp);
             var startRooms = new List<Object>();
             var combatRooms = new List<Object>();
+            var bossRooms = new List<Object>();
             try
             {
                 var assets = new BuildAssets();
@@ -74,7 +77,9 @@ namespace Game.Editor
                     GameObject room = Build(layout, assets);
                     GameObject prefab = PrefabUtility.SaveAsPrefabAsset(room, $"{PrefabFolder}/{layout.Name}.prefab");
                     Object.DestroyImmediate(room);
-                    (layout.Name.StartsWith(StartRoomPrefix) ? startRooms : combatRooms).Add(prefab.GetComponent<Room>());
+                    List<Object> list = layout.Name.StartsWith(StartRoomPrefix) ? startRooms
+                        : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms : combatRooms;
+                    list.Add(prefab.GetComponent<Room>());
                 }
             }
             finally
@@ -84,15 +89,15 @@ namespace Game.Editor
                 EditorSceneManager.CloseScene(temp, true);
             }
 
-            UpdateCatalog(startRooms, combatRooms);
+            UpdateCatalog(startRooms, combatRooms, bossRooms);
             AssetDatabase.SaveAssets();
             foreach (string error in errors)
                 Debug.LogError(error);
             return layouts.Count;
         }
 
-        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: names starting with Room_Start are start rooms.</summary>
-        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms)
+        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: Room_Start* are start rooms, Room_Boss* boss rooms.</summary>
+        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms, List<Object> bossRooms)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
             if (catalog == null)
@@ -103,6 +108,7 @@ namespace Game.Editor
             var so = new SerializedObject(catalog);
             SetArray(so.FindProperty("_startRooms"), startRooms);
             SetArray(so.FindProperty("_combatRooms"), combatRooms);
+            SetArray(so.FindProperty("_bossRooms"), bossRooms);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -120,6 +126,7 @@ namespace Game.Editor
             public readonly Material Wall = Load("M_Wall");
             public readonly Material Obstacle = Load("M_Obstacle");
             public readonly Material DoorBars = Load("M_DoorBars");
+            public readonly Material Boss = Load("M_Boss");
             public readonly Dictionary<RoomTile, GameObject> Enemies = new Dictionary<RoomTile, GameObject>();
 
             public BuildAssets()
@@ -250,12 +257,34 @@ namespace Game.Editor
             GameObject wallPiece = Box("WallPiece", visual.transform, Vector3.zero, size, assets.Wall, layer, false);
             Vector3 barsSize = Vector3.Scale(size, new Vector3(slot.Side == DoorSide.North || slot.Side == DoorSide.South ? 1f : 0.4f, 1f, slot.Side == DoorSide.North || slot.Side == DoorSide.South ? 0.4f : 1f));
             GameObject bars = Box("Bars", visual.transform, Vector3.zero, barsSize, assets.DoorBars, layer, false);
+            GameObject bossFrame = BuildBossFrame(slot.Side, visual.transform, size, assets.Boss, layer);
             var doorVisual = visual.AddComponent<DoorVisual>();
             Set(doorVisual, "_door", door);
             Set(doorVisual, "_wallPiece", wallPiece);
             Set(doorVisual, "_bars", bars);
+            Set(doorVisual, "_bossFrame", bossFrame);
             bars.SetActive(false);
+            bossFrame.SetActive(false);
             return door;
+        }
+
+        /// <summary>Two red posts on the gap's edges, sticking out of the wall on both faces and above it.</summary>
+        private static GameObject BuildBossFrame(DoorSide side, Transform parent, Vector3 gapSize, Material material, int layer)
+        {
+            const float PostWidth = 0.6f, Overhang = 0.35f, ExtraHeight = 0.5f;
+            bool horizontal = side == DoorSide.North || side == DoorSide.South;
+            var frame = new GameObject("BossFrame") { layer = layer };
+            frame.transform.SetParent(parent, false);
+            float wallDepth = horizontal ? gapSize.z : gapSize.x;
+            float edge = RoomGrid.DoorWidth * 0.5f + PostWidth * 0.5f;
+            Vector3 postSize = horizontal
+                ? new Vector3(PostWidth, gapSize.y + ExtraHeight, wallDepth + Overhang * 2f)
+                : new Vector3(wallDepth + Overhang * 2f, gapSize.y + ExtraHeight, PostWidth);
+            Vector3 lift = Vector3.up * (ExtraHeight * 0.5f);
+            Vector3 along = horizontal ? Vector3.right : Vector3.forward;
+            Box("PostA", frame.transform, along * edge + lift, postSize, material, layer, false);
+            Box("PostB", frame.transform, -along * edge + lift, postSize, material, layer, false);
+            return frame;
         }
 
         private static Vector3 DoorCentre(DoorSide side, float along, float halfW, float halfD, int wall, float h)

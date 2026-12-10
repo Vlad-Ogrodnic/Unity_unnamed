@@ -43,7 +43,7 @@ namespace Game.Rooms
                 {
                     RoomTile tile = layout[x, z];
                     if (tile == RoomTile.Destructible)
-                        errors.Add($"{layout.Name}: destructible obstacle at {Describe(layout, new Vector2Int(x, z))} isn't supported yet (bombs undecided).");
+                        errors.Add($"{layout.Name}: destructible obstacle at {Describe(layout, new Vector2Int(x, z))} isn't built yet (comes with M2-05).");
 
                     if (IsEnemy(tile))
                     {
@@ -64,7 +64,7 @@ namespace Game.Rooms
         }
 
         public static bool IsEnemy(RoomTile tile) =>
-            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger;
+            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger || tile == RoomTile.Warden;
 
         private static bool IsWalkable(RoomTile tile) => tile != RoomTile.Obstacle && tile != RoomTile.Destructible;
 
