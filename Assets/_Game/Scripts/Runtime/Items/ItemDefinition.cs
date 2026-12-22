@@ -18,13 +18,17 @@ namespace Game.Items
         [Tooltip("HP restored when picked up.")]
         [SerializeField, Min(0)] private int _healOnPickup;
 
-        [Tooltip("Colour of the placeholder on its pedestal.")]
+        [Tooltip("Shown on its pedestal. Graphics only, about 0.7 m, tilted towards the camera.")]
+        [SerializeField] private GameObject _model;
+
+        [Tooltip("Colour of the placeholder on its pedestal while it has no model.")]
         [SerializeField] private Color _color = Color.white;
 
         public string DisplayName => _displayName;
         public string Description => _description;
         public IReadOnlyList<StatModifier> Modifiers => _modifiers;
         public int HealOnPickup => _healOnPickup;
+        public GameObject Model => _model;
         public Color Color => _color;
     }
 }

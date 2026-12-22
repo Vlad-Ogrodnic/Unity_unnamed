@@ -8,7 +8,7 @@ namespace Game.UI
 {
     /// <summary>
     /// The player's HP as a segmented bar, plus potions, bombs and coins (GDD ch. 10). Only listens to events.
-    /// A counter flashes when a Forge purchase fails because of it.
+    /// The icon next to each counter is part of the scene. A counter flashes when a Forge purchase fails because of it.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
@@ -92,9 +92,9 @@ namespace Game.UI
 
         private void RefreshCounters()
         {
-            _potions.text = $"Potions {_inventory.Potions}/{_inventory.MaxPotions}";
-            _bombs.text = $"Bombs {_inventory.Bombs}/{_inventory.MaxBombs}";
-            _coins.text = $"Coins {_inventory.Coins}";
+            _potions.text = $"x{_inventory.Potions}/{_inventory.MaxPotions}";
+            _bombs.text = $"x{_inventory.Bombs}/{_inventory.MaxBombs}";
+            _coins.text = $"x{_inventory.Coins}";
         }
 
         private void OnPurchaseDenied(PlayerUpgrades.DenyReason reason)
