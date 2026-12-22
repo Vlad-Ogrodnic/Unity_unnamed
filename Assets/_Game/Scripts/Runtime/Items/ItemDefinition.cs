@@ -21,7 +21,10 @@ namespace Game.Items
         [Tooltip("Potions received when picked up, as many as fit.")]
         [SerializeField, Min(0)] private int _potionsOnPickup;
 
-        [Tooltip("Colour of the placeholder on its pedestal.")]
+        [Tooltip("Shown on its pedestal. Graphics only, about 0.7 m, tilted towards the camera.")]
+        [SerializeField] private GameObject _model;
+
+        [Tooltip("Colour of the placeholder on its pedestal while it has no model.")]
         [SerializeField] private Color _color = Color.white;
 
         public string DisplayName => _displayName;
@@ -29,6 +32,7 @@ namespace Game.Items
         public IReadOnlyList<StatModifier> Modifiers => _modifiers;
         public int HealOnPickup => _healOnPickup;
         public int PotionsOnPickup => _potionsOnPickup;
+        public GameObject Model => _model;
         public Color Color => _color;
     }
 }
