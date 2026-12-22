@@ -26,6 +26,9 @@ namespace Game.Player
         /// <summary>A purchase that didn't happen, for a visual hint.</summary>
         public event Action<DenyReason> PurchaseDenied;
 
+        /// <summary>Upgrades bought this run and how many times each.</summary>
+        public IReadOnlyDictionary<ForgeUpgrade, int> Purchases => _purchases;
+
         public int PriceOf(ForgeUpgrade upgrade) => upgrade.PriceAfter(TimesBought(upgrade));
 
         public bool TryBuy(ForgeUpgrade upgrade)
