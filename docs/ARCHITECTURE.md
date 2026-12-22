@@ -41,6 +41,7 @@ Assets/_Game/
 │       ├── EditMode/       Game.Tests.EditMode.asmdef
 │       └── PlayMode/       Game.Tests.PlayMode.asmdef
 ├── Data/                   ScriptableObjects de balans (PlayerConfig, EnemyConfig_Chaser, ...)
+├── Art/, Audio/            grafica, fonturile și sunetele finale (deocamdată main menu)
 ├── Input/                  GameControls.inputactions
 ├── Prefabs/                Player, Enemies/, Projectiles/, Rooms/, Pickups/, UI/
 ├── Materials/              materialele placeholder, colorate pe categorii
@@ -121,7 +122,7 @@ public interface IDamageable
 - **`DisableOnDeath`**: la `Died` oprește componentele din listă și, opțional, tot obiectul.
 - **`PlanarMath`**: direcții pe XZ și intersecția unei raze cu podeaua. **`PhysicsLayers.CollisionMaskFor(layer)`**: masca de layers din collision matrix, ca query-urile (proiectile) să urmeze matricea fără măști duplicate în config.
 - **`IAimProvider`**: `Vector3 AimDirection` (normalizat, pe XZ) și `Vector3 AimPoint` (punctul de pe podea). Jucătorul îl implementează cu mouse-ul; inamicii care trag pot avea propria implementare. Atacurile depind doar de această interfață, deci modul de țintire se poate schimba fără a atinge armele.
-- **`IInteractable`**: `string Prompt`, `bool CanInteract(PlayerContext)`, `void Interact(PlayerContext)`.
+- **`IInteractable`**: `string Prompt` (doar acțiunea, ex. „Climb”; tasta o adaugă `InteractionPrompt`), `bool CanInteract(PlayerContext)`, `void Interact(PlayerContext)`.
 - **Pooling:** proiectilele și efectele frecvente folosesc `PrefabPool<T>` (peste `UnityEngine.Pool.ObjectPool<T>`). Cine creează pool-ul le dă instanțelor un callback de `Release`; instanțele nu știu de pool.
 - **`GameTime`**: singurul loc care oprește timpul (`Freeze(holder)` / `Release(holder)`). Hit stop, pauza și ecranul de final îl țin fiecare separat; timpul pornește doar când nu-l mai ține nimeni. Nimeni nu scrie direct `Time.timeScale`.
 - **`PlayerContext`**: ce poate accesa un `IInteractable` la jucător. Acum conține doar `GameObject`-ul jucătorului; inventarul și stats se adaugă când există (M2-03, M4-03).
@@ -133,7 +134,7 @@ public interface IDamageable
 Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă nedecise** (marcate așa), ca să fie clar unde vor sta; nu se implementează înainte de task-ul lor din [FEATURE_PLAN.md](FEATURE_PLAN.md).
 
 ### Player
-- `PlayerInputReader`: singurul loc care citește Input System. Expune valori (`Move`, `AimScreenPosition`) și evenimente (`MeleePressed`, `BombPressed/Released`, `PotionPressed`, `InteractPressed`; provizoriu `RestartPressed` pentru ecranul de moarte din M2-02, scos în M4-07). Rămâne activ după moarte. Restul componentelor nu știu de Input System.
+- `PlayerInputReader`: singurul loc care citește Input System. Expune valori (`Move`, `AimScreenPosition`) și evenimente (`MeleePressed`, `BombPressed/Released`, `PotionPressed`, `InteractPressed`; provizoriu `RestartPressed` pentru ecranul de moarte din M2-02, scos în M4-07). Rămâne activ după moarte. Restul componentelor nu știu de Input System. Excepția e `InputBindings`: numele tastelor, schimbarea lor și salvarea; `PlayerInputReader` încarcă tastele salvate la pornire.
 - `PlayerMovement`: mișcare pe Rigidbody (velocity, interpolare), viteza din `PlayerConfig`.
 - `PlayerAim` (`IAimProvider`): raycast de la mouse pe planul podelei. Primește camera prin Inspector sau `SetCamera` (de la cine creează jucătorul).
 - `PlayerInventory`: potions (max 3, gol la start), cu limite și eveniment `Changed`; logica în `InventoryState` (testat). `PlayerPotionUse` bea la Q: refuză cu HP plin sau fără potions și anunță `UseFailed` (feedback: `DeniedShake` pe `Visual`). Coins (M4-02) și stocul de bombe (M2-04) se adaugă aici.
@@ -185,6 +186,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `HitFlash` stă pe `Visual` și face flash alb când `Health` de pe root anunță damage. Așa, echipa de artă poate schimba grafica fără să atingă logica. Efectele care schimbă renderere (`HitFlash`, `InvulnerabilityBlink`, `TelegraphBlink`) primesc lista de renderere în Inspector (gol = toate din `Visual`), prin `RendererFlash`.
 - `HitStop` (unul pe scenă) oprește timpul câteva frames; `ScreenShake` stă pe cameră și rulează după rig. `ImpactFeedback` le declanșează la `MeleeAttack.Hit`. Efectele vizuale folosesc timp real (`unscaledTime`), ca să meargă și în hit stop.
 - `PauseMenu` (Esc) și `EndScreen` („Victory” / „You died”, etajul atins) sunt uGUI, în canvasul `Menus` al scenei `Game`; au nevoie de un `EventSystem` cu `InputSystemUIInputModule`. Încărcarea scenelor trece prin `SceneLoader`, care eliberează `GameTime`. `BossHealthBar` stă în HUD. Tot textul din joc e în engleză.
+- Setările din main menu (`SettingsController` audio, `GraphicsSettingsController`, `ControlsSettingsController`) se salvează în `PlayerPrefs` la Apply; Back renunță la schimbări. În Editor, rezoluția și vsync doar se țin minte; efectul se vede în build.
 - UI-ul se abonează la evenimente (`PlayerInventory.Changed`, `Health.Damaged`) și nu modifică starea jocului. UI-ul de joc e uGUI (Canvas cu `CanvasScaler` la 1920 × 1080).
 - `MinimapView` (în HUD, sus-dreapta) desenează etajul din `FloorBuilt` și se actualizează la `Room.PlayerEntered`; ce se vede decide `MinimapState` (vizitate, curent, vecini descoperiți).
 

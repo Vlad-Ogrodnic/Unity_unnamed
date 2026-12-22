@@ -340,10 +340,12 @@ Rooms se descriu ca text (`Assets/_Game/Data/RoomLayouts/`, format în README-ul
 
 - **HUD:** HP ca bară segmentată, potions, coins (bombe după MVP) și prompt-ul de interacțiune deasupra obiectelor (F). Bara de viață a boss-ului apare doar în lupta cu el.
 - **Minimap** (sus-dreapta): room-ul curent, rooms vizitate și vecinii descoperiți prin uși; restul e ascuns. *Idee:* rooms 1×1 desenate ca pătrat.
-- **Meniuri (MVP, minimale):** main menu (Play / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- **Meniuri (MVP, minimale):** main menu (Play / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
 - *După MVP:* meniul de unlocks.
 
-**Keybinds custom (nice to have):** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
+**Settings:** volum, grafică (rezoluție, fullscreen, vsync) și controale. Load Game apare în main menu, dar nu face nimic deocamdată.
+
+**Keybinds custom:** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
 
 ---
 

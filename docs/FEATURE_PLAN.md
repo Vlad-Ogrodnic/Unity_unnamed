@@ -178,7 +178,7 @@ Paralel: M4-01 / M4-08 / M4-09 sunt independente.
 - [x] **M4-08 Boss „Warden”:** boss room, de obicei în cel mai îndepărtat punct față de start. Alternează un charge peste room (cu săgeata de avertizare a Charger-ului) cu un cerc de proiectile în toate direcțiile. La 50% HP: mai rapid și cheamă 2 Chasers. Are bară de viață, sus pe ecran, cât timp ești în boss room, și cam de 15–20 de ori HP-ul unui inamic obișnuit. Boss room-ul e un room 1×1 dedicat, fără alți inamici. Ușa spre boss room are un cadru roșu, iar pe minimap boss room-ul apare roșu de cum e descoperit, ca să nu intri din greșeală. **GDD:** cap. 2, cap. 6.
 - [x] **M4-09 Damage și HP-ul inamicilor ×10:** valorile interne de damage și HP ale inamicilor se înmulțesc cu 10 (proiectil 10, Chaser 30 HP), ca procentele de la items și Forge să conteze. Jucătorul nu vede diferența; HP-ul jucătorului rămâne discret (6). Se face înainte de M4-03 și M4-05.
 
-**Demo M4 = MVP:** un run complet de 3 etaje, jucabil de la main menu până la ecranul de final. Scena jocului: `Scenes/Main/Game.unity` (prima în Build Settings).
+**Demo M4 = MVP:** un run complet de 3 etaje, jucabil de la main menu până la ecranul de final. Scena jocului: `Scenes/Main/Game.unity`; build-ul pornește din `MainMenu.unity`.
 
 ---
 
@@ -213,7 +213,7 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
   - *Stats:* **Spare Heart** (+1 HP maxim, vindecă 1), **Light Boots** (+15% viteză), **Hair Trigger** (+25% fire rate), **Scope** (+30% bătaie, +20% viteza proiectilului), **Iron Tip** (+20% damage ranged), **Heavy Gloves** (+30% damage melee), **Long Blade** (+30% rază melee), **Wide Swing** (+30° unghi melee), **Balanced Grip** (−25% cooldown melee).
   - *Comportament:* **Double Barrel** (2 proiectile în evantai, fire rate −20%), **Piercing Bolt** (proiectilele străpung primul inamic), **Ricochet** (proiectilele ricoșează o dată din pereți), **Potion Belt** (+1 la numărul maxim de potions).
 - [ ] **M4-06 HUD:** HP ca bară segmentată, potions, prompt-ul de interacțiune; coins când există M4-02 (și bombe, dacă intră). Inamicii obișnuiți nu au bară de viață; bara boss-ului se face în M4-08. **GDD:** cap. 3.
-- [ ] **Main menu:** Play / Quit, minimal (vezi M4-07 pentru pauză și ecranul de final).
+- [x] **Main menu:** Play / Quit și Settings: audio, grafică (rezoluție, fullscreen, vsync), controale cu taste care pot fi schimbate. Load Game e vizibil, dar inactiv: salvarea nu se face deocamdată.
 
 ---
 
