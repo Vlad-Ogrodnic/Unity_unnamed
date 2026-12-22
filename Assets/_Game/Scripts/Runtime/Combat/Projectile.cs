@@ -76,7 +76,7 @@ namespace Game.Combat
             {
                 _checkSpawnOverlap = false;
                 int count = Physics.OverlapSphereNonAlloc(position, _stats.Radius, OverlapBuffer, _hitMask, QueryTriggerInteraction.Ignore);
-                if (count > 0 && !TryPierce(OverlapBuffer[0]))
+                if (count > 0 && !TryPierce(PreferTarget(count)))
                 {
                     Impacted?.Invoke(position, -_direction);
                     Despawn();
@@ -103,6 +103,17 @@ namespace Game.Combat
             _remainingRange -= step;
             if (_remainingRange <= 0f)
                 Despawn();
+        }
+
+        /// <summary>Of the overlapped colliders, one that can be damaged, so a wall right behind an enemy doesn't swallow the shot.</summary>
+        private static Collider PreferTarget(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (OverlapBuffer[i].GetComponentInParent<IDamageable>() != null)
+                    return OverlapBuffer[i];
+            }
+            return OverlapBuffer[0];
         }
 
         /// <summary>The nearest thing in the way, except what was just pierced or bounced off.</summary>

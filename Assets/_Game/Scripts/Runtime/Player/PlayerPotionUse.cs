@@ -49,7 +49,7 @@ namespace Game.Player
 
         private void OnPotionPressed()
         {
-            if (!GameTime.IsFrozen)
+            if (!GameTime.BlocksInput)
                 TryDrink();
         }
     }

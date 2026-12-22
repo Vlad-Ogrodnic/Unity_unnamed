@@ -24,12 +24,12 @@ namespace Game.Player
         private void Update()
         {
             // No attacks while the game is paused or ended.
-            _ranged.TriggerHeld = _input.FireHeld && !GameTime.IsFrozen;
+            _ranged.TriggerHeld = _input.FireHeld && !GameTime.BlocksInput;
         }
 
         private void OnMeleePressed()
         {
-            if (!GameTime.IsFrozen)
+            if (!GameTime.BlocksInput)
                 _melee.TryAttack();
         }
     }

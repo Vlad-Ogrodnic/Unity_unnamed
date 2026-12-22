@@ -119,7 +119,12 @@ namespace Game.Enemies
             _body.linearVelocity = _state == State.Charge ? _chargeDirection * _config.ChargeSpeed : Vector3.zero;
         }
 
-        private void OnCollisionEnter(Collision collision)
+        private void OnCollisionEnter(Collision collision) => EndChargeAgainst(collision);
+
+        // A charge into the rock it already rests against brings no new Enter.
+        private void OnCollisionStay(Collision collision) => EndChargeAgainst(collision);
+
+        private void EndChargeAgainst(Collision collision)
         {
             if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null
                 || ChargePath.TryBreak(collision.collider))

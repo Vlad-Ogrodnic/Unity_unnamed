@@ -25,6 +25,9 @@ namespace Game.Enemies
 
         private const float HeadOnDot = -0.5f;
         private const float MinionSpawnDistance = 1.8f;
+        private const float MinionClearance = 0.45f;
+        private const float MinionDistanceToTarget = 1.5f;
+        private const float MinionAngleStep = 30f;
 
         [SerializeField] private WardenConfig _config;
         [SerializeField] private Health _health;
@@ -122,7 +125,12 @@ namespace Game.Enemies
             _body.linearVelocity = _state == State.Charge ? _chargeDirection * speed : Vector3.zero;
         }
 
-        private void OnCollisionEnter(Collision collision)
+        private void OnCollisionEnter(Collision collision) => EndChargeAgainst(collision);
+
+        // A charge into the rock it already rests against brings no new Enter.
+        private void OnCollisionStay(Collision collision) => EndChargeAgainst(collision);
+
+        private void EndChargeAgainst(Collision collision)
         {
             if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null
                 || ChargePath.TryBreak(collision.collider))
@@ -161,7 +169,7 @@ namespace Game.Enemies
             for (int i = 0; i < _config.MinionCount; i++)
             {
                 float angle = i * 360f / Mathf.Max(1, _config.MinionCount) + 90f;
-                Vector3 position = transform.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * MinionSpawnDistance;
+                Vector3 position = FindMinionSpot(angle);
                 GameObject minion = Instantiate(_config.MinionPrefab, position, Quaternion.identity, transform.parent);
                 minion.SetActive(true);
                 foreach (IEnemyBehaviour behaviour in minion.GetComponents<IEnemyBehaviour>())
@@ -169,6 +177,29 @@ namespace Game.Enemies
                 if (minion.TryGetComponent(out Health minionHealth))
                     _minions.Add(minionHealth);
             }
+        }
+
+        /// <summary>Next to the boss at the given angle, or the closest angle that is neither in a wall nor on top of the player.</summary>
+        private Vector3 FindMinionSpot(float angle)
+        {
+            for (float turn = 0f; turn <= 180f; turn += MinionAngleStep)
+            {
+                if (IsFreeForMinion(MinionSpot(angle + turn)))
+                    return MinionSpot(angle + turn);
+                if (IsFreeForMinion(MinionSpot(angle - turn)))
+                    return MinionSpot(angle - turn);
+            }
+            return MinionSpot(angle);
+        }
+
+        private Vector3 MinionSpot(float angle) =>
+            transform.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * MinionSpawnDistance;
+
+        private bool IsFreeForMinion(Vector3 spot)
+        {
+            if (_target != null && PlanarMath.Flatten(_target.position - spot).magnitude < MinionDistanceToTarget)
+                return false;
+            return !Physics.CheckSphere(spot + Vector3.up * 0.5f, MinionClearance, PhysicsLayers.ObstacleMask, QueryTriggerInteraction.Ignore);
         }
 
         private void OnDied()

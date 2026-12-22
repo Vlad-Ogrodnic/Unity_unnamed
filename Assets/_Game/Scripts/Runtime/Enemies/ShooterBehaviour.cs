@@ -28,6 +28,7 @@ namespace Game.Enemies
         private Rigidbody _body;
         private ObstacleSteering _steering;
         private State _state;
+        private float _readyTime;
 
         public Vector3 AimDirection { get; private set; } = Vector3.forward;
         public Vector3 AimPoint => _target != null ? _target.position : transform.position + AimDirection;
@@ -43,7 +44,11 @@ namespace Game.Enemies
             _steering = new ObstacleSteering(GetComponent<CapsuleCollider>().radius);
         }
 
-        private void OnEnable() => _health.Damaged += OnDamaged;
+        private void OnEnable()
+        {
+            _health.Damaged += OnDamaged;
+            _readyTime = Time.time + _config.StartDelay;
+        }
 
         private void OnDisable()
         {
@@ -63,7 +68,7 @@ namespace Game.Enemies
 
             AimDirection = PlanarMath.Direction(transform.position, _target.position, AimDirection);
             float distance = Vector3.Distance(PlanarMath.Flatten(transform.position), PlanarMath.Flatten(_target.position));
-            _ranged.TriggerHeld = distance <= _config.FireDistance;
+            _ranged.TriggerHeld = Time.time >= _readyTime && distance <= _config.FireDistance;
         }
 
         private void FixedUpdate()

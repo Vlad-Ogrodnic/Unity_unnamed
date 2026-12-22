@@ -58,7 +58,7 @@ namespace Game.Player
 
         private void OnInteractPressed()
         {
-            if (Current != null && !GameTime.IsFrozen && Current.CanInteract(_context))
+            if (Current != null && !GameTime.BlocksInput && Current.CanInteract(_context))
                 Current.Interact(_context);
         }
 
