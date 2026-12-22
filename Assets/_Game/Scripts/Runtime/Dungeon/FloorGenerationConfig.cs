@@ -34,6 +34,10 @@ namespace Game.Dungeon
         [Tooltip("Add a boss room (GDD ch. 2). Off only for test scenes without a boss template.")]
         [SerializeField] private bool _addBossRoom = true;
 
+        [Tooltip("Rooms guaranteed on every floor besides combat rooms and the boss (GDD ch. 2). Skipped without a template.")]
+        [SerializeField] private RoomType[] _specialRooms = { RoomType.Choice, RoomType.Forge };
+
+        public RoomType[] SpecialRooms => _specialRooms;
         public int CombatRoomCount => _combatRoomCount;
         public bool AddBossRoom => _addBossRoom;
         public ShapeWeight[] Shapes => _shapes;
