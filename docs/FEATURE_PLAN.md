@@ -229,6 +229,7 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [~] **R2-08 Tower și inamici noi:** Tower mai ușor, cu scut și lasere clare; Shooter redesenat; Bat, Slime, Wisp, Bomber și 9 rooms. **GDD:** cap. 5, 6. (De verificat la playtest.)
 - [~] **R2-09 Rider, Slime King, etajul 4:** boss nou pe etajul 3 (traversează room-ul dintr-o parte în alta), etaj 4 cu Slime King și 4 rooms grele. (De verificat la playtest; GDD cap. 2 și 6 de actualizat.)
 - [~] **R2-10 Inventar:** ecran pe Tab cu items, upgrades și stats; viteza jucătorului +10%. (GDD cap. 3 și 10 de actualizat.)
+- [~] **R2-11 Conținut și feedback:** 7 items pasive noi (20 în total), 12 rooms de luptă noi, numere de damage deasupra inamicilor, end screen cu rooms, damage și items. (De verificat la playtest; GDD cap. 7 și 10 de actualizat. Inamicii chemați de boși nu au încă numere de damage.)
 
 ---
 

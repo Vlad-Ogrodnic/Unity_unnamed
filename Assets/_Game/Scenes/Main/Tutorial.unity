@@ -3661,7 +3661,7 @@ MonoBehaviour:
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
-    m_HorizontalOverflow: 1
+    m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: What it does
@@ -4354,6 +4354,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1342019178}
   m_CullTransparentMesh: 1
+--- !u!1 &1354153499
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1354153501}
+  - component: {fileID: 1354153500}
+  m_Layer: 0
+  m_Name: DamageNumbers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1354153500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354153499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c5d31228ae87e54d8ef0b7bc2eefb72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Feedback.DamageNumbers
+  _config: {fileID: 11400000, guid: c70b80d96f7da524a8d8321326307d35, type: 2}
+  _floor: {fileID: 2091726026}
+  _font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  _camera: {fileID: 1705125340}
+--- !u!4 &1354153501
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354153499}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1365949247
 GameObject:
   m_ObjectHideFlags: 0
@@ -5642,6 +5690,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.UI.EndScreen
   _run: {fileID: 2041623011}
   _stats: {fileID: 2041623013}
+  _items: {fileID: 199795253}
+  _upgrades: {fileID: 1256026519}
   _player: {fileID: 1954693881}
   _config: {fileID: 11400000, guid: 0d254d8a4c3b3fa48b43529293b390c1, type: 2}
   _panel: {fileID: 1484078127}
@@ -7684,3 +7734,4 @@ SceneRoots:
   - {fileID: 1243844697}
   - {fileID: 1801200016}
   - {fileID: 1056742211}
+  - {fileID: 1354153501}
