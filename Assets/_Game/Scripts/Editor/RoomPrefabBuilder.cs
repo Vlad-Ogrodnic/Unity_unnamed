@@ -27,6 +27,8 @@ namespace Game.Editor
         private const string BossRoomPrefix = "Room_Boss";
         private const string ChoiceRoomPrefix = "Room_Choice";
         private const string ForgeRoomPrefix = "Room_Forge";
+        // Fixed rooms of the tutorial scene: built like the others, but never listed in the catalog.
+        private const string TutorialRoomPrefix = "Room_Tutorial";
         private const string PedestalPath = "Assets/_Game/Prefabs/Interactables/ItemPedestal.prefab";
         private const string ForgeStationPath = "Assets/_Game/Prefabs/Interactables/ForgeStation.prefab";
         private const string ItemCatalogPath = "Assets/_Game/Data/ItemCatalog.asset";
@@ -90,6 +92,8 @@ namespace Game.Editor
                     GameObject room = Build(layout, assets);
                     GameObject prefab = PrefabUtility.SaveAsPrefabAsset(room, $"{PrefabFolder}/{layout.Name}.prefab");
                     Object.DestroyImmediate(room);
+                    if (layout.Name.StartsWith(TutorialRoomPrefix))
+                        continue;
                     List<Object> list = layout.Name.StartsWith(StartRoomPrefix) ? startRooms
                         : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms
                         : layout.Name.StartsWith(ChoiceRoomPrefix) ? choiceRooms
@@ -177,7 +181,7 @@ namespace Game.Editor
             playArea.size = new Vector3(interior.x, 2f, interior.y);
             var room = root.AddComponent<Room>();
 
-            bool treasure = layout.Name.StartsWith(ChoiceRoomPrefix), forge = layout.Name.StartsWith(ForgeRoomPrefix);
+            bool treasure = LooksLike(layout.Name, ChoiceRoomPrefix, "_Treasure"), forge = LooksLike(layout.Name, ForgeRoomPrefix, "_Forge");
             Material ground = treasure ? assets.TreasureGround : forge ? assets.ForgeGround : assets.Ground;
             if (treasure || forge)
                 BuildMoodLight(root.transform, treasure ? assets.Treasure.color : assets.Forge.color);
@@ -397,6 +401,10 @@ namespace Game.Editor
             Box("PostB", frame.transform, -along * edge + lift, postSize, material, layer, false);
             return frame;
         }
+
+        /// <summary>True for rooms of a special type and for the tutorial room that teaches it (named by its suffix).</summary>
+        private static bool LooksLike(string roomName, string prefix, string tutorialSuffix) =>
+            roomName.StartsWith(prefix) || (roomName.StartsWith(TutorialRoomPrefix) && roomName.EndsWith(tutorialSuffix));
 
         /// <summary>A soft coloured light that sets special rooms apart.</summary>
         private static void BuildMoodLight(Transform room, Color color)

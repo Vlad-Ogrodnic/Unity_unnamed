@@ -36,6 +36,9 @@ namespace Game.Player
             InteractKeyName = _bindings.GetKeyName(BindableAction.Interact);
         }
 
+        /// <summary>Display name of the key currently bound to an action, e.g. "Q" or "LMB".</summary>
+        public string GetKeyName(BindableAction action) => _bindings.GetKeyName(action);
+
         private void OnEnable()
         {
             GameControls.GameplayActions gameplay = _controls.Gameplay;

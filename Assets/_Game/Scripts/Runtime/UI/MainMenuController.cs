@@ -14,6 +14,9 @@ namespace Game.UI
         [Tooltip("Scene loaded by Play. Must be in the build list.")]
         [SerializeField] private string _gameScene = "Game";
 
+        [Tooltip("Scene loaded by Tutorial. Must be in the build list.")]
+        [SerializeField] private string _tutorialScene = "Tutorial";
+
         private void Start()
         {
             ShowMainMenu();
@@ -41,6 +44,8 @@ namespace Game.UI
         }
 
         public void PlayGame() => SceneLoader.Load(_gameScene);
+
+        public void PlayTutorial() => SceneLoader.Load(_tutorialScene);
 
         public void QuitGame() => Application.Quit();
     }
