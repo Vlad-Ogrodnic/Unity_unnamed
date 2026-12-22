@@ -124,7 +124,7 @@ public interface IDamageable
 - **`IInteractable`**: `string Prompt`, `bool CanInteract(PlayerContext)`, `void Interact(PlayerContext)`.
 - **Pooling:** proiectilele și efectele frecvente folosesc `PrefabPool<T>` (peste `UnityEngine.Pool.ObjectPool<T>`). Cine creează pool-ul le dă instanțelor un callback de `Release`; instanțele nu știu de pool.
 - **`GameTime`**: singurul loc care oprește timpul (`Freeze(holder)` / `Release(holder)`). Hit stop, pauza și ecranul de final îl țin fiecare separat; timpul pornește doar când nu-l mai ține nimeni. Nimeni nu scrie direct `Time.timeScale`.
-- **`PlayerContext`**: ce poate accesa un `IInteractable` la jucător. Acum conține doar `GameObject`-ul jucătorului; inventarul și stats se adaugă când există (M2-03, M4-03).
+- **`PlayerContext`**: ce poate accesa un `IInteractable` la jucător: `Health`, `PlayerInventory`, `PlayerItems`, `PlayerUpgrades`.
 
 ---
 
@@ -136,13 +136,14 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `PlayerInputReader`: singurul loc care citește Input System. Expune valori (`Move`, `AimScreenPosition`) și evenimente (`MeleePressed`, `BombPressed/Released`, `PotionPressed`, `InteractPressed`; provizoriu `RestartPressed` pentru ecranul de moarte din M2-02, scos în M4-07). Rămâne activ după moarte. Restul componentelor nu știu de Input System.
 - `PlayerMovement`: mișcare pe Rigidbody (velocity, interpolare), viteza din `PlayerConfig`.
 - `PlayerAim` (`IAimProvider`): raycast de la mouse pe planul podelei. Primește camera prin Inspector sau `SetCamera` (de la cine creează jucătorul).
-- `PlayerInventory`: potions (max 3, gol la start), cu limite și eveniment `Changed`; logica în `InventoryState` (testat). `PlayerPotionUse` bea la Q: refuză cu HP plin sau fără potions și anunță `UseFailed` (feedback: `DeniedShake` pe `Visual`). Coins (M4-02) și stocul de bombe (M2-04) se adaugă aici.
+- `PlayerInventory`: potions (max 3, gol la start), cu limite și eveniment `Changed`; logica în `InventoryState` (testat). `PlayerPotionUse` bea la Q: refuză cu HP plin sau fără potions și anunță `UseFailed` (feedback: `DeniedShake` pe `Visual`). Tot aici sunt coins.
 - `PlayerInteractor`: găsește cel mai apropiat `IInteractable` (layer `Interactable`, în raza din `PlayerConfig`) și apelează `Interact` la F; `InteractionPrompt` (UI) afișează `Prompt` la `PromptPosition`.
-- `PlayerStats`: valorile curente (damage, fire rate, viteză...) = config de bază + modificatori de la items/Forge.
+- `PlayerStats` (`IStatProvider`): valorile curente = config de bază + modificatorii luați în run (`StatSheet`, C# pur, testat). Procentele aceluiași stat se adună (+20% și +10% = +30%). Atacurile primesc un `IStatProvider` opțional; inamicii nu au, deci folosesc direct config-ul.
+- `PlayerItems`: items luate în run; aplică modificatorii. `PlayerUpgrades`: cumpărăturile de la Forge (plată, preț care crește, refuz). Toate țin cât obiectul jucătorului, deci un restart începe de la zero.
 
 ### Combat
-- `RangedAttack`: trage cât timp `TriggerHeld` e true, după rata de tragere din config (mai târziu din stats); ia proiectile din pool. Nu știe de input: la jucător, `PlayerAttackInput` leagă input-ul de atacuri; un inamic care trage va seta singur `TriggerHeld`.
-- `Projectile`: se mișcă singur, verifică coliziunea cu `SphereCast` în direcția mișcării (sigur la viteze mari), lovește primul `IDamageable` sau dispare la obstacol / la bătaia maximă. Ce poate lovi vine din collision matrix pentru layer-ul lui (`PlayerProjectile` / `EnemyProjectile`). Valorile (damage, viteză, bătaie) vin ca `ProjectileStats`, construite de atac.
+- `RangedAttack`: trage cât timp `TriggerHeld` e true, după rata de tragere curentă; ia proiectile din pool. Nu știe de input: la jucător, `PlayerAttackInput` leagă input-ul de atacuri; un inamic care trage va seta singur `TriggerHeld`.
+- `Projectile`: se mișcă singur, verifică coliziunea cu `SphereCast` în direcția mișcării (sigur la viteze mari), lovește primul `IDamageable` sau dispare la obstacol / la bătaia maximă. Ce poate lovi vine din collision matrix pentru layer-ul lui (`PlayerProjectile` / `EnemyProjectile`). Poate străpunge inamici (`Pierce`) și ricoșa din obstacole (`Ricochets`). Valorile (damage, viteză, bătaie) vin ca `ProjectileStats`, construite de atac.
 - `MeleeAttack`: arc în fața aim-ului (`OverlapSphere` + `PlanarMath.IsWithinArc`), damage + knockback la toți `IDamageable` din echipa opusă, cooldown propriu. Evenimente: `Swung(direction)` pentru grafică (`MeleeSwingVisual`) și `Hit(count)` pentru hit stop și screen shake.
 - `BombThrower` + `Bomb` (M2-04, după MVP): cerc de aterizare cât e ținută tasta; zbor în arc calculat (lerp pe XZ + parabolă pe Y), umbră pe podea, explozie cu `OverlapSphere` care lovește `IDamageable` și distruge `DestructibleObstacle`.
 
@@ -158,7 +159,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `Room`: bounds (pentru cameră), lista de uși, inamicii (copii inactivi până intră jucătorul), starea (`Unvisited → Active → Cleared`), evenimentele `PlayerEntered`, `Cleared`. Collider-ul trigger al room-ului (layer `RoomTrigger`) detectează jucătorul. Când jucătorul intră într-un room necurățat: închide ușile, activează inamicii și le dă ținta prin `IEnemyBehaviour.SetTarget`; când moare ultimul: deschide ușile, dă drop-ul (`RoomConfig`).
 - `Door`: o ușă pe fiecare latură de celulă. `Sealed` (fără vecin, arată ca perete), `Open` sau `Closed`; cine construiește etajul apelează `Connect(leadsToBoss)`. Grafica e pe `Visual` (`DoorVisual`); ușile spre boss room au un cadru roșu, pe ambele părți.
 - **Layout-uri de rooms ca text** (`Data/RoomLayouts/Room_*.txt`, format în README-ul de acolo): `RoomLayout` le citește, `RoomLayoutValidator` verifică regulile (uși libere, tot room-ul accesibil, inamici departe de uși), iar unealta de editor `RoomPrefabBuilder` (**Game → Rooms → Rebuild Room Prefabs**) generează prefab-urile din `Prefabs/Rooms/`. Prefab-urile nu se editează de mână. Caracterul `X` e rezervat pentru obstacole distructibile.
-- `FloorLayoutGenerator` (C# pur, seed explicit, `System.Random`): produce un `FloorLayout` = grid de celule; fiecare room ocupă 1×1, 2×1, 1×2 sau 2×2 celule și are un tip, plus conexiunile dintre rooms vecine. Tipuri: Start, Combat, Boss, Choice, Forge (în M3 doar Start și Combat; restul în M4). Are teste EditMode (toate rooms accesibile, exact un start room, fără suprapuneri, determinism pe același seed).
+- `FloorLayoutGenerator` (C# pur, seed explicit, `System.Random`): produce un `FloorLayout` = grid de celule; fiecare room ocupă 1×1, 2×1, 1×2 sau 2×2 celule și are un tip, plus conexiunile dintre rooms vecine. Tipuri: Start, Combat, Boss, Choice, Forge. Are teste EditMode (toate rooms accesibile, exact un start room, fără suprapuneri, determinism pe același seed).
 - Generatorul crește etajul din start room: alege un room deja pus și una din ușile lui, apoi pune în spate un room de mărime aleasă după ponderile din `FloorGenerationConfig`. Un room nou poate atinge cel mult 2 rooms existente, ca etajul să se ramifice în loc să se adune grămadă. Toate perechile de rooms vecine primesc ușă între ele, deci pot apărea bucle.
 - `FloorBuilder`: transformă `FloorLayout` în scenă, alegând template-uri de mărimea potrivită din `RoomCatalog` (completat automat de rebuild-ul de rooms; layout-urile `Room_Start*` sunt start rooms). Conectează ușile, înregistrează rooms la cameră, pune jucătorul în start room și anunță `FloorBuilt`. Mărimile fără template sunt sărite.
 
@@ -170,7 +171,11 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `RoomCameraRig` ascultă `Room.PlayerEntered` (rooms din scenă prin Inspector, cele generate prin `Register`) și face o tranziție lină (`CameraConfig.RoomTransitionDuration`).
 
 ### Items, economie, run
-- `ItemDefinition` (ScriptableObject): nume, descriere, raritate, listă de `StatModifier`. Efectele mai speciale se adaugă abia când apar în listă.
+- `ItemDefinition` (`Data/Items/`): nume, descriere, listă de `StatModifier`. Și efectele speciale (evantai, străpungere, ricoșeu) sunt stats, deci un item nou e de obicei doar un asset nou, adăugat în `ItemCatalog`.
+- `ChoiceRoom`: la prima intrare alege 3 items diferite pe care jucătorul nu le are (`ItemCatalog.PickOffer`) și le pune pe `ItemPedestal`; după alegere, celelalte dispar.
+- `ForgeStation` vinde un `ForgeUpgrade` (`Data/ForgeUpgrades/`); prețul = preț de bază + pas × de câte ori a fost cumpărat. Layout-urile `Room_Choice*` (`I` = pedestal) și `Room_Forge*` (`U` = upgrade, în ordinea numelor de fișier) se construiesc ca orice room.
+- Choice room și Forge sunt adăugate de generator după boss room, ca fundături 1×1 lângă un combat room.
+- Drop-uri la curățarea unui room: `RoomConfig`, cu șansă separată pentru fiecare tip; rooms mai mari dau mai mult.
 - `Pickup`: se ia automat la atingere dacă inventarul are loc; altfel rămâne pe jos.
 - `RunManager`: etajul curent, trecerea la etajul următor, final de run (`RunEnded`: victorie / moarte). Un etaj e terminat când boss-ul e învins sau toate combat rooms sunt curățate (`FloorProgress`, testat); atunci apare `Stairs` (un `IInteractable`) la `DropPoint`-ul ultimului room vizitat. Urcarea reconstruiește etajul prin `FloorBuilder.Build`, cu același jucător (HP, potions etc. se păstrează).
 - Generatorul adaugă boss room-ul (1×1) ca fundătură lângă room-ul cel mai îndepărtat de start. Layout-urile `Room_Boss*` sunt boss rooms; caracterul `W` e Warden-ul.
@@ -186,6 +191,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `HitStop` (unul pe scenă) oprește timpul câteva frames; `ScreenShake` stă pe cameră și rulează după rig. `ImpactFeedback` le declanșează la `MeleeAttack.Hit`. Efectele vizuale folosesc timp real (`unscaledTime`), ca să meargă și în hit stop.
 - `PauseMenu` (Esc) și `EndScreen` („Victory” / „You died”, etajul atins) sunt uGUI, în canvasul `Menus` al scenei `Game`; au nevoie de un `EventSystem` cu `InputSystemUIInputModule`. Încărcarea scenelor trece prin `SceneLoader`, care eliberează `GameTime`. `BossHealthBar` stă în HUD. Tot textul din joc e în engleză.
 - UI-ul se abonează la evenimente (`PlayerInventory.Changed`, `Health.Damaged`) și nu modifică starea jocului. UI-ul de joc e uGUI (Canvas cu `CanvasScaler` la 1920 × 1080).
+- `HudView`: HP ca bară segmentată, potions, coins; un contor clipește roșu când o cumpărătură e refuzată din cauza lui.
 - `MinimapView` (în HUD, sus-dreapta) desenează etajul din `FloorBuilt` și se actualizează la `Room.PlayerEntered`; ce se vede decide `MinimapState` (vizitate, curent, vecini descoperiți).
 
 ---
