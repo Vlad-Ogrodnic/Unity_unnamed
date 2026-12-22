@@ -11,6 +11,7 @@ namespace Game.Player
     {
         [SerializeField] private PlayerStats _stats;
         [SerializeField] private Health _health;
+        [SerializeField] private PlayerInventory _inventory;
 
         private readonly List<ItemDefinition> _owned = new List<ItemDefinition>();
 
@@ -22,8 +23,10 @@ namespace Game.Player
         {
             _owned.Add(item);
             _stats.Apply(item.Modifiers);
-            // After the modifiers, so an item that raises max HP can fill the new HP.
+            // After the modifiers, so an item that raises a limit can also fill it.
             _health.Heal(item.HealOnPickup);
+            for (int i = 0; i < item.PotionsOnPickup && _inventory.HasRoomForPotion; i++)
+                _inventory.TryAddPotions(1);
             Taken?.Invoke(item);
         }
     }

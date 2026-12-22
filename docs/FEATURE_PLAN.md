@@ -211,7 +211,7 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [x] **M4-02 Coins și drop-uri:** coins doar la curățarea unui room, nu din inamici, cu o șansă; rooms mai mari dau mai mult. Valorile în `RoomConfig`. **GDD:** cap. 2, Bucla unui room.
 - [x] **M4-03 Items pasive și PlayerStats:** un item apare o singură dată pe run. `ItemDefinition`, `StatModifier`, items pasive; teste EditMode pentru stats. Lista (nume în engleză):
   - *Stats:* **Spare Heart** (+1 HP maxim, vindecă 1), **Light Boots** (+15% viteză), **Hair Trigger** (+25% fire rate), **Scope** (+30% bătaie, +20% viteza proiectilului), **Iron Tip** (+20% damage ranged), **Heavy Gloves** (+30% damage melee), **Long Blade** (+30% rază melee), **Wide Swing** (+30° unghi melee), **Balanced Grip** (−25% cooldown melee).
-  - *Comportament:* **Double Barrel** (2 proiectile în evantai, fire rate −20%), **Piercing Bolt** (proiectilele străpung primul inamic), **Ricochet** (proiectilele ricoșează o dată din pereți), **Potion Belt** (+1 la numărul maxim de potions).
+  - *Comportament:* **Double Barrel** (2 proiectile în evantai, fire rate −20%), **Piercing Bolt** (proiectilele străpung primul inamic), **Ricochet** (proiectilele ricoșează o dată din pereți), **Potion Belt** (+2 potions, +1 la numărul maxim).
 - [x] **M4-06 HUD:** HP ca bară segmentată, potions, prompt-ul de interacțiune; coins când există M4-02 (și bombe, dacă intră). Inamicii obișnuiți nu au bară de viață; bara boss-ului se face în M4-08. **GDD:** cap. 3.
 - [x] **Main menu:** Play / Quit și Settings: audio, grafică (rezoluție, fullscreen, vsync), controale cu taste care pot fi schimbate. Load Game e vizibil, dar inactiv: salvarea nu se face deocamdată.
 

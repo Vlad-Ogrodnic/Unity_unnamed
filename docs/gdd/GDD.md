@@ -264,7 +264,7 @@ Items se găsesc în choice room. Un item luat **nu mai apare** în același run
 | Double Barrel | 2 proiectile în evantai, fire rate −20% |
 | Piercing Bolt | proiectilele străpung primul inamic |
 | Ricochet | proiectilele ricoșează o dată din pereți |
-| Potion Belt | +1 la numărul maxim de potions |
+| Potion Belt | +2 potions, +1 la numărul maxim de potions |
 
 ## Forge (MVP)
 

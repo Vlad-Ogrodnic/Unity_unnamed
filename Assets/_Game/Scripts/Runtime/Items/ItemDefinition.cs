@@ -18,6 +18,9 @@ namespace Game.Items
         [Tooltip("HP restored when picked up.")]
         [SerializeField, Min(0)] private int _healOnPickup;
 
+        [Tooltip("Potions received when picked up, as many as fit.")]
+        [SerializeField, Min(0)] private int _potionsOnPickup;
+
         [Tooltip("Colour of the placeholder on its pedestal.")]
         [SerializeField] private Color _color = Color.white;
 
@@ -25,6 +28,7 @@ namespace Game.Items
         public string Description => _description;
         public IReadOnlyList<StatModifier> Modifiers => _modifiers;
         public int HealOnPickup => _healOnPickup;
+        public int PotionsOnPickup => _potionsOnPickup;
         public Color Color => _color;
     }
 }
