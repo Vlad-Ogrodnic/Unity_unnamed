@@ -7,14 +7,6 @@ namespace Game.UI
     [DisallowMultipleComponent]
     public sealed class AudioSettingsController : MonoBehaviour
     {
-        private const string MasterParameter = "MasterVolume";
-        private const string MusicParameter = "MusicVolume";
-        private const string SfxParameter = "SfxVolume";
-        private const string MasterKey = "Audio.MasterVolume";
-        private const string MusicKey = "Audio.MusicVolume";
-        private const string SfxKey = "Audio.SfxVolume";
-        private const float MinimumDecibels = -80f;
-
         [SerializeField] private AudioMixer _mixer;
         [SerializeField] private Slider _masterSlider;
         [SerializeField] private Slider _musicSlider;
@@ -37,31 +29,24 @@ namespace Game.UI
 
         public void Apply()
         {
-            PlayerPrefs.SetFloat(MasterKey, _masterSlider.normalizedValue);
-            PlayerPrefs.SetFloat(MusicKey, _musicSlider.normalizedValue);
-            PlayerPrefs.SetFloat(SfxKey, _sfxSlider.normalizedValue);
+            PlayerPrefs.SetFloat(AudioVolumes.MasterKey, _masterSlider.normalizedValue);
+            PlayerPrefs.SetFloat(AudioVolumes.MusicKey, _musicSlider.normalizedValue);
+            PlayerPrefs.SetFloat(AudioVolumes.SfxKey, _sfxSlider.normalizedValue);
             PlayerPrefs.Save();
         }
 
         public void RestoreSavedVolumes()
         {
-            _masterSlider.normalizedValue = PlayerPrefs.GetFloat(MasterKey, 1f);
-            _musicSlider.normalizedValue = PlayerPrefs.GetFloat(MusicKey, 1f);
-            _sfxSlider.normalizedValue = PlayerPrefs.GetFloat(SfxKey, 1f);
+            _masterSlider.normalizedValue = AudioVolumes.Saved(AudioVolumes.MasterKey);
+            _musicSlider.normalizedValue = AudioVolumes.Saved(AudioVolumes.MusicKey);
+            _sfxSlider.normalizedValue = AudioVolumes.Saved(AudioVolumes.SfxKey);
             PreviewMaster(_masterSlider.value);
             PreviewMusic(_musicSlider.value);
             PreviewSfx(_sfxSlider.value);
         }
 
-        private void PreviewMaster(float _) => SetVolume(MasterParameter, _masterSlider.normalizedValue);
-        private void PreviewMusic(float _) => SetVolume(MusicParameter, _musicSlider.normalizedValue);
-        private void PreviewSfx(float _) => SetVolume(SfxParameter, _sfxSlider.normalizedValue);
-
-        private void SetVolume(string parameter, float volume)
-        {
-            // The UI stores a linear gain. The mixer expects decibels.
-            float decibels = volume > 0f ? 20f * Mathf.Log10(volume) : MinimumDecibels;
-            _mixer.SetFloat(parameter, Mathf.Max(MinimumDecibels, decibels));
-        }
+        private void PreviewMaster(float _) => AudioVolumes.SetMaster(_mixer, _masterSlider.normalizedValue);
+        private void PreviewMusic(float _) => AudioVolumes.SetMusic(_mixer, _musicSlider.normalizedValue);
+        private void PreviewSfx(float _) => AudioVolumes.SetSfx(_mixer, _sfxSlider.normalizedValue);
     }
 }

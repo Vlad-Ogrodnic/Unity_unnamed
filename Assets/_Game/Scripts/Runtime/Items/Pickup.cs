@@ -1,3 +1,4 @@
+using System;
 using Game.Player;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ namespace Game.Items
     {
         [SerializeField] private PickupKind _kind = PickupKind.Potion;
         [SerializeField, Min(1)] private int _amount = 1;
+
+        /// <summary>The player took it; it disappears right after.</summary>
+        public event Action Taken;
 
         // Enter and Stay can both arrive in the same physics step; give the pickup only once.
         private bool _taken;
@@ -33,6 +37,7 @@ namespace Game.Items
                 return;
 
             _taken = true;
+            Taken?.Invoke();
             gameObject.SetActive(false);
             Destroy(gameObject);
         }

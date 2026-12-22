@@ -51,6 +51,9 @@ namespace Game.Rooms
         /// <summary>The player walked into this room (every time, not only the first).</summary>
         public event Action<Room, Transform> PlayerEntered;
 
+        /// <summary>The doors just closed and the enemies woke up. Not raised for a room without enemies.</summary>
+        public event Action<Room> FightStarted;
+
         public event Action<Room> Cleared;
 
         public RoomState State { get; private set; } = RoomState.Unvisited;
@@ -122,6 +125,7 @@ namespace Game.Rooms
                 foreach (IEnemyBehaviour behaviour in enemy.GetComponents<IEnemyBehaviour>())
                     behaviour.SetTarget(player);
             }
+            FightStarted?.Invoke(this);
         }
 
         private void OnEnemyDied()
