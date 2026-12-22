@@ -30,10 +30,22 @@ namespace Game.Dungeon
         public Room Pick(RoomType type, Vector2Int size, System.Random random)
         {
             Room[] source = type == RoomType.Start ? _startRooms : type == RoomType.Boss ? _bossRooms : _combatRooms;
+            return PickFrom(source, size, random);
+        }
+
+        /// <summary>A random boss room out of <paramref name="allowed"/>, or out of the whole catalog if none of those fits.</summary>
+        public Room PickBoss(IReadOnlyList<Room> allowed, Vector2Int size, System.Random random)
+        {
+            Room room = PickFrom(allowed, size, random);
+            return room != null ? room : Pick(RoomType.Boss, size, random);
+        }
+
+        private static Room PickFrom(IReadOnlyList<Room> source, Vector2Int size, System.Random random)
+        {
             var matches = new List<Room>();
             foreach (Room room in source)
             {
-                if (room.Cells == size)
+                if (room != null && room.Cells == size)
                     matches.Add(room);
             }
             return matches.Count > 0 ? matches[random.Next(matches.Count)] : null;

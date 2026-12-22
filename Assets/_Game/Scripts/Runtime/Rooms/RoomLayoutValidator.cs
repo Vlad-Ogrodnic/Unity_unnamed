@@ -64,7 +64,8 @@ namespace Game.Rooms
         }
 
         public static bool IsEnemy(RoomTile tile) =>
-            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger || tile == RoomTile.Warden;
+            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger
+            || tile == RoomTile.Warden || tile == RoomTile.Tower;
 
         private static bool IsWalkable(RoomTile tile) => tile != RoomTile.Obstacle && tile != RoomTile.Destructible;
 

@@ -80,7 +80,7 @@ namespace Game.Combat
         private void Hit(Collider other)
         {
             IDamageable target = other.GetComponentInParent<IDamageable>();
-            target?.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source));
+            target?.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source, DamageKind.Ranged));
             Despawn();
         }
 

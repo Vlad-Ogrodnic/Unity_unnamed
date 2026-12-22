@@ -66,7 +66,7 @@ namespace Game.Combat
 
                 // Push away from the attacker; fall back to the swing direction when overlapping.
                 Vector3 push = PlanarMath.Direction(transform.position, other.transform.position, direction);
-                if (target.TryTakeDamage(new DamageInfo(_config.Damage, push, _config.KnockbackForce, gameObject)))
+                if (target.TryTakeDamage(new DamageInfo(_config.Damage, push, _config.KnockbackForce, gameObject, DamageKind.Melee)))
                     hits++;
             }
 

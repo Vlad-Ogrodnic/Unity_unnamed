@@ -29,6 +29,7 @@ namespace Game.Editor
             { RoomTile.Shooter, "Assets/_Game/Prefabs/Enemies/Enemy_Shooter.prefab" },
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
+            { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
         };
 
         [MenuItem("Game/Rooms/Rebuild Room Prefabs")]

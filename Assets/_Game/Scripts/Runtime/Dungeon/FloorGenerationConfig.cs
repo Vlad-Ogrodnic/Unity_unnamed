@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Game.Rooms;
 using UnityEngine;
 
 namespace Game.Dungeon
@@ -14,6 +16,13 @@ namespace Game.Dungeon
             public Vector2Int Size;
 
             [Min(0f)] public float Weight;
+        }
+
+        [Serializable]
+        public struct FloorBosses
+        {
+            [Tooltip("Boss rooms this floor may have; one is picked at random.")]
+            public Room[] Rooms;
         }
 
         [Tooltip("Combat rooms per floor (the start room comes on top).")]
@@ -34,9 +43,21 @@ namespace Game.Dungeon
         [Tooltip("Add a boss room (GDD ch. 2). Off only for test scenes without a boss template.")]
         [SerializeField] private bool _addBossRoom = true;
 
+        [Tooltip("Boss rooms per floor (first entry = floor 1). A missing or empty entry = any boss room of the catalog.")]
+        [SerializeField] private FloorBosses[] _bossesPerFloor = Array.Empty<FloorBosses>();
+
         public int CombatRoomCount => _combatRoomCount;
         public bool AddBossRoom => _addBossRoom;
         public ShapeWeight[] Shapes => _shapes;
         public int FixedSeed => _fixedSeed;
+
+        /// <summary>Boss rooms allowed on a floor (1-based). Empty = no restriction.</summary>
+        public IReadOnlyList<Room> BossRoomsFor(int floor)
+        {
+            int index = floor - 1;
+            return index >= 0 && index < _bossesPerFloor.Length && _bossesPerFloor[index].Rooms != null
+                ? _bossesPerFloor[index].Rooms
+                : Array.Empty<Room>();
+        }
     }
 }

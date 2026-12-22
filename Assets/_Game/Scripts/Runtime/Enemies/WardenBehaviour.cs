@@ -12,7 +12,7 @@ namespace Game.Enemies
     /// with the boss. Not pushed by knockback.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph
+    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph, IBoss
     {
         private enum State
         {

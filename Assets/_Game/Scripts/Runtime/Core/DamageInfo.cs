@@ -2,6 +2,15 @@ using UnityEngine;
 
 namespace Game.Core
 {
+    /// <summary>What kind of attack a hit comes from, for targets that react differently to each.</summary>
+    public enum DamageKind
+    {
+        Other,
+        Ranged,
+        Melee,
+        Explosion
+    }
+
     /// <summary>One hit: how much damage, where it came from and how hard it pushes.</summary>
     public readonly struct DamageInfo
     {
@@ -15,12 +24,15 @@ namespace Game.Core
         /// <summary>The object that caused the hit (attacker, projectile, bomb). May be null.</summary>
         public readonly GameObject Source;
 
-        public DamageInfo(int amount, Vector3 direction, float knockbackForce, GameObject source)
+        public readonly DamageKind Kind;
+
+        public DamageInfo(int amount, Vector3 direction, float knockbackForce, GameObject source, DamageKind kind = DamageKind.Other)
         {
             Amount = amount;
             Direction = PlanarMath.FlattenAndNormalize(direction);
             KnockbackForce = knockbackForce;
             Source = source;
+            Kind = kind;
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Game.Core
     {
         Team Team { get; }
 
-        /// <summary>Applies the hit. Returns false if it was ignored (invulnerable, i-frames or already dead).</summary>
+        /// <summary>Applies the hit. Returns false if it was ignored (invulnerable, i-frames, blocked or already dead).</summary>
         bool TryTakeDamage(in DamageInfo damage);
     }
 }
