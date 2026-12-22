@@ -40,6 +40,8 @@ namespace Game.Editor
             { RoomTile.Chaser, "Assets/_Game/Prefabs/Enemies/Enemy_Chaser.prefab" },
             { RoomTile.Shooter, "Assets/_Game/Prefabs/Enemies/Enemy_Shooter.prefab" },
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
+            { RoomTile.Turret, "Assets/_Game/Prefabs/Enemies/Enemy_Turret.prefab" },
+            { RoomTile.Spinner, "Assets/_Game/Prefabs/Enemies/Enemy_Spinner.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
             { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
         };
@@ -266,6 +268,8 @@ namespace Game.Editor
 
             Set(room, "_config", assets.Config);
             Set(room, "_cells", layout.Cells);
+            Set(room, "_firstFloor", layout.FirstFloor);
+            Set(room, "_lastFloor", layout.LastFloor);
             Set(room, "_floor", floor);
             Set(room, "_enemiesRoot", enemies);
             Set(room, "_dropPoint", drop);

@@ -11,6 +11,7 @@ size: 1x1
 ```
 
 - Prima linie: `size: LxH` în celule de grid: `1x1`, `2x1` (lat), `1x2` (adânc) sau `2x2`.
+- Opțional, a doua linie: `floors: 2+` (de la etajul 2 în sus), `floors: 1-2` sau `floors: 3`. Fără ea, room-ul apare pe orice etaj. Rooms care încep de la etajul 2 sau 3 sunt alese mai des acolo (`Later Room Weight` în `FloorGenerationConfig`).
 - Apoi câte un rând de caractere pentru fiecare rând de podea, **primul rând = nordul** (sus pe ecran). Un caracter = 1 m.
 - Mărimi: `1x1` = 18 × 10, `2x1` = 38 × 10, `1x2` = 18 × 22, `2x2` = 38 × 22 (coloane × rânduri). Pereții nu se desenează.
 - Liniile care încep cu `//` sunt comentarii.
@@ -25,6 +26,8 @@ size: 1x1
 | `C` | Chaser |
 | `S` | Shooter |
 | `R` | Charger |
+| `G` | Turret (de la etajul 2) |
+| `Y` | Spinner (de la etajul 3) |
 | `W` | Warden (boss) |
 | `T` | Tower (boss) |
 | `I` | item pe pedestal (choice room, exact 3) |

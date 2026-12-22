@@ -72,6 +72,17 @@ namespace Game.Tests.EditMode
             Assert.That(errors.Exists(e => e.Contains("door") && e.Contains("without destroying")), Is.True, "sealed door");
         }
 
+        [TestCase("", 1, 0)]
+        [TestCase("floors: 2+\n", 2, 0)]
+        [TestCase("floors: 1-2\n", 1, 2)]
+        [TestCase("floors: 3\n", 3, 3)]
+        public void FloorsLine_SaysWhereTheRoomMayAppear(string line, int first, int last)
+        {
+            RoomLayout layout = RoomLayout.Parse("Floors", RoomWithMiddle("..").Replace("size: 1x1\n", "size: 1x1\n" + line));
+
+            Assert.That((layout.FirstFloor, layout.LastFloor), Is.EqualTo((first, last)));
+        }
+
         /// <summary>A 1x1 room whose 2x2 middle is ringed by 'X'; <paramref name="tiles"/> is its upper row.</summary>
         private static string RoomWithMiddle(string tiles) =>
             "size: 1x1\n" +

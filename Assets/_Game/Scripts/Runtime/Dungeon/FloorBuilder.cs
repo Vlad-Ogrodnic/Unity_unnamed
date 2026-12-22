@@ -41,14 +41,14 @@ namespace Game.Dungeon
         public int NewSeed() => Environment.TickCount ^ (_lastSeed * 31 + 17);
 
         /// <summary>Removes the current floor (if any) and builds a new one, with the player in its start room.</summary>
-        /// <param name="floor">Which floor of the run it is (1-based); decides which bosses it may have.</param>
+        /// <param name="floor">Which floor of the run it is (1-based); decides which rooms and bosses it may have.</param>
         public void Build(int seed, int floor = 1)
         {
             _lastSeed = seed;
             var shapes = new List<FloorGenerationConfig.ShapeWeight>();
             foreach (FloorGenerationConfig.ShapeWeight shape in _config.Shapes)
             {
-                if (shape.Weight > 0f && _catalog.HasCombatRoom(shape.Size))
+                if (shape.Weight > 0f && _catalog.HasCombatRoom(shape.Size, floor))
                     shapes.Add(shape);
             }
 
@@ -66,8 +66,8 @@ namespace Game.Dungeon
             foreach (PlacedRoom placed in layout.Rooms)
             {
                 templates.Add(placed.Type == RoomType.Boss
-                    ? _catalog.PickBoss(_config.BossRoomsFor(floor), placed.Size, random)
-                    : _catalog.Pick(placed.Type, placed.Size, random));
+                    ? _catalog.PickBoss(_config.BossRoomsFor(floor), placed.Size, random, floor)
+                    : _catalog.Pick(placed.Type, placed.Size, random, floor, _config.LaterRoomWeight));
             }
             Assemble(layout, templates);
         }

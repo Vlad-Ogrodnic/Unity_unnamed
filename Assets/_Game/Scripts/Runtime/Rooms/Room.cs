@@ -28,6 +28,12 @@ namespace Game.Rooms
         [SerializeField] private RoomConfig _config;
         [SerializeField] private Vector2Int _cells = Vector2Int.one;
 
+        [Tooltip("First floor of a run this room may appear on.")]
+        [SerializeField, Min(1)] private int _firstFloor = 1;
+
+        [Tooltip("Last floor it may appear on. 0 = no limit.")]
+        [SerializeField, Min(0)] private int _lastFloor;
+
         [Tooltip("Floor collider covering the room including its walls (for camera framing).")]
         [SerializeField] private BoxCollider _floor;
 
@@ -49,10 +55,14 @@ namespace Game.Rooms
 
         public RoomState State { get; private set; } = RoomState.Unvisited;
         public Vector2Int Cells => _cells;
+        public int FirstFloor => _firstFloor;
         public IReadOnlyList<Door> Doors => _doors;
 
         /// <summary>The room's enemies (inactive until the player enters).</summary>
         public IReadOnlyList<Health> Enemies => _enemies;
+
+        /// <summary>Whether a floor of the run (1-based) may contain this room.</summary>
+        public bool AppearsOn(int floor) => floor >= _firstFloor && (_lastFloor == 0 || floor <= _lastFloor);
 
         /// <summary>Free spot near the middle of the room, for drops and the stairs.</summary>
         public Vector3 DropPoint => _dropPoint.position;

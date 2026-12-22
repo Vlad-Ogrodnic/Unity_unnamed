@@ -37,6 +37,9 @@ namespace Game.Dungeon
             new ShapeWeight { Size = new Vector2Int(2, 2), Weight = 1f },
         };
 
+        [Tooltip("Rooms that only appear from floor 2 or 3 on are this many times likelier than the others, so later floors feel different.")]
+        [SerializeField, Min(1)] private int _laterRoomWeight = 3;
+
         [Tooltip("0 = a new random floor every time. Any other value always gives the same floor (for debugging).")]
         [SerializeField] private int _fixedSeed;
 
@@ -53,6 +56,7 @@ namespace Game.Dungeon
         public int CombatRoomCount => _combatRoomCount;
         public bool AddBossRoom => _addBossRoom;
         public ShapeWeight[] Shapes => _shapes;
+        public int LaterRoomWeight => _laterRoomWeight;
         public int FixedSeed => _fixedSeed;
 
         /// <summary>Boss rooms allowed on a floor (1-based). Empty = no restriction.</summary>
