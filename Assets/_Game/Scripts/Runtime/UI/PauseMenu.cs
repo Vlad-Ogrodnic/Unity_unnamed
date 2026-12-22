@@ -6,7 +6,10 @@ using UnityEngine.UI;
 
 namespace Game.UI
 {
-    /// <summary>Esc pauses (GDD ch. 10): Resume / Main menu. Minimal, for playtests.</summary>
+    /// <summary>
+    /// Esc pauses (GDD ch. 10): Resume / Main menu. The rest of the panel fills itself when it is shown:
+    /// <see cref="PauseVolumeSliders"/> and <see cref="OwnedItemsView"/>.
+    /// </summary>
     public sealed class PauseMenu : MonoBehaviour
     {
         [SerializeField] private PlayerInputReader _input;
