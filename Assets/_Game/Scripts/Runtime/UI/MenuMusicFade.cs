@@ -1,24 +1,25 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.UI
 {
     [RequireComponent(typeof(AudioSource))]
-    public class MenuMusicFade : MonoBehaviour
+    public sealed class MenuMusicFade : MonoBehaviour
     {
         [Header("Fade Settings")]
-        [SerializeField] private float fadeDuration = 3f;
+        [SerializeField, FormerlySerializedAs("fadeDuration")] private float _fadeDuration = 3f;
 
-        private AudioSource audioSource;
+        private AudioSource _audioSource;
 
         private void Start()
         {
-            audioSource = GetComponent<AudioSource>();
+            _audioSource = GetComponent<AudioSource>();
 
-            float targetVolume = audioSource.volume;
+            float targetVolume = _audioSource.volume;
 
-            audioSource.volume = 0f;
-            audioSource.Play();
+            _audioSource.volume = 0f;
+            _audioSource.Play();
 
             StartCoroutine(FadeIn(targetVolume));
         }
@@ -27,20 +28,20 @@ namespace Game.UI
         {
             float elapsedTime = 0f;
 
-            while (elapsedTime < fadeDuration)
+            while (elapsedTime < _fadeDuration)
             {
                 elapsedTime += Time.unscaledDeltaTime;
 
-                audioSource.volume = Mathf.Lerp(
+                _audioSource.volume = Mathf.Lerp(
                     0f,
                     targetVolume,
-                    elapsedTime / fadeDuration
+                    elapsedTime / _fadeDuration
                 );
 
                 yield return null;
             }
 
-            audioSource.volume = targetVolume;
+            _audioSource.volume = targetVolume;
         }
     }
 }

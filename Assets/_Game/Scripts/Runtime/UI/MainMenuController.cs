@@ -1,15 +1,18 @@
-
 using Game.Run;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.UI
 {
-    public class MainMenuController : MonoBehaviour
+    public sealed class MainMenuController : MonoBehaviour
     {
         [Header("Menu Panels")]
-        [SerializeField] private GameObject mainMenuPanel;
-        [SerializeField] private GameObject loadGamePanel;
-        [SerializeField] private GameObject settingsPanel;
+        [SerializeField, FormerlySerializedAs("mainMenuPanel")] private GameObject _mainMenuPanel;
+        [SerializeField, FormerlySerializedAs("loadGamePanel")] private GameObject _loadGamePanel;
+        [SerializeField, FormerlySerializedAs("settingsPanel")] private GameObject _settingsPanel;
+
+        [Tooltip("Scene loaded by Play. Must be in the build list.")]
+        [SerializeField] private string _gameScene = "Game";
 
         private void Start()
         {
@@ -18,31 +21,27 @@ namespace Game.UI
 
         public void ShowMainMenu()
         {
-            mainMenuPanel.SetActive(true);
-            loadGamePanel.SetActive(false);
-            settingsPanel.SetActive(false);
+            _mainMenuPanel.SetActive(true);
+            _loadGamePanel.SetActive(false);
+            _settingsPanel.SetActive(false);
         }
 
         public void ShowLoadGame()
         {
-            mainMenuPanel.SetActive(false);
-            loadGamePanel.SetActive(true);
-            settingsPanel.SetActive(false);
+            _mainMenuPanel.SetActive(false);
+            _loadGamePanel.SetActive(true);
+            _settingsPanel.SetActive(false);
         }
 
         public void ShowSettings()
         {
-            mainMenuPanel.SetActive(false);
-            loadGamePanel.SetActive(false);
-            settingsPanel.SetActive(true);
+            _mainMenuPanel.SetActive(false);
+            _loadGamePanel.SetActive(false);
+            _settingsPanel.SetActive(true);
         }
 
-        public void PlayGame() => SceneLoader.Load("Game");
+        public void PlayGame() => SceneLoader.Load(_gameScene);
 
-        public void QuitGame()
-        {
-            Debug.Log("Quitting game...");
-            Application.Quit();
-        }
+        public void QuitGame() => Application.Quit();
     }
 }

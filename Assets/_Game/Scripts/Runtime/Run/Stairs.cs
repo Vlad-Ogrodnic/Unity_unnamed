@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Game.Run
 {
-    /// <summary>The way up to the next floor. Appears when the floor is done; used with F.</summary>
+    /// <summary>The way up to the next floor. Appears when the floor is done; used with the Interact key.</summary>
     public sealed class Stairs : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string _prompt = "Climb (F)";
+        [SerializeField] private string _prompt = "Climb";
         [SerializeField] private Transform _promptAnchor;
 
         private bool _used;
