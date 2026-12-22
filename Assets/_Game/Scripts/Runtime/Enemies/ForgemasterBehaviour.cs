@@ -44,6 +44,8 @@ namespace Game.Enemies
         private Bounds _room;
         private bool _hasRoom;
         private bool _walking;
+        private bool _aimIsLocked;
+        private Vector3 _lockedAim;
         private Attack _last = Attack.Rings;
 
         public event Action<Vector3> TelegraphStarted;
@@ -64,7 +66,8 @@ namespace Game.Enemies
             }
         }
 
-        public Vector3 AimDirection => _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
+        public Vector3 AimDirection => _aimIsLocked ? _lockedAim
+            : _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
         public Vector3 AimPoint => _target != null ? _target.position : transform.position;
 
         private float SpeedUp => Mathf.Pow(_config.PhaseSpeedUp, Phase - 1);
@@ -90,6 +93,7 @@ namespace Game.Enemies
         {
             _hammer.Turned -= OnHammerTurned;
             StopAllCoroutines();
+            _aimIsLocked = false;
             TelegraphEnded?.Invoke();
             _body.linearVelocity = Vector3.zero;
         }
@@ -136,11 +140,18 @@ namespace Game.Enemies
 
         private IEnumerator Throw()
         {
-            yield return Warn(_config.ThrowWarning);
+            TelegraphStarted?.Invoke(AimDirection);
+            yield return Wait(_config.ThrowWarning / SpeedUp);
             float distance = PlanarMath.Flatten(_target.position - _body.position).magnitude + _config.HammerOvershoot;
-            Vector3 end = InsideRoom(_body.position + AimDirection * distance);
+            _lockedAim = AimDirection;
+            _aimIsLocked = true;
+            yield return Wait(_config.ThrowAimLock);
+            TelegraphEnded?.Invoke();
+
+            Vector3 end = InsideRoom(_body.position + _lockedAim * distance);
             _hammer.Throw(transform, end, _config.HammerSpeed * SpeedUp, _config.HammerSpin);
             HammerThrown?.Invoke();
+            _aimIsLocked = false;
             _walking = true;
             while (_hammer.IsFlying)
                 yield return _nextStep;

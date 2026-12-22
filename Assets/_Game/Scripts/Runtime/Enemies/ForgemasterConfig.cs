@@ -25,8 +25,11 @@ namespace Game.Enemies
         [SerializeField, Min(1f)] private float _phaseSpeedUp = 1.15f;
 
         [Header("Hammer throw")]
-        [SerializeField, Min(0f)] private float _throwWarning = 0.55f;
-        [SerializeField, Min(1f)] private float _hammerSpeed = 15f;
+        [SerializeField, Min(0f)] private float _throwWarning = 0.45f;
+
+        [Tooltip("Seconds between choosing where to throw and throwing: the time the player has to see it and step aside. The same in every phase.")]
+        [SerializeField, Min(0f)] private float _throwAimLock = 0.3f;
+        [SerializeField, Min(1f)] private float _hammerSpeed = 13f;
 
         [Tooltip("Metres it flies past the player, unless a wall comes first.")]
         [SerializeField, Min(0f)] private float _hammerOvershoot = 3f;
@@ -81,6 +84,7 @@ namespace Game.Enemies
         public float ThirdPhaseAt => _thirdPhaseAt;
         public float PhaseSpeedUp => _phaseSpeedUp;
         public float ThrowWarning => _throwWarning;
+        public float ThrowAimLock => _throwAimLock;
         public float HammerSpeed => _hammerSpeed;
         public float HammerOvershoot => _hammerOvershoot;
         public float HammerSpin => _hammerSpin;
