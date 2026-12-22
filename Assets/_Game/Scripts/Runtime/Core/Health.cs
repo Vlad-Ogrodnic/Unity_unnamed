@@ -21,6 +21,7 @@ namespace Game.Core
 
         public event Action<int> Healed;
         public event Action Died;
+        public event Action MaxChanged;
 
         public Team Team => _team;
         public int Current => State.Current;
@@ -68,6 +69,13 @@ namespace Game.Core
             if (died)
                 Died?.Invoke();
             return true;
+        }
+
+        /// <summary>Changes the maximum (e.g. a max HP item). Doesn't heal.</summary>
+        public void SetMax(int max)
+        {
+            State.SetMax(max);
+            MaxChanged?.Invoke();
         }
 
         public int Heal(int amount)

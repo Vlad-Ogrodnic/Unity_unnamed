@@ -1,3 +1,4 @@
+using Game.Items;
 using UnityEngine;
 
 namespace Game.Combat
@@ -31,11 +32,23 @@ namespace Game.Combat
         [Tooltip("Distance from the shooter's centre, along the aim, where projectiles spawn.")]
         [SerializeField, Min(0f)] private float _spawnOffset = 0.5f;
 
+        [Tooltip("Degrees between neighbouring projectiles when several are fired at once.")]
+        [SerializeField, Min(0f)] private float _spreadDegrees = 10f;
+
         public Projectile ProjectilePrefab => _projectilePrefab;
         public float FireRate => _fireRate;
+        public float SpreadDegrees => _spreadDegrees;
         public float SpawnHeight => _spawnHeight;
         public float SpawnOffset => _spawnOffset;
 
-        public ProjectileStats Stats => new ProjectileStats(_damage, _projectileSpeed, _range, _projectileRadius, _knockbackForce);
+        /// <summary>One projectile's values, with the shooter's modifiers if it has any.</summary>
+        public ProjectileStats BuildStats(IStatProvider stats) => new ProjectileStats(
+            stats.EvaluateIntOr(StatType.RangedDamage, _damage),
+            stats.EvaluateOr(StatType.ProjectileSpeed, _projectileSpeed),
+            stats.EvaluateOr(StatType.ProjectileRange, _range),
+            _projectileRadius,
+            _knockbackForce,
+            stats.EvaluateIntOr(StatType.Pierce, 0),
+            stats.EvaluateIntOr(StatType.Ricochet, 0));
     }
 }

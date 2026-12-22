@@ -8,7 +8,9 @@ namespace Game.Dungeon
     {
         Start,
         Combat,
-        Boss
+        Boss,
+        Choice,
+        Forge
     }
 
     /// <summary>A room placed on the floor grid. Origin is its south-west cell.</summary>

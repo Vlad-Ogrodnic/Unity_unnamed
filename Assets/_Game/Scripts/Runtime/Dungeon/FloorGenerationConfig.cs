@@ -46,6 +46,10 @@ namespace Game.Dungeon
         [Tooltip("Boss rooms per floor (first entry = floor 1). A missing or empty entry = any boss room of the catalog.")]
         [SerializeField] private FloorBosses[] _bossesPerFloor = Array.Empty<FloorBosses>();
 
+        [Tooltip("Rooms guaranteed on every floor besides combat rooms and the boss (GDD ch. 2). Skipped without a template.")]
+        [SerializeField] private RoomType[] _specialRooms = { RoomType.Choice, RoomType.Forge };
+
+        public RoomType[] SpecialRooms => _specialRooms;
         public int CombatRoomCount => _combatRoomCount;
         public bool AddBossRoom => _addBossRoom;
         public ShapeWeight[] Shapes => _shapes;

@@ -2,11 +2,12 @@ using System;
 
 namespace Game.Player
 {
-    /// <summary>What the player carries, as plain logic. Starts empty (GDD decision). Coins come with M4-02.</summary>
+    /// <summary>What the player carries, as plain logic. Starts empty (GDD ch. 2, Resurse).</summary>
     public sealed class InventoryState
     {
         public int Potions { get; private set; }
-        public int MaxPotions { get; }
+        public int MaxPotions { get; private set; }
+        public int Coins { get; private set; }
 
         public InventoryState(int maxPotions)
         {
@@ -24,6 +25,25 @@ namespace Game.Player
                 return false;
 
             Potions += amount;
+            return true;
+        }
+
+        /// <summary>For items that raise the limit. Potions already carried are never lost.</summary>
+        public void SetMaxPotions(int maxPotions) => MaxPotions = Math.Max(0, maxPotions);
+
+        public void AddCoins(int amount)
+        {
+            if (amount > 0)
+                Coins += amount;
+        }
+
+        /// <summary>Pays the whole price or nothing.</summary>
+        public bool TrySpendCoins(int price)
+        {
+            if (price < 0 || Coins < price)
+                return false;
+
+            Coins -= price;
             return true;
         }
 

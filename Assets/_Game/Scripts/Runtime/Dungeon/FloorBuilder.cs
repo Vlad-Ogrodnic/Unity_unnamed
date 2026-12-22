@@ -56,7 +56,14 @@ namespace Game.Dungeon
                     shapes.Add(shape);
             }
 
-            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes, _config.AddBossRoom && _catalog.HasBossRoom);
+            var specialRooms = new List<RoomType>();
+            foreach (RoomType type in _config.SpecialRooms)
+            {
+                if (_catalog.HasRoom(type))
+                    specialRooms.Add(type);
+            }
+
+            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes, _config.AddBossRoom && _catalog.HasBossRoom, specialRooms);
             var random = new System.Random(seed);
 
             foreach (PlacedRoom placed in Layout.Rooms)

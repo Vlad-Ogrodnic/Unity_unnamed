@@ -5,7 +5,7 @@ namespace Game.Feedback
 {
     /// <summary>
     /// Lives inside <c>Visual</c> on an object with a MeshRenderer: shows a flat wedge matching
-    /// the melee arc and range for a moment on every swing. The mesh is built from the melee config.
+    /// the melee arc and range for a moment on every swing. The mesh is rebuilt when an item changes them.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class MeleeSwingVisual : MonoBehaviour
@@ -18,12 +18,12 @@ namespace Game.Feedback
         private MeshRenderer _renderer;
         private Mesh _mesh;
         private float _hideTime;
+        private float _meshArc;
+        private float _meshRange;
 
         private void Awake()
         {
             _renderer = GetComponent<MeshRenderer>();
-            _mesh = BuildWedge(_melee.Config.ArcDegrees, _melee.Config.Range);
-            GetComponent<MeshFilter>().sharedMesh = _mesh;
             _renderer.enabled = false;
         }
 
@@ -49,9 +49,23 @@ namespace Game.Feedback
 
         private void OnSwung(Vector3 direction)
         {
+            RefreshMesh();
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             _hideTime = Time.unscaledTime + _config.MeleeSwingDuration;
             _renderer.enabled = true;
+        }
+
+        private void RefreshMesh()
+        {
+            if (_mesh != null && _meshArc == _melee.ArcDegrees && _meshRange == _melee.Range)
+                return;
+
+            if (_mesh != null)
+                Destroy(_mesh);
+            _meshArc = _melee.ArcDegrees;
+            _meshRange = _melee.Range;
+            _mesh = BuildWedge(_meshArc, _meshRange);
+            GetComponent<MeshFilter>().sharedMesh = _mesh;
         }
 
         /// <summary>A flat fan on the local XZ plane, centred on +Z.</summary>
