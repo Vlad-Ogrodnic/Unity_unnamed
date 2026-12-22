@@ -5,17 +5,21 @@ using UnityEngine.InputSystem;
 namespace Game.Player
 {
     /// <summary>
-    /// The only place that reads the Input System. Other components read its values
-    /// and events and never touch input directly.
+    /// The only place that reads gameplay input. Other components read its values
+    /// and events and never touch input directly. Uses the player's saved keys (<see cref="InputBindings"/>).
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
         private GameControls _controls;
+        private InputBindings _bindings;
 
         public Vector2 Move { get; private set; }
         public Vector2 AimScreenPosition { get; private set; }
         public bool FireHeld { get; private set; }
+
+        /// <summary>Display name of the key currently bound to Interact, e.g. "F".</summary>
+        public string InteractKeyName { get; private set; }
 
         public event Action MeleePressed;
         public event Action BombPressed;
@@ -28,6 +32,8 @@ namespace Game.Player
         private void Awake()
         {
             _controls = new GameControls();
+            _bindings = new InputBindings(_controls, new PlayerPrefsBindingStore());
+            InteractKeyName = _bindings.GetKeyName(BindableAction.Interact);
         }
 
         private void OnEnable()
@@ -62,7 +68,7 @@ namespace Game.Player
 
         private void OnDestroy()
         {
-            _controls?.Dispose();
+            _bindings?.Dispose();
         }
 
         private void Update()

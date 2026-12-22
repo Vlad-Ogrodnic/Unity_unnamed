@@ -10,15 +10,16 @@ namespace Game.Dungeon
     /// slots, and puts a new room of a random size behind it if the cells are free. A new room
     /// may touch at most <see cref="MaxTouchedRooms"/> existing rooms, which keeps floors branching
     /// instead of clumping. Every pair of neighbouring rooms gets connected by a door.
-    /// Optionally a 1�1 boss room is added last, as a dead end next to the room farthest from
-    /// the start (GDD ch. 2). Same seed, same floor.
+    /// Optionally a 1×1 boss room is added last, as a dead end next to the room farthest from
+    /// the start (GDD ch. 2), then the special rooms (choice room, Forge), also 1×1 dead ends.
+    /// Same seed, same floor.
     /// </summary>
     public static class FloorLayoutGenerator
     {
         public const int MaxTouchedRooms = 2;
         private const int AttemptsPerRoom = 200;
 
-        public static FloorLayout Generate(int seed, int combatRoomCount, IReadOnlyList<FloorGenerationConfig.ShapeWeight> shapes, bool addBossRoom = false)
+        public static FloorLayout Generate(int seed, int combatRoomCount, IReadOnlyList<FloorGenerationConfig.ShapeWeight> shapes, bool addBossRoom = false, IReadOnlyList<RoomType> specialRooms = null)
         {
             if (combatRoomCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(combatRoomCount));
@@ -56,12 +57,17 @@ namespace Game.Dungeon
 
             if (addBossRoom)
                 AddBossRoom(rooms, occupied);
+            if (specialRooms != null)
+            {
+                foreach (RoomType type in specialRooms)
+                    AddSpecialRoom(type, rooms, occupied, random);
+            }
 
             return new FloorLayout(seed, rooms, Connect(rooms, occupied));
         }
 
         /// <summary>
-        /// Puts a 1�1 boss room behind the room farthest from the start (by doors), on a free cell
+        /// Puts a 1×1 boss room behind the room farthest from the start (by doors), on a free cell
         /// that touches no other room, so the boss room is a dead end. Tries the next farthest
         /// rooms if there's no such cell.
         /// </summary>
@@ -71,6 +77,29 @@ namespace Game.Dungeon
             var order = new List<PlacedRoom>(rooms);
             order.Sort((a, b) => distance[b.Index].CompareTo(distance[a.Index]));
 
+            AddDeadEnd(RoomType.Boss, order, rooms, occupied);
+        }
+
+        /// <summary>
+        /// Puts a 1×1 room as a dead end next to a random combat room. It never touches the boss room,
+        /// which therefore stays a dead end too.
+        /// </summary>
+        private static void AddSpecialRoom(RoomType type, List<PlacedRoom> rooms, Dictionary<Vector2Int, int> occupied, System.Random random)
+        {
+            var order = new List<PlacedRoom>();
+            foreach (PlacedRoom room in rooms)
+            {
+                if (room.Type == RoomType.Combat)
+                    order.Insert(random.Next(order.Count + 1), room);
+            }
+            // Only if no combat room has a free side.
+            order.Add(rooms[0]);
+            AddDeadEnd(type, order, rooms, occupied);
+        }
+
+        /// <summary>Adds a 1×1 room behind the first room in <paramref name="order"/> with a free cell that touches nothing else.</summary>
+        private static void AddDeadEnd(RoomType type, List<PlacedRoom> order, List<PlacedRoom> rooms, Dictionary<Vector2Int, int> occupied)
+        {
             foreach (PlacedRoom from in order)
             {
                 foreach (DoorSlot slot in DoorSlot.All(from.Size))
@@ -79,13 +108,13 @@ namespace Game.Dungeon
                     if (occupied.ContainsKey(cell) || TouchesOtherThan(cell, from.Index, occupied))
                         continue;
 
-                    var boss = new PlacedRoom(rooms.Count, cell, Vector2Int.one, RoomType.Boss);
-                    rooms.Add(boss);
-                    occupied[cell] = boss.Index;
+                    var room = new PlacedRoom(rooms.Count, cell, Vector2Int.one, type);
+                    rooms.Add(room);
+                    occupied[cell] = room.Index;
                     return;
                 }
             }
-            throw new InvalidOperationException("Couldn't place a boss room.");
+            throw new InvalidOperationException($"Couldn't place a {type} room.");
         }
 
         private static bool TouchesOtherThan(Vector2Int cell, int allowed, Dictionary<Vector2Int, int> occupied)

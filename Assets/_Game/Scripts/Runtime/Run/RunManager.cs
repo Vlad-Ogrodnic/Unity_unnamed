@@ -101,7 +101,7 @@ namespace Game.Run
 
             CurrentFloor++;
             _stairs = null;
-            _floor.Build(_floor.NewSeed());
+            _floor.Build(_floor.NewSeed(), CurrentFloor);
         }
 
         private void OnPlayerDied() => End(false);

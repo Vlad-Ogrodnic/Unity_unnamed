@@ -1,23 +1,24 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Game.UI
 {
-    public class SettingsController : MonoBehaviour
+    public sealed class SettingsController : MonoBehaviour
     {
         [Header("Category Panels")]
-        [SerializeField] private GameObject audioPanel;
-        [SerializeField] private GameObject graphicsPanel;
-        [SerializeField] private GameObject controlsPanel;
+        [SerializeField, FormerlySerializedAs("audioPanel")] private GameObject _audioPanel;
+        [SerializeField, FormerlySerializedAs("graphicsPanel")] private GameObject _graphicsPanel;
+        [SerializeField, FormerlySerializedAs("controlsPanel")] private GameObject _controlsPanel;
 
         [Header("Category Buttons")]
-        [SerializeField] private Button audioButton;
-        [SerializeField] private Button graphicsButton;
-        [SerializeField] private Button controlsButton;
+        [SerializeField, FormerlySerializedAs("audioButton")] private Button _audioButton;
+        [SerializeField, FormerlySerializedAs("graphicsButton")] private Button _graphicsButton;
+        [SerializeField, FormerlySerializedAs("controlsButton")] private Button _controlsButton;
 
         [Header("Category Colors")]
-        [SerializeField] private Color selectedColor = Color.white;
-        [SerializeField] private Color unselectedColor =
+        [SerializeField, FormerlySerializedAs("selectedColor")] private Color _selectedColor = Color.white;
+        [SerializeField, FormerlySerializedAs("unselectedColor")] private Color _unselectedColor =
             new Color(0.65f, 0.65f, 0.65f, 1f);
 
         private void OnEnable()
@@ -27,33 +28,33 @@ namespace Game.UI
 
         public void ShowAudio()
         {
-            ShowCategory(audioPanel, audioButton);
+            ShowCategory(_audioPanel, _audioButton);
         }
 
         public void ShowGraphics()
         {
-            ShowCategory(graphicsPanel, graphicsButton);
+            ShowCategory(_graphicsPanel, _graphicsButton);
         }
 
         public void ShowControls()
         {
-            ShowCategory(controlsPanel, controlsButton);
+            ShowCategory(_controlsPanel, _controlsButton);
         }
 
         private void ShowCategory(GameObject activePanel, Button activeButton)
         {
-            audioPanel.SetActive(activePanel == audioPanel);
-            graphicsPanel.SetActive(activePanel == graphicsPanel);
-            controlsPanel.SetActive(activePanel == controlsPanel);
+            _audioPanel.SetActive(activePanel == _audioPanel);
+            _graphicsPanel.SetActive(activePanel == _graphicsPanel);
+            _controlsPanel.SetActive(activePanel == _controlsPanel);
 
-            audioButton.image.color =
-                activeButton == audioButton ? selectedColor : unselectedColor;
+            _audioButton.image.color =
+                activeButton == _audioButton ? _selectedColor : _unselectedColor;
 
-            graphicsButton.image.color =
-                activeButton == graphicsButton ? selectedColor : unselectedColor;
+            _graphicsButton.image.color =
+                activeButton == _graphicsButton ? _selectedColor : _unselectedColor;
 
-            controlsButton.image.color =
-                activeButton == controlsButton ? selectedColor : unselectedColor;
+            _controlsButton.image.color =
+                activeButton == _controlsButton ? _selectedColor : _unselectedColor;
         }
     }
 }

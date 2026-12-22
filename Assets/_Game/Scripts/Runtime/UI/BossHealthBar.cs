@@ -40,10 +40,10 @@ namespace Game.UI
                 _bossRoom = rooms[i];
                 foreach (Health enemy in _bossRoom.Enemies)
                 {
-                    if (enemy.TryGetComponent(out WardenBehaviour warden))
+                    if (enemy.TryGetComponent(out IBoss boss))
                     {
                         _boss = enemy;
-                        _label.text = warden.DisplayName.ToUpperInvariant();
+                        _label.text = boss.DisplayName.ToUpperInvariant();
                     }
                 }
             }

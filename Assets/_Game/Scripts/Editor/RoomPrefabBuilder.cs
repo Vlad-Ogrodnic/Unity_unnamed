@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using Game.Combat;
 using Game.Dungeon;
+using Game.Economy;
+using Game.Items;
 using Game.Rooms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,6 +25,12 @@ namespace Game.Editor
         private const string CatalogPath = "Assets/_Game/Data/RoomCatalog.asset";
         private const string StartRoomPrefix = "Room_Start";
         private const string BossRoomPrefix = "Room_Boss";
+        private const string ChoiceRoomPrefix = "Room_Choice";
+        private const string ForgeRoomPrefix = "Room_Forge";
+        private const string PedestalPath = "Assets/_Game/Prefabs/Interactables/ItemPedestal.prefab";
+        private const string ForgeStationPath = "Assets/_Game/Prefabs/Interactables/ForgeStation.prefab";
+        private const string ItemCatalogPath = "Assets/_Game/Data/ItemCatalog.asset";
+        private const string ForgeUpgradeFolder = "Assets/_Game/Data/ForgeUpgrades";
         private const string MaterialFolder = "Assets/_Game/Materials";
 
         private static readonly Dictionary<RoomTile, string> EnemyPrefabs = new Dictionary<RoomTile, string>
@@ -31,6 +39,7 @@ namespace Game.Editor
             { RoomTile.Shooter, "Assets/_Game/Prefabs/Enemies/Enemy_Shooter.prefab" },
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
+            { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
         };
 
         [MenuItem("Game/Rooms/Rebuild Room Prefabs")]
@@ -71,6 +80,8 @@ namespace Game.Editor
             var startRooms = new List<Object>();
             var combatRooms = new List<Object>();
             var bossRooms = new List<Object>();
+            var choiceRooms = new List<Object>();
+            var forgeRooms = new List<Object>();
             try
             {
                 var assets = new BuildAssets();
@@ -80,7 +91,9 @@ namespace Game.Editor
                     GameObject prefab = PrefabUtility.SaveAsPrefabAsset(room, $"{PrefabFolder}/{layout.Name}.prefab");
                     Object.DestroyImmediate(room);
                     List<Object> list = layout.Name.StartsWith(StartRoomPrefix) ? startRooms
-                        : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms : combatRooms;
+                        : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms
+                        : layout.Name.StartsWith(ChoiceRoomPrefix) ? choiceRooms
+                        : layout.Name.StartsWith(ForgeRoomPrefix) ? forgeRooms : combatRooms;
                     list.Add(prefab.GetComponent<Room>());
                 }
             }
@@ -91,15 +104,15 @@ namespace Game.Editor
                 EditorSceneManager.CloseScene(temp, true);
             }
 
-            UpdateCatalog(startRooms, combatRooms, bossRooms);
+            UpdateCatalog(startRooms, combatRooms, bossRooms, choiceRooms, forgeRooms);
             AssetDatabase.SaveAssets();
             foreach (string error in errors)
                 Debug.LogError(error);
             return layouts.Count;
         }
 
-        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: Room_Start* are start rooms, Room_Boss* boss rooms.</summary>
-        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms, List<Object> bossRooms)
+        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: the name's prefix (Room_Start, _Boss, _Choice, _Forge) gives the type.</summary>
+        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms, List<Object> bossRooms, List<Object> choiceRooms, List<Object> forgeRooms)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
             if (catalog == null)
@@ -111,6 +124,8 @@ namespace Game.Editor
             SetArray(so.FindProperty("_startRooms"), startRooms);
             SetArray(so.FindProperty("_combatRooms"), combatRooms);
             SetArray(so.FindProperty("_bossRooms"), bossRooms);
+            SetArray(so.FindProperty("_choiceRooms"), choiceRooms);
+            SetArray(so.FindProperty("_forgeRooms"), forgeRooms);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -228,6 +243,8 @@ namespace Game.Editor
                 }
             }
 
+            BuildInteractables(layout, room, halfW, halfD, wall);
+
             var drop = new GameObject("DropPoint").transform;
             drop.SetParent(root.transform, false);
             Vector2Int dropTile = RoomLayoutValidator.DropTile(layout);
@@ -245,6 +262,53 @@ namespace Game.Editor
                 doorsProp.GetArrayElementAtIndex(i).objectReferenceValue = doors[i];
             so.ApplyModifiedPropertiesWithoutUndo();
             return root;
+        }
+
+        /// <summary>
+        /// Item pedestals ('I', choice room) and upgrade stands ('U', Forge). The stands get the upgrades from
+        /// Data/ForgeUpgrades in file name order, reading the layout row by row from the top left.
+        /// </summary>
+        private static void BuildInteractables(RoomLayout layout, Room room, float halfW, float halfD, int wall)
+        {
+            var root = new GameObject("Interactables").transform;
+            root.SetParent(room.transform, false);
+            var pedestals = new List<Object>();
+            var stations = new List<ForgeStation>();
+            for (int z = layout.Size.y - 1; z >= 0; z--)
+            {
+                for (int x = 0; x < layout.Size.x; x++)
+                {
+                    RoomTile tile = layout[x, z];
+                    if (tile != RoomTile.ItemPedestal && tile != RoomTile.ForgeStation)
+                        continue;
+                    string path = tile == RoomTile.ItemPedestal ? PedestalPath : ForgeStationPath;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                    go.transform.SetParent(root, false);
+                    go.transform.localPosition = TileCentre(x, z, halfW, halfD, wall);
+                    if (tile == RoomTile.ItemPedestal)
+                        pedestals.Add(go.GetComponent<ItemPedestal>());
+                    else
+                        stations.Add(go.GetComponent<ForgeStation>());
+                }
+            }
+
+            if (pedestals.Count > 0)
+            {
+                var so = new SerializedObject(room.gameObject.AddComponent<ChoiceRoom>());
+                so.FindProperty("_catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItemCatalog>(ItemCatalogPath);
+                SetArray(so.FindProperty("_pedestals"), pedestals);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (stations.Count > 0)
+            {
+                string[] files = Directory.GetFiles(ForgeUpgradeFolder, "*.asset");
+                System.Array.Sort(files, System.StringComparer.Ordinal);
+                if (files.Length != stations.Count)
+                    throw new System.InvalidOperationException($"{layout.Name} has {stations.Count} upgrade stands for {files.Length} upgrades.");
+                for (int i = 0; i < files.Length; i++)
+                    Set(stations[i], "_upgrade", AssetDatabase.LoadAssetAtPath<ForgeUpgrade>(files[i].Replace('\\', '/')));
+            }
         }
 
         private static Door BuildDoor(DoorSlot slot, Transform parent, Vector3 centre, Vector3 size, BuildAssets assets, int layer)

@@ -87,7 +87,8 @@ namespace Game.Player
         {
             bool wasAiming = IsAiming;
             IsAiming = false;
-            if (wasAiming && !GameTime.IsFrozen && _inventory.TryConsumeBomb())
+            // Not checking GameTime.IsFrozen: a pause has already cancelled the aim, and a release during hit stop must count.
+            if (wasAiming && _inventory.TryConsumeBomb())
                 Throw(LandingPoint);
         }
 

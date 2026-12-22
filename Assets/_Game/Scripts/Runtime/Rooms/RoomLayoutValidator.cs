@@ -61,7 +61,8 @@ namespace Game.Rooms
         }
 
         public static bool IsEnemy(RoomTile tile) =>
-            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger || tile == RoomTile.Warden;
+            tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger
+            || tile == RoomTile.Warden || tile == RoomTile.Tower;
 
         /// <summary>
         /// Where drops and stairs appear: the floor tile nearest to the room's middle that can be

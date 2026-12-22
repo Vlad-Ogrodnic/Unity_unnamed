@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    /// <summary>What kind of attack a hit came from.</summary>
+    /// <summary>What kind of attack a hit comes from, for targets that react differently to each.</summary>
     public enum DamageKind
     {
         Other,
