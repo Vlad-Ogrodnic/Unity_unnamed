@@ -67,6 +67,7 @@ namespace Game.Enemies
         public event Action TelegraphEnded;
 
         public event Action<Lane> LaneShown;
+        public event Action RideStarted;
 
         /// <summary>The ride through the lane is over (or was interrupted).</summary>
         public event Action LaneEnded;
@@ -217,6 +218,7 @@ namespace Game.Enemies
 
             SetOutside(false);
             SetRiding(true);
+            RideStarted?.Invoke();
             bool dropsShots = SecondPhase;
             _nextTrailX = start.x;
             while ((endX - _body.position.x) * side > 0f)

@@ -29,6 +29,8 @@ namespace Game.Tests.EditMode
         [Test]
         public void GameTime_StaysFrozenWhileAnyHolderNeedsIt()
         {
+            // A play session that ended in a menu leaves its hold behind in the Editor.
+            GameTime.Reset();
             var hitStop = new object();
             var endScreen = new object();
             try

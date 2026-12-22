@@ -17,7 +17,8 @@ namespace Game.Feedback
 
         private Health _health;
         private bool _isBoss;
-        private BomberBehaviour _bomber;
+        private IHeavyImpact _impact;
+        private RiderBehaviour _rider;
         private RangedAttack[] _ranged = Array.Empty<RangedAttack>();
         private LaserAttack[] _lasers = Array.Empty<LaserAttack>();
         private IAttackTelegraph[] _telegraphs = Array.Empty<IAttackTelegraph>();
@@ -26,7 +27,8 @@ namespace Game.Feedback
         {
             _health = GetComponent<Health>();
             _isBoss = TryGetComponent(out IBoss _);
-            _bomber = GetComponent<BomberBehaviour>();
+            _impact = GetComponent<IHeavyImpact>();
+            _rider = GetComponent<RiderBehaviour>();
             _ranged = GetComponentsInChildren<RangedAttack>(true);
             _lasers = GetComponentsInChildren<LaserAttack>(true);
             _telegraphs = GetComponentsInChildren<IAttackTelegraph>(true);
@@ -37,8 +39,10 @@ namespace Game.Feedback
             _health.Damaged += OnDamaged;
             _health.Blocked += OnBlocked;
             _health.Died += OnDied;
-            if (_bomber != null)
-                _bomber.Exploded += OnExploded;
+            if (_impact != null)
+                _impact.Impacted += OnImpacted;
+            if (_rider != null)
+                _rider.RideStarted += OnRideStarted;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired += OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -52,8 +56,10 @@ namespace Game.Feedback
             _health.Damaged -= OnDamaged;
             _health.Blocked -= OnBlocked;
             _health.Died -= OnDied;
-            if (_bomber != null)
-                _bomber.Exploded -= OnExploded;
+            if (_impact != null)
+                _impact.Impacted -= OnImpacted;
+            if (_rider != null)
+                _rider.RideStarted -= OnRideStarted;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired -= OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -75,7 +81,9 @@ namespace Game.Feedback
 
         private void OnDied() => _bank.Play(_isBoss ? SoundId.BossDeath : SoundId.EnemyDeath);
 
-        private void OnExploded() => _bank.Play(SoundId.Explosion);
+        private void OnImpacted() => _bank.Play(SoundId.Explosion);
+
+        private void OnRideStarted() => _bank.Play(SoundId.MeleeSwing);
 
         private void OnFired() => _bank.Play(SoundId.EnemyShot);
 

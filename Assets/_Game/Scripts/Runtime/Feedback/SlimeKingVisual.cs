@@ -28,9 +28,9 @@ namespace Game.Feedback
             _shadowScale = _shadow.localScale;
         }
 
-        private void OnEnable() => _king.Landed += OnLanded;
+        private void OnEnable() => _king.Impacted += OnLanded;
 
-        private void OnDisable() => _king.Landed -= OnLanded;
+        private void OnDisable() => _king.Impacted -= OnLanded;
 
         private void OnLanded() => _landedTime = Time.time;
 

@@ -12,7 +12,7 @@ namespace Game.Enemies
     /// Slimes once and jumps twice in a row. The body stays on the floor plane; the height is only for visuals.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class SlimeKingBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IRoomBound, IAttackTelegraph, IBoss
+    public sealed class SlimeKingBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IRoomBound, IAttackTelegraph, IBoss, IHeavyImpact
     {
         // Kept free next to the walls, so it doesn't land half inside one.
         private const float WallMargin = 1.3f;
@@ -37,7 +37,7 @@ namespace Game.Enemies
 
         public event Action<Vector3> TelegraphStarted;
         public event Action TelegraphEnded;
-        public event Action Landed;
+        public event Action Impacted;
 
         public string DisplayName => _config.DisplayName;
 
@@ -152,7 +152,7 @@ namespace Game.Enemies
             IsAirborne = false;
             HitPlayerBelow();
             FireRing(_config.LandingRing);
-            Landed?.Invoke();
+            Impacted?.Invoke();
         }
 
         private IEnumerator Rise(float from, float to, float duration)
