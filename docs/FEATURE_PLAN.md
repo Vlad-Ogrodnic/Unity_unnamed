@@ -217,6 +217,15 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 
 ---
 
+## Runda 2 (după primul playtest)
+
+- [x] **R2-01 Choice room și Forge clare:** titlu la intrare, podea, lumină și cadre de uși colorate, prețul mereu vizibil deasupra fiecărui upgrade. Potion Belt dă și 2 potions.
+- [x] **R2-02 Rooms:** 15 combat rooms noi, cu obstacole `X` în grupuri mici și pickups închise în colțuri; Warehouse, Switchback și Crossroads refăcute.
+- [x] **R2-03 Placeholders mai clare:** modele proprii pentru pickups, items, upgrades, jucător, inamici și boși; icons în HUD.
+- [x] **R2-04 Tutorial:** scenă separată cu 7 rooms, pornită din main menu.
+
+---
+
 ## Observații din playtest
 
 - **Game feel (după M3):** lupta se simte mai mult ca un arena / horde shooter decât ca un dungeon crawler cu rooms. Suspect principal: aim-ul liber la 360° cu mouse-ul, dar vrem să rezolvăm **fără** să limităm aim-ul. Pârghii posibile, de încercat la playtest: viteza și bătaia proiectilelor, viteza jucătorului, numărul de inamici pe room și cât de „deliberate” sunt atacurile lor, pattern-uri de proiectile inamice care cer mișcare, knockback, mărimea rooms. De revăzut mai târziu.
