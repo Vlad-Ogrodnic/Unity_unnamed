@@ -87,7 +87,7 @@ namespace Game.Tests.EditMode
         }
 
         private static Room Pick(RoomCatalog catalog, FloorGenerationConfig config, int floor, int seed) =>
-            catalog.PickBoss(config.BossRoomsFor(floor), Vector2Int.one, new System.Random(seed), 2);
+            catalog.PickBoss(config.BossRoomsFor(floor), Vector2Int.one, new System.Random(seed), floor);
 
         private static DamageInfo Hit(int amount, DamageKind kind) => new DamageInfo(amount, Vector3.forward, 0f, null, kind);
 

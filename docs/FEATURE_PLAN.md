@@ -223,6 +223,8 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [x] **R2-02 Rooms:** 15 combat rooms noi, cu obstacole `X` în grupuri mici și pickups închise în colțuri; Warehouse, Switchback și Crossroads refăcute.
 - [x] **R2-03 Placeholders mai clare:** modele proprii pentru pickups, items, upgrades, jucător, inamici și boși; icons în HUD.
 - [x] **R2-04 Tutorial:** scenă separată cu 7 rooms, pornită din main menu.
+- [x] **R2-05 Dificultate pe etaje:** inamicii Turret (etajul 2+) și Spinner (etajul 3), rooms legate de etaje. **GDD:** cap. 5.
+- [x] **R2-06 Sunet în joc:** efecte și muzică placeholder, prin mixer.
 
 ---
 
@@ -239,7 +241,7 @@ Task-urile scoase din MVP (cu ID-ul păstrat) și ideile notate. Se detaliază �
 
 **Scoase din MVP**
 - **M2-04 Bombe**, **M2-05 Obstacole distructibile**: mutate în M5.
-- **M2-08 Inamicul Turret:** staționar. Nu acum, poate mai târziu.
+- **M2-08 Inamicul Turret**: făcut în R2-05.
 
 **Idei notate**
 - Mai multe tipuri de inamici (vor fi necesare pentru dificultatea pe etaje; care anume, de decis).
