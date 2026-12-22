@@ -24,7 +24,7 @@ namespace Game.Enemies
         [Tooltip("Times it crosses the whole room after it left. On the last one it stops inside.")]
         [SerializeField, Min(1)] private int _passes = 2;
 
-        [Tooltip("Seconds its lane is shown on the floor before it rides through it.")]
+        [Tooltip("Seconds between choosing its lane and riding through it: only a sound and, inside the room, a blink announce it.")]
         [SerializeField, Min(0f)] private float _laneWarningDuration = 0.8f;
 
         [Tooltip("Longest time it moves in line with the player before riding out.")]
@@ -34,7 +34,7 @@ namespace Game.Enemies
         [Tooltip("Half the width of the lane: a player closer to its middle is hit.")]
         [SerializeField, Min(0.1f)] private float _laneHalfWidth = 0.8f;
 
-        [Tooltip("Seconds out of sight before the next lane is shown.")]
+        [Tooltip("Seconds out of sight before it chooses the next lane.")]
         [SerializeField, Min(0f)] private float _outsideDuration = 0.35f;
 
         [Tooltip("Seconds it stands still after the last pass: the best moment to hit it.")]

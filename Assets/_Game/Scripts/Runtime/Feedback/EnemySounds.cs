@@ -19,6 +19,7 @@ namespace Game.Feedback
         private bool _isBoss;
         private IHeavyImpact _impact;
         private RiderBehaviour _rider;
+        private ForgemasterBehaviour _forgemaster;
         private RangedAttack[] _ranged = Array.Empty<RangedAttack>();
         private LaserAttack[] _lasers = Array.Empty<LaserAttack>();
         private IAttackTelegraph[] _telegraphs = Array.Empty<IAttackTelegraph>();
@@ -29,6 +30,7 @@ namespace Game.Feedback
             _isBoss = TryGetComponent(out IBoss _);
             _impact = GetComponent<IHeavyImpact>();
             _rider = GetComponent<RiderBehaviour>();
+            _forgemaster = GetComponent<ForgemasterBehaviour>();
             _ranged = GetComponentsInChildren<RangedAttack>(true);
             _lasers = GetComponentsInChildren<LaserAttack>(true);
             _telegraphs = GetComponentsInChildren<IAttackTelegraph>(true);
@@ -42,7 +44,9 @@ namespace Game.Feedback
             if (_impact != null)
                 _impact.Impacted += OnImpacted;
             if (_rider != null)
-                _rider.RideStarted += OnRideStarted;
+                _rider.RideStarted += OnSwing;
+            if (_forgemaster != null)
+                _forgemaster.HammerThrown += OnSwing;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired += OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -59,7 +63,9 @@ namespace Game.Feedback
             if (_impact != null)
                 _impact.Impacted -= OnImpacted;
             if (_rider != null)
-                _rider.RideStarted -= OnRideStarted;
+                _rider.RideStarted -= OnSwing;
+            if (_forgemaster != null)
+                _forgemaster.HammerThrown -= OnSwing;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired -= OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -83,7 +89,7 @@ namespace Game.Feedback
 
         private void OnImpacted() => _bank.Play(SoundId.Explosion);
 
-        private void OnRideStarted() => _bank.Play(SoundId.MeleeSwing);
+        private void OnSwing() => _bank.Play(SoundId.MeleeSwing);
 
         private void OnFired() => _bank.Play(SoundId.EnemyShot);
 

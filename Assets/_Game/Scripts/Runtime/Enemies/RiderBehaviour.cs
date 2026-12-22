@@ -8,30 +8,13 @@ namespace Game.Enemies
 {
     /// <summary>
     /// The Rider boss (GDD ch. 6). Floats near the player, then: rides out through a side wall and back in from
-    /// the other side, along a lane shown on the floor; fires fans of projectiles; calls flying minions.
+    /// the other side, where the player was a moment before; fires fans of projectiles; calls flying minions.
     /// At half health it crosses more often, faster, and drops shots to both sides of its lane.
     /// Its Rigidbody must exclude the Obstacle layer. While it rides it passes through the player and hurts them itself.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public sealed class RiderBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IRoomBound, IAttackTelegraph, IBoss, ISummoner
     {
-        /// <summary>The strip of floor it is about to ride through, in riding order.</summary>
-        public readonly struct Lane
-        {
-            public readonly Vector3 Start;
-            public readonly Vector3 End;
-            public readonly float Width;
-            public readonly float WarningDuration;
-
-            public Lane(Vector3 start, Vector3 end, float width, float warningDuration)
-            {
-                Start = start;
-                End = end;
-                Width = width;
-                WarningDuration = warningDuration;
-            }
-        }
-
         // How far beyond the room it goes: past the walls, so it is out of sight.
         private const float OutsideDistance = 3f;
         private const float HoverSlack = 0.5f;
@@ -67,11 +50,7 @@ namespace Game.Enemies
         public event Action TelegraphEnded;
         public event Action<Health> Summoned;
 
-        public event Action<Lane> LaneShown;
         public event Action RideStarted;
-
-        /// <summary>The ride through the lane is over (or was interrupted).</summary>
-        public event Action LaneEnded;
 
         public string DisplayName => _config.DisplayName;
 
@@ -113,7 +92,6 @@ namespace Game.Enemies
             _health.Died -= OnDied;
             StopAllCoroutines();
             TelegraphEnded?.Invoke();
-            LaneEnded?.Invoke();
             _body.linearVelocity = Vector3.zero;
         }
 
@@ -207,14 +185,10 @@ namespace Game.Enemies
 
         private IEnumerator RideLane(Vector3 start, float side, float endX)
         {
-            float warning = _config.LaneWarningDuration / SpeedUp;
-            Vector3 end = start;
-            end.x = endX;
             _rideDirection = Vector3.right * side;
             _facesLane = true;
-            LaneShown?.Invoke(new Lane(InsideRoom(start), InsideRoom(end), 2f * _config.LaneHalfWidth, warning));
             TelegraphStarted?.Invoke(_rideDirection);
-            yield return Wait(warning);
+            yield return Wait(_config.LaneWarningDuration / SpeedUp);
             TelegraphEnded?.Invoke();
 
             SetOutside(false);
@@ -232,7 +206,6 @@ namespace Game.Enemies
             _velocity = Vector3.zero;
             SetRiding(false);
             _facesLane = false;
-            LaneEnded?.Invoke();
         }
 
         private void DropShots(float side)
@@ -275,12 +248,6 @@ namespace Game.Enemies
         }
 
         private float OutsideX(float side) => side > 0f ? _room.max.x + OutsideDistance : _room.min.x - OutsideDistance;
-
-        private Vector3 InsideRoom(Vector3 point)
-        {
-            point.x = Mathf.Clamp(point.x, _room.min.x, _room.max.x);
-            return point;
-        }
 
         // ---------- Other attacks ----------
 

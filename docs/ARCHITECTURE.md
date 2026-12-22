@@ -158,7 +158,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - Comportamentele sunt mașini de stări mici, scrise direct în cod (enum + switch). Fără NavMesh în MVP: rooms sunt mici, mișcarea directă spre jucător + ocolire simplă e suficientă. `ObstacleSteering` face ocolirea: drept spre țintă dacă drumul e liber, altfel cel mai scurt drum pe tiles de 1 m, căutat pe colliderele reale (o ladă spartă deschide drumul). O folosesc Chaser, Shooter (când se apropie), Spinner, Slime și Bomber.
 - **Inamici zburători** (Bat, Wisp): rămân pe layer-ul `Enemy`, dar `Rigidbody.excludeLayers` conține `Obstacle`, deci trec peste obstacole. Room-ul le dă limitele prin `IRoomBound`, iar `FlightArea` îi ține între pereți.
 - **Inamici care lasă alți inamici** (Slime): `IEnemySpawner.Spawned`; room-ul rămâne închis până mor și cei noi.
-- **Rider** iese și intră prin pereți (`excludeLayers`), deci lovește jucătorul cu testul lui propriu, nu prin coliziune. **Slime King** rămâne pe podea ca poziție; înălțimea e doar vizuală, iar în aer collider-ul e oprit. Inamicii chemați de ei stau în `BossMinions` și mor odată cu boss-ul.
+- **Rider** iese și intră prin pereți (`excludeLayers`), deci lovește jucătorul cu testul lui propriu, nu prin coliziune. Inamicii chemați de el stau în `BossMinions` și mor odată cu el. **Forgemaster** folosește `EruptionField` (pete care avertizează, apoi ard) și `ThrownHammer` (copil al boss-ului, dar cu poziția lui în lume); ambele lovesc prin `PlayerHit`, fără collider.
 - `IShielded` spune HUD-ului că ceva nu poate fi rănit acum (`TowerArmor` → `BossHealthBar`).
 - Inamicul nu își caută singur ținta: `Room` îi dă referința la jucător când îl activează.
 
