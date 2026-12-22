@@ -8,7 +8,8 @@ using UnityEngine.UI;
 
 namespace Game.UI
 {
-    /// <summary>The boss's health bar (GDD ch. 10): shown while the player fights the boss, hidden otherwise.</summary>
+    /// <summary>The boss's health bar (GDD ch. 10): shown while the player fights the boss, hidden otherwise.
+    /// For a boss that can be shielded it also says whether it can be hurt now.</summary>
     public sealed class BossHealthBar : MonoBehaviour
     {
         [SerializeField] private FloorBuilder _floor;
@@ -16,8 +17,18 @@ namespace Game.UI
         [SerializeField] private Image _fill;
         [SerializeField] private Text _label;
 
+        [Tooltip("Colour of the bar while the boss can't be hurt.")]
+        [SerializeField] private Color _shieldedColor = new Color(0.35f, 0.65f, 0.9f);
+
+
         private Room _bossRoom;
         private Health _boss;
+        private IShielded _shield;
+        private bool _shownShielded;
+        private string _name;
+        private Color _normalColor;
+
+        private void Awake() => _normalColor = _fill.color;
 
         private void OnEnable() => _floor.FloorBuilt += OnFloorBuilt;
 
@@ -43,7 +54,9 @@ namespace Game.UI
                     if (enemy.TryGetComponent(out IBoss boss))
                     {
                         _boss = enemy;
-                        _label.text = boss.DisplayName.ToUpperInvariant();
+                        _shield = enemy.GetComponent<IShielded>();
+                        _name = boss.DisplayName.ToUpperInvariant();
+                        ShowShield(_shield != null && _shield.IsShielded);
                     }
                 }
             }
@@ -52,6 +65,19 @@ namespace Game.UI
             _bossRoom.PlayerEntered += OnBossRoomEntered;
             _boss.Damaged += OnBossDamaged;
             _boss.Died += OnBossDied;
+        }
+
+        private void Update()
+        {
+            if (_shield != null && _panel.activeSelf && _shield.IsShielded != _shownShielded)
+                ShowShield(!_shownShielded);
+        }
+
+        private void ShowShield(bool shielded)
+        {
+            _shownShielded = shielded;
+            _fill.color = shielded ? _shieldedColor : _normalColor;
+            _label.text = _shield == null ? _name : _name + (shielded ? " - SHIELDED" : " - VULNERABLE!");
         }
 
         private void OnBossRoomEntered(Room room, Transform _)
@@ -80,6 +106,7 @@ namespace Game.UI
             }
             _bossRoom = null;
             _boss = null;
+            _shield = null;
         }
     }
 }

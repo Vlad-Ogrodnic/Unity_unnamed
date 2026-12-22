@@ -155,7 +155,10 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - Tipurile cu valori proprii își extind config-ul: `ShooterConfig` și `ChargerConfig` derivă din `EnemyConfig`.
 - `TurretBehaviour` (stă pe loc, avertizează, trage o rafală) și `SpinnerBehaviour` (merge încet, trage cercuri: `ProjectileRing`) anunță avertizarea prin `IAttackTelegraph`, interfața generală pe care o ascultă `TelegraphBlink`; `IChargeTelegraph` o extinde.
 - `ShooterBehaviour` e și `IAimProvider` pentru propriul `RangedAttack` (proiectile pe layer-ul `EnemyProjectile`). `ChargerBehaviour` anunță `TelegraphStarted(direction)` / `TelegraphEnded`; pe `Visual`, `TelegraphBlink` clipește și `ChargeDirectionIndicator` arată o săgeată pe podea.
-- Comportamentele sunt mașini de stări mici, scrise direct în cod (enum + switch). Fără NavMesh în MVP: rooms sunt mici, mișcarea directă spre jucător + ocolire simplă e suficientă. `ObstacleSteering` face ocolirea: drept spre țintă dacă drumul e liber, altfel cel mai scurt drum pe tiles de 1 m, căutat pe colliderele reale (o ladă spartă deschide drumul). O folosesc Chaser, Shooter (când se apropie) și Spinner.
+- Comportamentele sunt mașini de stări mici, scrise direct în cod (enum + switch). Fără NavMesh în MVP: rooms sunt mici, mișcarea directă spre jucător + ocolire simplă e suficientă. `ObstacleSteering` face ocolirea: drept spre țintă dacă drumul e liber, altfel cel mai scurt drum pe tiles de 1 m, căutat pe colliderele reale (o ladă spartă deschide drumul). O folosesc Chaser, Shooter (când se apropie), Spinner, Slime și Bomber.
+- **Inamici zburători** (Bat, Wisp): rămân pe layer-ul `Enemy`, dar `Rigidbody.excludeLayers` conține `Obstacle`, deci trec peste obstacole. Room-ul le dă limitele prin `IRoomBound`, iar `FlightArea` îi ține între pereți.
+- **Inamici care lasă alți inamici** (Slime): `IEnemySpawner.Spawned`; room-ul rămâne închis până mor și cei noi.
+- `IShielded` spune HUD-ului că ceva nu poate fi rănit acum (`TowerArmor` → `BossHealthBar`).
 - Inamicul nu își caută singur ținta: `Room` îi dă referința la jucător când îl activează.
 
 ### Rooms și Dungeon

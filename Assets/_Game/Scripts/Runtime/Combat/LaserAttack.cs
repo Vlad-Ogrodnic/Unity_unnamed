@@ -46,11 +46,16 @@ namespace Game.Combat
         private readonly List<Line> _lines = new List<Line>();
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
         private float _phaseEndTime;
+        private float _phaseDuration;
 
         public event Action<LaserPhase> PhaseChanged;
 
         public LaserPhase Phase { get; private set; } = LaserPhase.Idle;
         public IReadOnlyList<Line> Lines => _lines;
+
+        /// <summary>For visuals: 0-1 through the current phase.</summary>
+        public float PhaseProgress => _phaseDuration > 0f ? Mathf.Clamp01(1f - (_phaseEndTime - Time.time) / _phaseDuration) : 1f;
+
         public float Width => _config.Width;
 
         private void OnDisable() => Enter(LaserPhase.Idle, 0f);
@@ -91,14 +96,12 @@ namespace Game.Combat
             }
         }
 
-        // Cast with the line's full width, so a line never reaches around the edge of cover it touches.
-        private float MeasureLength(Vector3 origin, Vector3 direction)
-        {
-            float radius = _config.Width * 0.5f;
-            return Physics.SphereCast(origin, radius, direction, out RaycastHit hit, _config.MaxLength, _config.BlockedBy, QueryTriggerInteraction.Ignore)
-                ? hit.distance + radius
+        // Measured along the middle: a line that only brushes a corner goes on past it instead of ending in the open.
+        // It reaches half its width into what stops it, so a slanted end leaves no gap.
+        private float MeasureLength(Vector3 origin, Vector3 direction) =>
+            Physics.Raycast(origin, direction, out RaycastHit hit, _config.MaxLength, _config.BlockedBy, QueryTriggerInteraction.Ignore)
+                ? hit.distance + _config.Width * 0.5f
                 : _config.MaxLength;
-        }
 
         private void DamageTargets()
         {
@@ -121,6 +124,7 @@ namespace Game.Combat
         private void Enter(LaserPhase phase, float duration)
         {
             _phaseEndTime = Time.time + duration;
+            _phaseDuration = duration;
             if (Phase == phase)
                 return;
             Phase = phase;

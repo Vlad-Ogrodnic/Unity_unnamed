@@ -20,7 +20,11 @@ namespace Game.Rooms
         Bomb,
         Coins,
         Turret,
-        Spinner
+        Spinner,
+        Bat,
+        Wisp,
+        Slime,
+        Bomber
     }
 
     /// <summary>
@@ -28,7 +32,8 @@ namespace Game.Rooms
     /// optionally <c>floors: 2+</c>, <c>floors: 1-2</c> or <c>floors: 3</c> (which floors of a run it may appear on),
     /// then one line per row of interior tiles, north row first. Lines starting with <c>//</c> are comments.
     /// Legend: <c>.</c> floor, <c>#</c> obstacle, <c>X</c> destructible obstacle,
-    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>G</c> Turret, <c>Y</c> Spinner, <c>W</c> Warden (boss), <c>T</c> Tower (boss),
+    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>G</c> Turret, <c>Y</c> Spinner,
+    /// <c>F</c> Bat, <c>V</c> Wisp (both fly), <c>M</c> Slime, <c>E</c> Bomber, <c>W</c> Warden (boss), <c>T</c> Tower (boss),
     /// <c>I</c> item pedestal (choice room), <c>U</c> upgrade stand (Forge),
     /// <c>p</c> potion, <c>b</c> bomb, <c>o</c> coins (pickups lying there from the start). See Data/RoomLayouts/README.md.
     /// </summary>
@@ -150,6 +155,10 @@ namespace Game.Rooms
                 case 'R': return RoomTile.Charger;
                 case 'G': return RoomTile.Turret;
                 case 'Y': return RoomTile.Spinner;
+                case 'F': return RoomTile.Bat;
+                case 'V': return RoomTile.Wisp;
+                case 'M': return RoomTile.Slime;
+                case 'E': return RoomTile.Bomber;
                 case 'W': return RoomTile.Warden;
                 case 'T': return RoomTile.Tower;
                 case 'I': return RoomTile.ItemPedestal;

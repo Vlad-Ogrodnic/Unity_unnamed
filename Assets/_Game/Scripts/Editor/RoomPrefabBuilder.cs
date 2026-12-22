@@ -42,6 +42,10 @@ namespace Game.Editor
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
             { RoomTile.Turret, "Assets/_Game/Prefabs/Enemies/Enemy_Turret.prefab" },
             { RoomTile.Spinner, "Assets/_Game/Prefabs/Enemies/Enemy_Spinner.prefab" },
+            { RoomTile.Bat, "Assets/_Game/Prefabs/Enemies/Enemy_Bat.prefab" },
+            { RoomTile.Wisp, "Assets/_Game/Prefabs/Enemies/Enemy_Wisp.prefab" },
+            { RoomTile.Slime, "Assets/_Game/Prefabs/Enemies/Enemy_Slime.prefab" },
+            { RoomTile.Bomber, "Assets/_Game/Prefabs/Enemies/Enemy_Bomber.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
             { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
         };

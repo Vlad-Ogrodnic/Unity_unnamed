@@ -7,7 +7,7 @@ namespace Game.Enemies
     /// The Tower's armour (GDD ch. 6): closed for a while, then open for a moment, over and over.
     /// Closed blocks every hit; open lets damage through and multiplies melee.
     /// </summary>
-    public sealed class TowerArmor : MonoBehaviour, IDamageModifier
+    public sealed class TowerArmor : MonoBehaviour, IDamageModifier, IShielded
     {
         public enum ArmorState
         {
@@ -25,6 +25,8 @@ namespace Game.Enemies
 
         public ArmorState State =>
             StateAt(Time.time - _startTime, _config.ClosedDuration, _config.OpenWarningDuration, _config.OpenDuration);
+
+        public bool IsShielded => State != ArmorState.Open;
 
         private void OnEnable() => _startTime = Time.time;
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Enemies
 {
-    /// <summary>The Tower boss (GDD ch. 6). Same HP as the Warden. Projectile and laser values are in its attack configs.</summary>
+    /// <summary>The Tower boss (GDD ch. 6). A little less HP than the Warden, because it can only be hurt part of the time. Projectile and laser values are in its attack configs.</summary>
     [CreateAssetMenu(menuName = "Game/Enemy Config (Tower)", fileName = "EnemyConfig_Tower")]
     public sealed class TowerConfig : EnemyConfig
     {

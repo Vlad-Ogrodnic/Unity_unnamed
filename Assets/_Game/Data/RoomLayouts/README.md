@@ -28,6 +28,10 @@ size: 1x1
 | `R` | Charger |
 | `G` | Turret (de la etajul 2) |
 | `Y` | Spinner (de la etajul 3) |
+| `F` | Bat (zboară peste obstacole) |
+| `M` | Slime (se împarte în două) |
+| `V` | Wisp (zboară și trage, de la etajul 2) |
+| `E` | Bomber (explodează lângă jucător, de la etajul 3) |
 | `W` | Warden (boss) |
 | `T` | Tower (boss) |
 | `I` | item pe pedestal (choice room, exact 3) |
