@@ -24,6 +24,8 @@ namespace Game.Player
         /// <summary>The key was pressed with no bombs left (for a visual hint).</summary>
         public event Action ThrowDenied;
 
+        public event Action BombThrown;
+
         /// <summary>One of the thrown bombs went off (for hit stop / shake).</summary>
         public event Action BombExploded;
 
@@ -101,6 +103,7 @@ namespace Game.Player
             Bomb bomb = Instantiate(_config.BombPrefab, transform.position, Quaternion.identity, parent);
             bomb.Exploded += OnBombExploded;
             bomb.Launch(transform.position, landingPoint, _config, gameObject);
+            BombThrown?.Invoke();
         }
 
         private void OnBombExploded() => BombExploded?.Invoke();

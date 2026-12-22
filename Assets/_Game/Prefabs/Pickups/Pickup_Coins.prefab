@@ -91,6 +91,7 @@ GameObject:
   - component: {fileID: 166036157155934120}
   - component: {fileID: 2621858542331082540}
   - component: {fileID: 1684069847075447526}
+  - component: {fileID: 5237138869498074792}
   m_Layer: 11
   m_Name: Pickup_Coins
   m_TagString: Untagged
@@ -149,6 +150,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Items.Pickup
   _kind: 1
   _amount: 1
+--- !u!114 &5237138869498074792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9102246310366389917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b381e3c633a7c248b71890121d5e273, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Feedback.PickupSound
+  _bank: {fileID: 11400000, guid: cf3d9f54bb5e3bc4ebfd0414aa61f5e5, type: 2}
+  _pickup: {fileID: 1684069847075447526}
+  _sound: 12
 --- !u!1001 &5469570954438978411
 PrefabInstance:
   m_ObjectHideFlags: 0

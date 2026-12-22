@@ -12,7 +12,7 @@ namespace Game.Economy
         [Tooltip("Placeholder tinted with the offer's colour, used only when it has no model.")]
         [SerializeField] private Renderer _fallback;
 
-        [Tooltip("Price, or FREE on item pedestals.")]
+        [Tooltip("The price. Empty on item pedestals: no price means free.")]
         [SerializeField] private TMP_Text _label;
 
         private GameObject _model;

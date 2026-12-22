@@ -147,7 +147,7 @@ Paralel: M3-01 și M3-02 sunt independente; M3-05 se poate face de un designer i
 - [x] **M3-02 Generarea layout-ului:** `FloorLayoutGenerator` cu seed, pe grid. Rooms ocupă 1×1, 2×1, 1×2 sau 2×2 celule. În M3: un start room și combat rooms (tipurile Boss, Choice, Forge vin în M4). *Gata când:* teste EditMode: toate rooms accesibile din start, exact un start room, rooms nu se suprapun, ușile leagă doar rooms vecine, același seed dă același layout. **GDD:** cap. 2, Structura unui etaj.
 - [x] **M3-03 Construirea etajului:** `FloorBuilder` instanțiază template-uri potrivite ca mărime și le leagă ușile. *Gata când:* la fiecare Play apare un etaj diferit, toate ușile duc unde trebuie.
 - [x] **M3-04 Camera între rooms și în rooms mari:** tranziție lină la intrarea într-un room nou; în rooms mai mari decât ecranul, camera urmărește jucătorul în limitele room-ului. Înlocuiește logica veche bazată pe tag-uri. **GDD:** cap. 1, Camera.
-- [~] **M3-05 Template-uri de rooms:** ~15 prefabs, în toate cele 4 mărimi, cu obstacole și puncte de spawn. Rooms se descriu ca text în `Data/RoomLayouts/` (format și reguli în README-ul de acolo) și se construiesc cu **Game → Rooms → Rebuild Room Prefabs**. Primul set: 7 rooms de luptă (1×1, 2×1, 2×2), doar cu obstacole fixe, plus un start room; scena `Sandbox_M3_Rooms` le leagă într-o buclă, ca să poată fi jucate pe rând. **Deocamdată setul ăsta ajunge** (decizie de design); restul până la ~15 se face mai târziu. Ghid scurt pentru cine face rooms noi. **GDD:** cap. 8 (de scris).
+- [x] **M3-05 Template-uri de rooms:** ~15 prefabs, în toate cele 4 mărimi, cu obstacole și puncte de spawn. Rooms se descriu ca text în `Data/RoomLayouts/` (format și reguli în README-ul de acolo) și se construiesc cu **Game → Rooms → Rebuild Room Prefabs**. Primul set: 7 rooms de luptă (1×1, 2×1, 2×2), doar cu obstacole fixe, plus un start room; scena `Sandbox_M3_Rooms` le leagă într-o buclă, ca să poată fi jucate pe rând. Între timp sunt 31 de combat rooms (M5, R2-02). Ghid scurt pentru cine face rooms noi. **GDD:** cap. 8 (de scris).
 - [x] **M3-06 Minimap:** arată rooms vizitate, room-ul curent și vecinii descoperiți. **GDD:** cap. 2.
 
 **Demo M3:** un etaj complet explorabil, cu inamici în fiecare combat room. Scena: `Sandbox_M3_Floor` (alt etaj la fiecare Play; un seed fix se pune în `FloorGenerationConfig`).
@@ -223,6 +223,8 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [x] **R2-02 Rooms:** 15 combat rooms noi, cu obstacole `X` în grupuri mici și pickups închise în colțuri; Warehouse, Switchback și Crossroads refăcute.
 - [x] **R2-03 Placeholders mai clare:** modele proprii pentru pickups, items, upgrades, jucător, inamici și boși; icons în HUD.
 - [x] **R2-04 Tutorial:** scenă separată cu 7 rooms, pornită din main menu.
+- [x] **R2-05 Dificultate pe etaje:** inamicii Turret (etajul 2+) și Spinner (etajul 3), rooms legate de etaje. **GDD:** cap. 5.
+- [x] **R2-06 Sunet în joc:** efecte și muzică placeholder, prin mixer.
 
 ---
 
@@ -239,7 +241,7 @@ Task-urile scoase din MVP (cu ID-ul păstrat) și ideile notate. Se detaliază �
 
 **Scoase din MVP**
 - **M2-04 Bombe**, **M2-05 Obstacole distructibile**: mutate în M5.
-- **M2-08 Inamicul Turret:** staționar. Nu acum, poate mai târziu.
+- **M2-08 Inamicul Turret**: făcut în R2-05.
 
 **Idei notate**
 - Mai multe tipuri de inamici (vor fi necesare pentru dificultatea pe etaje; care anume, de decis).

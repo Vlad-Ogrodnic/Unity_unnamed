@@ -21,6 +21,8 @@ namespace Game.Player
 
         private readonly Dictionary<ForgeUpgrade, int> _purchases = new Dictionary<ForgeUpgrade, int>();
 
+        public event Action Purchased;
+
         /// <summary>A purchase that didn't happen, for a visual hint.</summary>
         public event Action<DenyReason> PurchaseDenied;
 
@@ -44,6 +46,7 @@ namespace Game.Player
             // After the modifiers, so +1 max HP can fill the new HP.
             _health.Heal(upgrade.HealAmount);
             _inventory.TryAddPotions(upgrade.Potions);
+            Purchased?.Invoke();
             return true;
         }
 

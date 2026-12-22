@@ -18,29 +18,43 @@ namespace Game.Rooms
         ForgeStation,
         Potion,
         Bomb,
-        Coins
+        Coins,
+        Turret,
+        Spinner
     }
 
     /// <summary>
     /// A room described as text. First line: <c>size: WxH</c> in cells (e.g. <c>size: 2x1</c>),
+    /// optionally <c>floors: 2+</c>, <c>floors: 1-2</c> or <c>floors: 3</c> (which floors of a run it may appear on),
     /// then one line per row of interior tiles, north row first. Lines starting with <c>//</c> are comments.
     /// Legend: <c>.</c> floor, <c>#</c> obstacle, <c>X</c> destructible obstacle,
-    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>W</c> Warden (boss), <c>T</c> Tower (boss),
+    /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>G</c> Turret, <c>Y</c> Spinner, <c>W</c> Warden (boss), <c>T</c> Tower (boss),
     /// <c>I</c> item pedestal (choice room), <c>U</c> upgrade stand (Forge),
     /// <c>p</c> potion, <c>b</c> bomb, <c>o</c> coins (pickups lying there from the start). See Data/RoomLayouts/README.md.
     /// </summary>
     public sealed class RoomLayout
     {
+        private const string FloorsPrefix = "floors:";
+
         private readonly RoomTile[,] _tiles; // [x, z], z = 0 is the south row
 
         public string Name { get; }
         public Vector2Int Cells { get; }
+
+        /// <summary>First floor of a run (1-based) it may appear on.</summary>
+        public int FirstFloor { get; }
+
+        /// <summary>Last floor it may appear on; 0 = no limit.</summary>
+        public int LastFloor { get; }
+
         public Vector2Int Size => RoomGrid.InteriorSize(Cells);
 
-        private RoomLayout(string name, Vector2Int cells, RoomTile[,] tiles)
+        private RoomLayout(string name, Vector2Int cells, Vector2Int floors, RoomTile[,] tiles)
         {
             Name = name;
             Cells = cells;
+            FirstFloor = floors.x;
+            LastFloor = floors.y;
             _tiles = tiles;
         }
 
@@ -53,6 +67,7 @@ namespace Game.Rooms
         {
             var rows = new List<string>();
             Vector2Int? cells = null;
+            var floors = new Vector2Int(1, 0);
             foreach (string raw in text.Split('\n'))
             {
                 string line = raw.TrimEnd('\r', ' ', '\t');
@@ -62,6 +77,11 @@ namespace Game.Rooms
                 if (cells == null)
                 {
                     cells = ParseSize(name, line);
+                    continue;
+                }
+                if (rows.Count == 0 && line.StartsWith(FloorsPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    floors = ParseFloors(name, line);
                     continue;
                 }
                 rows.Add(line);
@@ -86,7 +106,7 @@ namespace Game.Rooms
                     tiles[x, z] = ParseTile(name, row[x], r + 1, x + 1);
             }
 
-            return new RoomLayout(name, cells.Value, tiles);
+            return new RoomLayout(name, cells.Value, floors, tiles);
         }
 
         private static Vector2Int ParseSize(string name, string line)
@@ -103,6 +123,21 @@ namespace Game.Rooms
             return new Vector2Int(w, h);
         }
 
+        /// <summary>"2+" → (2, 0), "1-2" → (1, 2), "3" → (3, 3).</summary>
+        private static Vector2Int ParseFloors(string name, string line)
+        {
+            string text = line.Substring(FloorsPrefix.Length).Trim();
+            bool open = text.EndsWith("+", StringComparison.Ordinal);
+            string[] parts = text.TrimEnd('+').Split('-');
+            int last = 0;
+            bool valid = int.TryParse(parts[0], out int first) && first >= 1 && parts.Length <= (open ? 1 : 2);
+            if (valid && !open)
+                valid = int.TryParse(parts[parts.Length - 1], out last) && last >= first;
+            if (!valid)
+                throw new FormatException($"{name}: floors must look like '2+', '1-2' or '3', got '{line}'.");
+            return new Vector2Int(first, last);
+        }
+
         private static RoomTile ParseTile(string name, char c, int row, int column)
         {
             switch (c)
@@ -113,6 +148,8 @@ namespace Game.Rooms
                 case 'C': return RoomTile.Chaser;
                 case 'S': return RoomTile.Shooter;
                 case 'R': return RoomTile.Charger;
+                case 'G': return RoomTile.Turret;
+                case 'Y': return RoomTile.Spinner;
                 case 'W': return RoomTile.Warden;
                 case 'T': return RoomTile.Tower;
                 case 'I': return RoomTile.ItemPedestal;

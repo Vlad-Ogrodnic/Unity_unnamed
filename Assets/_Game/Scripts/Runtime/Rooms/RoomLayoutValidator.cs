@@ -62,6 +62,7 @@ namespace Game.Rooms
 
         public static bool IsEnemy(RoomTile tile) =>
             tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger
+            || tile == RoomTile.Turret || tile == RoomTile.Spinner
             || tile == RoomTile.Warden || tile == RoomTile.Tower;
 
         /// <summary>

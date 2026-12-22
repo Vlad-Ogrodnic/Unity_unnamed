@@ -217,9 +217,14 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 - **Shooter:** păstrează distanța față de jucător și trage proiectile lente spre el.
 - **Charger:** stă, apoi **telegrafiază** atacul (clipește, iar o săgeată pe podea arată direcția), apoi face charge în linie dreaptă până într-un perete sau obstacol. Direcția se fixează la începutul avertizării, ca jucătorul să se poată feri.
 
+De la etajele mai sus apar inamici mai grei:
+
+- **Turret (de la etajul 2):** stă pe loc. Avertizează (clipește, cu direcția fixată), apoi trage o rafală de 3 proiectile spre jucător.
+- **Spinner (de la etajul 3):** se apropie încet și, din când în când, avertizează și trage un cerc de proiectile lente în toate direcțiile, cu spații prin care te poți strecura.
+
 Toți inamicii iau 1 HP la contact și pot fi omorâți cu ambele atacuri.
 
-*După MVP:* un inamic staționar (turret) și alte tipuri noi. Idee de încercat: inamici care trag și în alte direcții decât spre jucător (de exemplu în jurul lor), ca lupta să se apropie de un bullet hell ușor. Scalarea dificultății pe etaje e în cap. 2.
+**Dificultatea pe etaje:** crește prin rooms mai grele și inamici noi, nu prin HP mai mare. Unele rooms apar doar de la etajul 2 sau 3, iar cele mai ușoare nu mai apar la etajul 3.
 
 ---
 
