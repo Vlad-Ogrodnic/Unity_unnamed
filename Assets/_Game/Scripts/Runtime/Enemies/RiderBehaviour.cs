@@ -13,7 +13,7 @@ namespace Game.Enemies
     /// Its Rigidbody must exclude the Obstacle layer. While it rides it passes through the player and hurts them itself.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class RiderBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IRoomBound, IAttackTelegraph, IBoss
+    public sealed class RiderBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IRoomBound, IAttackTelegraph, IBoss, ISummoner
     {
         /// <summary>The strip of floor it is about to ride through, in riding order.</summary>
         public readonly struct Lane
@@ -65,6 +65,7 @@ namespace Game.Enemies
 
         public event Action<Vector3> TelegraphStarted;
         public event Action TelegraphEnded;
+        public event Action<Health> Summoned;
 
         public event Action<Lane> LaneShown;
         public event Action RideStarted;
@@ -307,7 +308,9 @@ namespace Game.Enemies
                 Vector3 position = transform.position + offset;
                 position.x = Mathf.Clamp(position.x, _room.min.x + 1f, _room.max.x - 1f);
                 position.z = Mathf.Clamp(position.z, _room.min.z + 1f, _room.max.z - 1f);
-                _minions.Spawn(_config.MinionPrefab, position, transform.parent, _target, _room);
+                Health minion = _minions.Spawn(_config.MinionPrefab, position, transform.parent, _target, _room);
+                if (minion != null)
+                    Summoned?.Invoke(minion);
             }
         }
 

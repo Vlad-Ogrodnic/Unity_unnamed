@@ -48,6 +48,13 @@ namespace Game.Player
             Changed?.Invoke();
         }
 
+        /// <summary>For continuing a saved run, after what raises the limits.</summary>
+        public void Restore(int coins, int potions, int bombs)
+        {
+            _state.Restore(coins, potions, bombs);
+            Changed?.Invoke();
+        }
+
         public void AddCoins(int amount)
         {
             _state.AddCoins(amount);

@@ -71,6 +71,22 @@ namespace Game.Core
             return true;
         }
 
+        /// <summary>For continuing a saved run.</summary>
+        public void Restore(int current)
+        {
+            State.Restore(current);
+            MaxChanged?.Invoke();
+        }
+
+        /// <summary>Dies no matter what protects it.</summary>
+        public void Kill()
+        {
+            if (IsDead)
+                return;
+            State.TryDamage(Current, float.PositiveInfinity, out _);
+            Died?.Invoke();
+        }
+
         /// <summary>Changes the maximum (e.g. a max HP item). Doesn't heal.</summary>
         public void SetMax(int max)
         {

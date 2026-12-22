@@ -28,6 +28,9 @@ namespace Game.Run
         public int FloorCount => _config.FloorCount;
         public bool HasEnded { get; private set; }
 
+        /// <summary>Index of the room with the stairs, -1 while there are none.</summary>
+        public int StairsRoom { get; private set; } = -1;
+
         public event Action<int> FloorStarted;
         public event Action FloorCompleted;
 
@@ -68,6 +71,7 @@ namespace Game.Run
             {
                 room.PlayerEntered += OnPlayerEntered;
                 room.Cleared += OnRoomCleared;
+                room.Restored += OnRoomRestored;
             }
             FloorStarted?.Invoke(CurrentFloor);
         }
@@ -76,16 +80,41 @@ namespace Game.Run
 
         private void OnRoomCleared(Room room)
         {
-            RoomType type = _layout.Rooms[_rooms.IndexOf(room)].Type;
-            bool completed = type == RoomType.Boss ? _progress.BossDefeated()
-                : type == RoomType.Combat && _progress.CombatRoomCleared();
-            if (!completed)
+            if (!CountCleared(room))
                 return;
+            PlaceStairs(_lastVisited != null ? _lastVisited : room);
+            FloorCompleted?.Invoke();
+        }
 
-            Room at = _lastVisited != null ? _lastVisited : room;
+        // Its stairs, if any, come from RestoreStairs.
+        private void OnRoomRestored(Room room) => CountCleared(room);
+
+        /// <summary>True if this room completed the floor.</summary>
+        private bool CountCleared(Room room)
+        {
+            RoomType type = _layout.Rooms[_rooms.IndexOf(room)].Type;
+            return type == RoomType.Boss ? _progress.BossDefeated()
+                : type == RoomType.Combat && _progress.CombatRoomCleared();
+        }
+
+        private void PlaceStairs(Room at)
+        {
+            StairsRoom = _rooms.IndexOf(at);
             _stairs = Instantiate(_config.StairsPrefab, at.DropPoint, Quaternion.identity, at.transform);
             _stairs.Used += OnStairsUsed;
-            FloorCompleted?.Invoke();
+        }
+
+        /// <summary>For continuing a saved run, once its cleared rooms are restored.</summary>
+        public void RestoreStairs(int room) => PlaceStairs(_rooms[room]);
+
+        /// <summary>For continuing a saved run. Call it before the first floor is built.</summary>
+        public void ContinueFrom(int floor) => CurrentFloor = floor;
+
+        /// <summary>Starts a new floor with this number.</summary>
+        public void GoToFloor(int floor)
+        {
+            CurrentFloor = floor;
+            _floor.Build(_floor.NewSeed(), floor);
         }
 
         private void OnStairsUsed()
@@ -99,9 +128,7 @@ namespace Game.Run
                 return;
             }
 
-            CurrentFloor++;
-            _stairs = null;
-            _floor.Build(_floor.NewSeed(), CurrentFloor);
+            GoToFloor(CurrentFloor + 1);
         }
 
         private void OnPlayerDied() => End(false);
@@ -122,9 +149,12 @@ namespace Game.Run
                     continue;
                 room.PlayerEntered -= OnPlayerEntered;
                 room.Cleared -= OnRoomCleared;
+                room.Restored -= OnRoomRestored;
             }
             if (_stairs != null)
                 _stairs.Used -= OnStairsUsed;
+            _stairs = null;
+            StairsRoom = -1;
             _lastVisited = null;
         }
     }

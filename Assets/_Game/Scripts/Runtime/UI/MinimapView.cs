@@ -38,7 +38,10 @@ namespace Game.UI
             foreach (Room room in _rooms)
             {
                 if (room != null)
+                {
                     room.PlayerEntered -= OnPlayerEntered;
+                    room.Restored -= OnRoomRestored;
+                }
             }
         }
 
@@ -49,12 +52,19 @@ namespace Game.UI
             _rooms.Clear();
             _rooms.AddRange(rooms);
             foreach (Room room in _rooms)
+            {
                 room.PlayerEntered += OnPlayerEntered;
+                room.Restored += OnRoomRestored;
+            }
             CreateImages();
             Refresh();
         }
 
-        private void OnPlayerEntered(Room room, Transform _)
+        private void OnPlayerEntered(Room room, Transform _) => Visit(room);
+
+        private void OnRoomRestored(Room room) => Visit(room);
+
+        private void Visit(Room room)
         {
             int index = _rooms.IndexOf(room);
             if (index < 0)

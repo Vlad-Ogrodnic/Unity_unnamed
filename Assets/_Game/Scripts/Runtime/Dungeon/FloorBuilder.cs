@@ -24,6 +24,8 @@ namespace Game.Dungeon
         [SerializeField] private int _lastSeed;
 
         private readonly List<Room> _rooms = new List<Room>();
+        private int? _startSeed;
+        private int _startFloor = 1;
 
         /// <summary>Raised after a floor is built. Rooms are listed in the same order as the layout's rooms.</summary>
         public event Action<FloorLayout, IReadOnlyList<Room>> FloorBuilt;
@@ -34,7 +36,14 @@ namespace Game.Dungeon
         private void Start()
         {
             if (_buildOnStart)
-                Build(_config.FixedSeed != 0 ? _config.FixedSeed : NewSeed());
+                Build(_startSeed ?? (_config.FixedSeed != 0 ? _config.FixedSeed : NewSeed()), _startFloor);
+        }
+
+        /// <summary>The first floor to build, instead of a new floor 1. Call it before Start.</summary>
+        public void StartWith(int seed, int floor)
+        {
+            _startSeed = seed;
+            _startFloor = floor;
         }
 
         /// <summary>A fresh random seed for the next floor.</summary>
@@ -110,12 +119,16 @@ namespace Game.Dungeon
             foreach (Room room in _rooms)
                 _cameraRig.Register(room);
 
-            Room start = _rooms[0];
-            if (_player.TryGetComponent(out Rigidbody body))
-                body.position = start.transform.position;
-            _player.position = start.transform.position;
+            MovePlayer(_rooms[0].transform.position);
 
             FloorBuilt?.Invoke(Layout, _rooms);
+        }
+
+        public void MovePlayer(Vector3 position)
+        {
+            if (_player.TryGetComponent(out Rigidbody body))
+                body.position = position;
+            _player.position = position;
         }
 
         private void ConnectSide(int roomIndex, Vector2Int cell, DoorSide side, Door.DoorLead leadsTo)

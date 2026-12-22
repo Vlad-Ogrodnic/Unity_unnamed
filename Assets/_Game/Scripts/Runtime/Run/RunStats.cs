@@ -30,6 +30,16 @@ namespace Game.Run
         /// <summary>Since the first floor appeared. In game time, so pauses and hit stop don't count.</summary>
         public TimeSpan Duration => TimeSpan.FromSeconds(_hasStarted ? Time.time - _startTime : 0f);
 
+        /// <summary>For continuing a saved run.</summary>
+        public void Restore(float seconds, int enemiesDefeated, int roomsCleared, int damageDealt)
+        {
+            _hasStarted = true;
+            _startTime = Time.time - seconds;
+            EnemiesDefeated = enemiesDefeated;
+            RoomsCleared = roomsCleared;
+            DamageDealt = damageDealt;
+        }
+
         private void OnEnable() => _floor.FloorBuilt += OnFloorBuilt;
 
         private void OnDisable()
@@ -62,12 +72,14 @@ namespace Game.Run
             }
         }
 
-        // Also what an enemy leaves behind, which doesn't count as another enemy defeated.
+        // Also what an enemy leaves behind or calls, which doesn't count as another enemy defeated.
         private void TrackDamage(Health enemy)
         {
             enemy.Damaged += OnEnemyDamaged;
             if (enemy.TryGetComponent(out IEnemySpawner spawner))
                 spawner.Spawned += TrackDamage;
+            if (enemy.TryGetComponent(out ISummoner summoner))
+                summoner.Summoned += TrackDamage;
             _enemies.Add(enemy);
         }
 
@@ -92,6 +104,8 @@ namespace Game.Run
                 enemy.Damaged -= OnEnemyDamaged;
                 if (enemy.TryGetComponent(out IEnemySpawner spawner))
                     spawner.Spawned -= TrackDamage;
+                if (enemy.TryGetComponent(out ISummoner summoner))
+                    summoner.Summoned -= TrackDamage;
             }
             _enemies.Clear();
 

@@ -22,7 +22,8 @@ namespace Game.Enemies
             }
         }
 
-        public void Spawn(GameObject prefab, Vector3 position, Transform parent, Transform target, Bounds playArea)
+        /// <summary>Returns null if the prefab can't be hurt.</summary>
+        public Health Spawn(GameObject prefab, Vector3 position, Transform parent, Transform target, Bounds playArea)
         {
             GameObject minion = Object.Instantiate(prefab, position, Quaternion.identity, parent);
             minion.SetActive(true);
@@ -32,6 +33,7 @@ namespace Game.Enemies
                 flyer.SetBounds(playArea);
             if (minion.TryGetComponent(out Health health))
                 Track(health);
+            return health;
         }
 
         // Also what a minion leaves behind when it dies, e.g. the pieces of a Slime.

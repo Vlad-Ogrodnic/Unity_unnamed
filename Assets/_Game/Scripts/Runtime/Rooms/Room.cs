@@ -56,6 +56,9 @@ namespace Game.Rooms
 
         public event Action<Room> Cleared;
 
+        /// <summary>It was cleared before the run was saved, and is again now that the run continues.</summary>
+        public event Action<Room> Restored;
+
         public RoomState State { get; private set; } = RoomState.Unvisited;
         public Vector2Int Cells => _cells;
         public int FirstFloor => _firstFloor;
@@ -157,6 +160,16 @@ namespace Game.Rooms
 
             DropRewards();
             Cleared?.Invoke(this);
+        }
+
+        /// <summary>For continuing a saved run: visited and cleared, without a fight or rewards.</summary>
+        public void RestoreCleared()
+        {
+            State = RoomState.Cleared;
+            foreach (Health enemy in _enemies)
+                Destroy(enemy.gameObject);
+            _enemies.Clear();
+            Restored?.Invoke(this);
         }
 
         /// <summary>Each kind of drop has its own chance, so a room can give several or nothing.</summary>

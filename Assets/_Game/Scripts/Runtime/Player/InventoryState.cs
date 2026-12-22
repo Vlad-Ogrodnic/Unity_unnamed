@@ -37,6 +37,14 @@ namespace Game.Player
         /// <summary>For items that raise the limit. Potions already carried are never lost.</summary>
         public void SetMaxPotions(int maxPotions) => MaxPotions = Math.Max(0, maxPotions);
 
+        /// <summary>For continuing a saved run.</summary>
+        public void Restore(int coins, int potions, int bombs)
+        {
+            Coins = Math.Max(0, coins);
+            Potions = Math.Min(Math.Max(0, potions), MaxPotions);
+            Bombs = Math.Min(Math.Max(0, bombs), MaxBombs);
+        }
+
         public void AddCoins(int amount)
         {
             if (amount > 0)

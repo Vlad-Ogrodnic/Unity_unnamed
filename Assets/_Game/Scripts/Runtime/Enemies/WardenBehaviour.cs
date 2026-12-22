@@ -12,7 +12,7 @@ namespace Game.Enemies
     /// with the boss. Not pushed by knockback. Its charge breaks destructible obstacles without stopping.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph, IBoss
+    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph, IBoss, ISummoner
     {
         private enum State
         {
@@ -45,6 +45,7 @@ namespace Game.Enemies
 
         public event Action<Vector3> TelegraphStarted;
         public event Action TelegraphEnded;
+        public event Action<Health> Summoned;
 
         public string DisplayName => _config.DisplayName;
 
@@ -175,7 +176,10 @@ namespace Game.Enemies
                 foreach (IEnemyBehaviour behaviour in minion.GetComponents<IEnemyBehaviour>())
                     behaviour.SetTarget(_target);
                 if (minion.TryGetComponent(out Health minionHealth))
+                {
                     _minions.Add(minionHealth);
+                    Summoned?.Invoke(minionHealth);
+                }
             }
         }
 

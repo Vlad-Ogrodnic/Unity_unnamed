@@ -229,7 +229,9 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [~] **R2-08 Tower și inamici noi:** Tower mai ușor, cu scut și lasere clare; Shooter redesenat; Bat, Slime, Wisp, Bomber și 9 rooms. **GDD:** cap. 5, 6. (De verificat la playtest.)
 - [~] **R2-09 Rider, Slime King, etajul 4:** boss nou pe etajul 3 (traversează room-ul dintr-o parte în alta), etaj 4 cu Slime King și 4 rooms grele. (De verificat la playtest; GDD cap. 2 și 6 de actualizat.)
 - [~] **R2-10 Inventar:** ecran pe Tab cu items, upgrades și stats; viteza jucătorului +10%. (GDD cap. 3 și 10 de actualizat.)
-- [~] **R2-11 Conținut și feedback:** 7 items pasive noi (20 în total), 12 rooms de luptă noi, numere de damage deasupra inamicilor, end screen cu rooms, damage și items. (De verificat la playtest; GDD cap. 7 și 10 de actualizat. Inamicii chemați de boși nu au încă numere de damage.)
+- [~] **R2-11 Conținut și feedback:** 7 items pasive noi (20 în total), 12 rooms de luptă noi, numere de damage deasupra inamicilor, end screen cu rooms, damage și items. (De verificat la playtest; GDD cap. 7 și 10 de actualizat.)
+- [~] **R2-12 Salvare:** Load Game cu 6 sloturi. Run-ul se salvează singur după fiecare room și la orice schimbare (items, upgrades, coins, HP). O luptă întreruptă reîncepe, dar cu HP-ul și consumabilele rămase. Salvarea se șterge la moarte și la victorie; meta-progression, când va exista, se ține separat și rămâne. (De verificat la playtest; GDD cap. 10 de actualizat.)
+- [x] **R2-13 Playtest mai rapid:** meniu pe F1 (doar în Editor și development builds): salt la orice etaj, boss sau room, items și upgrades gratis, „Can't die”. Toggle pentru numerele de damage în Settings → Graphics.
 
 ---
 

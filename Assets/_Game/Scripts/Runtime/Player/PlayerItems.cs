@@ -29,5 +29,12 @@ namespace Game.Player
                 _inventory.TryAddPotions(1);
             Taken?.Invoke(item);
         }
+
+        /// <summary>For continuing a saved run: owned again, without what it gives only when picked up.</summary>
+        public void Restore(ItemDefinition item)
+        {
+            _owned.Add(item);
+            _stats.Apply(item.Modifiers);
+        }
     }
 }

@@ -20,6 +20,9 @@ namespace Game.Economy
         private Room _room;
         private bool _offered;
 
+        /// <summary>What the player can still choose from.</summary>
+        public IReadOnlyList<ItemDefinition> Offer { get; private set; } = Array.Empty<ItemDefinition>();
+
         private void Awake()
         {
             _room = GetComponent<Room>();
@@ -46,14 +49,21 @@ namespace Game.Economy
             if (_offered || !player.TryGetComponent(out PlayerItems items))
                 return;
 
+            Restore(ItemCatalog.PickOffer(_catalog.Items, items.Owned, _pedestals.Length, new System.Random()));
+        }
+
+        /// <summary>Puts these items on offer; nothing is rolled any more. Empty = the choice was already made.</summary>
+        public void Restore(IReadOnlyList<ItemDefinition> offer)
+        {
             _offered = true;
-            List<ItemDefinition> offer = ItemCatalog.PickOffer(_catalog.Items, items.Owned, _pedestals.Length, new System.Random());
+            Offer = offer;
             for (int i = 0; i < _pedestals.Length; i++)
                 _pedestals[i].Show(i < offer.Count ? offer[i] : null);
         }
 
         private void OnTaken(ItemPedestal _)
         {
+            Offer = Array.Empty<ItemDefinition>();
             foreach (ItemPedestal pedestal in _pedestals)
                 pedestal.Show(null);
         }

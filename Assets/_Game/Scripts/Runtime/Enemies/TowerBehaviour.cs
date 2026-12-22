@@ -11,7 +11,7 @@ namespace Game.Enemies
     /// At half health it attacks slightly faster. When it can be hurt is up to <see cref="TowerArmor"/>;
     /// the attacks don't care whether it is open.
     /// </summary>
-    public sealed class TowerBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IBoss
+    public sealed class TowerBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IBoss, ISummoner
     {
         private enum Pattern
         {
@@ -33,6 +33,9 @@ namespace Game.Enemies
 
         private readonly List<Pattern> _choices = new List<Pattern>();
         private readonly List<Health> _minions = new List<Health>();
+
+        public event System.Action<Health> Summoned;
+
         private Pattern _current;
         private Pattern _last;
         private int _stepsLeft;
@@ -167,7 +170,10 @@ namespace Game.Enemies
                 foreach (IEnemyBehaviour behaviour in minion.GetComponents<IEnemyBehaviour>())
                     behaviour.SetTarget(_target);
                 if (minion.TryGetComponent(out Health minionHealth))
+                {
                     _minions.Add(minionHealth);
+                    Summoned?.Invoke(minionHealth);
+                }
             }
         }
 

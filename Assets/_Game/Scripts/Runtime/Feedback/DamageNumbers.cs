@@ -150,6 +150,7 @@ namespace Game.Feedback
             private readonly DamageNumbers _owner;
             private readonly Health _enemy;
             private readonly IEnemySpawner _spawner;
+            private readonly ISummoner _summoner;
 
             public Watch(DamageNumbers owner, Health enemy)
             {
@@ -158,6 +159,8 @@ namespace Game.Feedback
                 _enemy.Damaged += OnDamaged;
                 if (enemy.TryGetComponent(out _spawner))
                     _spawner.Spawned += owner.Track;
+                if (enemy.TryGetComponent(out _summoner))
+                    _summoner.Summoned += owner.Track;
             }
 
             public void Stop()
@@ -165,12 +168,14 @@ namespace Game.Feedback
                 _enemy.Damaged -= OnDamaged;
                 if (_spawner != null)
                     _spawner.Spawned -= _owner.Track;
+                if (_summoner != null)
+                    _summoner.Summoned -= _owner.Track;
             }
 
             private void OnDamaged(DamageInfo damage)
             {
                 // Other = not an attack, e.g. the minions that die with their boss.
-                if (damage.Kind != DamageKind.Other)
+                if (damage.Kind != DamageKind.Other && FeedbackSettings.ShowDamageNumbers)
                     _owner.Show(damage.Amount, _enemy.transform.position);
             }
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Feedback;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,18 +14,25 @@ namespace Game.UI
         [SerializeField] private Toggle _fullscreenToggle;
         [SerializeField] private Toggle _vSyncToggle;
 
+        [Tooltip("Damage numbers over enemies.")]
+        [SerializeField] private Toggle _damageNumbersToggle;
+
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
 
         private void Start() => RestoreSavedGraphics();
 
-        public void Apply() => DisplaySettings.Save(
-            _resolutions[_resolutionDropdown.value], _fullscreenToggle.isOn, _vSyncToggle.isOn);
+        public void Apply()
+        {
+            DisplaySettings.Save(_resolutions[_resolutionDropdown.value], _fullscreenToggle.isOn, _vSyncToggle.isOn);
+            FeedbackSettings.ShowDamageNumbers = _damageNumbersToggle.isOn;
+        }
 
         public void RestoreSavedGraphics()
         {
             RefreshResolutions();
             _fullscreenToggle.isOn = DisplaySettings.Fullscreen;
             _vSyncToggle.isOn = DisplaySettings.VSync;
+            _damageNumbersToggle.isOn = FeedbackSettings.ShowDamageNumbers;
         }
 
         private void RefreshResolutions()

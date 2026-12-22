@@ -51,6 +51,9 @@ namespace Game.Core
             Current = Math.Min(Current, max);
         }
 
+        /// <summary>For continuing a saved run.</summary>
+        public void Restore(int current) => Current = Math.Min(Math.Max(1, current), Max);
+
         /// <summary>Heals up to max. Returns how much was actually restored (0 if dead).</summary>
         public int Heal(int amount)
         {
