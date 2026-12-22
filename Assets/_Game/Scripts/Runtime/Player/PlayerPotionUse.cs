@@ -16,6 +16,7 @@ namespace Game.Player
         [SerializeField] private Health _health;
 
         public event Action UseFailed;
+        public event Action Drunk;
 
         private void OnEnable()
         {
@@ -42,6 +43,7 @@ namespace Game.Player
             }
 
             _health.Heal(_config.PotionHealAmount);
+            Drunk?.Invoke();
             return true;
         }
 

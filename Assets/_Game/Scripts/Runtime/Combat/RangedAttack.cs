@@ -29,6 +29,9 @@ namespace Game.Combat
         private Transform _projectileContainer;
         private float _nextShotTime;
 
+        /// <summary>A projectile left. Several can leave in the same frame (a fan, a ring).</summary>
+        public event Action Fired;
+
         public bool TriggerHeld { get; set; }
 
         private void Awake()
@@ -80,6 +83,7 @@ namespace Game.Combat
             Vector3 origin = transform.position + Vector3.up * _config.SpawnHeight + direction * _config.SpawnOffset;
             Projectile projectile = _pool.Get(origin, Quaternion.LookRotation(direction, Vector3.up));
             projectile.Launch(direction, _config.BuildStats(_stats), gameObject, _release);
+            Fired?.Invoke();
         }
     }
 }
