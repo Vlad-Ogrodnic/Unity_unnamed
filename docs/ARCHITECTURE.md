@@ -151,7 +151,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `DestructibleObstacle` (caracterul `X`) nu e `IDamageable`: proiectilele și melee-ul îl tratează ca pe un perete. Un charge îl sparge înainte de contact, prin `ChargePath`.
 
 ### Enemies
-- Fiecare inamic: `Health` + `ContactDamage` + **un** component de comportament (`ChaserBehaviour`, `ShooterBehaviour`, `ChargerBehaviour`;
+- Fiecare inamic: `Health` + `ContactDamage` + **un** component de comportament (`ChaserBehaviour`, `ShooterBehaviour`, `ChargerBehaviour`, `TurretBehaviour`, `SpinnerBehaviour`) + `EnemyConfig`.
 - Tipurile cu valori proprii își extind config-ul: `ShooterConfig` și `ChargerConfig` derivă din `EnemyConfig`.
 - `TurretBehaviour` (stă pe loc, avertizează, trage o rafală) și `SpinnerBehaviour` (merge încet, trage cercuri: `ProjectileRing`) anunță avertizarea prin `IAttackTelegraph`, interfața generală pe care o ascultă `TelegraphBlink`; `IChargeTelegraph` o extinde.
 - `ShooterBehaviour` e și `IAimProvider` pentru propriul `RangedAttack` (proiectile pe layer-ul `EnemyProjectile`). `ChargerBehaviour` anunță `TelegraphStarted(direction)` / `TelegraphEnded`; pe `Visual`, `TelegraphBlink` clipește și `ChargeDirectionIndicator` arată o săgeată pe podea.
