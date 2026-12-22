@@ -146,6 +146,10 @@ namespace Game.Editor
             public readonly Material Destructible = Load("M_Destructible");
             public readonly Material DoorBars = Load("M_DoorBars");
             public readonly Material Boss = Load("M_Boss");
+            public readonly Material Treasure = Load("M_Treasure");
+            public readonly Material Forge = Load("M_Forge");
+            public readonly Material TreasureGround = Load("M_GroundTreasure");
+            public readonly Material ForgeGround = Load("M_GroundForge");
             public readonly Dictionary<RoomTile, GameObject> Enemies = new Dictionary<RoomTile, GameObject>();
 
             public BuildAssets()
@@ -173,7 +177,12 @@ namespace Game.Editor
             playArea.size = new Vector3(interior.x, 2f, interior.y);
             var room = root.AddComponent<Room>();
 
-            BoxCollider floor = Box("Floor", root.transform, new Vector3(0f, -0.5f, 0f), new Vector3(outer.x, 1f, outer.y), assets.Ground, LayerMask.NameToLayer("Ground")).GetComponent<BoxCollider>();
+            bool treasure = layout.Name.StartsWith(ChoiceRoomPrefix), forge = layout.Name.StartsWith(ForgeRoomPrefix);
+            Material ground = treasure ? assets.TreasureGround : forge ? assets.ForgeGround : assets.Ground;
+            if (treasure || forge)
+                BuildMoodLight(root.transform, treasure ? assets.Treasure.color : assets.Forge.color);
+
+            BoxCollider floor = Box("Floor", root.transform, new Vector3(0f, -0.5f, 0f), new Vector3(outer.x, 1f, outer.y), ground, LayerMask.NameToLayer("Ground")).GetComponent<BoxCollider>();
 
             // Walls, with a gap for every door slot.
             var walls = new GameObject("Walls").transform;
@@ -244,6 +253,7 @@ namespace Game.Editor
             }
 
             BuildInteractables(layout, room, halfW, halfD, wall);
+            BuildPickups(layout, root.transform, assets.Config, halfW, halfD, wall);
 
             var drop = new GameObject("DropPoint").transform;
             drop.SetParent(root.transform, false);
@@ -311,6 +321,30 @@ namespace Game.Editor
             }
         }
 
+        /// <summary>Pickups that lie in the room from the start ('p', 'b', 'o'), usually behind destructible obstacles.</summary>
+        private static void BuildPickups(RoomLayout layout, Transform room, RoomConfig config, float halfW, float halfD, int wall)
+        {
+            var root = new GameObject("Pickups").transform;
+            root.SetParent(room, false);
+            for (int z = 0; z < layout.Size.y; z++)
+            {
+                for (int x = 0; x < layout.Size.x; x++)
+                {
+                    RoomTile tile = layout[x, z];
+                    GameObject prefab = tile == RoomTile.Potion ? config.PotionPickupPrefab
+                        : tile == RoomTile.Bomb ? config.BombPickupPrefab
+                        : tile == RoomTile.Coins ? config.CoinPickupPrefab : null;
+                    if (prefab == null)
+                        continue;
+                    var pickup = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    pickup.transform.SetParent(root, false);
+                    pickup.transform.localPosition = TileCentre(x, z, halfW, halfD, wall);
+                    if (tile == RoomTile.Coins)
+                        Set(pickup.GetComponent<Pickup>(), "_amount", config.PlacedCoins);
+                }
+            }
+        }
+
         private static Door BuildDoor(DoorSlot slot, Transform parent, Vector3 centre, Vector3 size, BuildAssets assets, int layer)
         {
             var go = new GameObject($"Door_{slot.Side}_{slot.Cell.x}_{slot.Cell.y}") { layer = layer };
@@ -328,23 +362,29 @@ namespace Game.Editor
             GameObject wallPiece = Box("WallPiece", visual.transform, Vector3.zero, size, assets.Wall, layer, false);
             Vector3 barsSize = Vector3.Scale(size, new Vector3(slot.Side == DoorSide.North || slot.Side == DoorSide.South ? 1f : 0.4f, 1f, slot.Side == DoorSide.North || slot.Side == DoorSide.South ? 0.4f : 1f));
             GameObject bars = Box("Bars", visual.transform, Vector3.zero, barsSize, assets.DoorBars, layer, false);
-            GameObject bossFrame = BuildBossFrame(slot.Side, visual.transform, size, assets.Boss, layer);
+            GameObject bossFrame = BuildFrame("BossFrame", slot.Side, visual.transform, size, assets.Boss, layer);
+            GameObject treasureFrame = BuildFrame("TreasureFrame", slot.Side, visual.transform, size, assets.Treasure, layer);
+            GameObject forgeFrame = BuildFrame("ForgeFrame", slot.Side, visual.transform, size, assets.Forge, layer);
             var doorVisual = visual.AddComponent<DoorVisual>();
             Set(doorVisual, "_door", door);
             Set(doorVisual, "_wallPiece", wallPiece);
             Set(doorVisual, "_bars", bars);
             Set(doorVisual, "_bossFrame", bossFrame);
+            Set(doorVisual, "_treasureFrame", treasureFrame);
+            Set(doorVisual, "_forgeFrame", forgeFrame);
             bars.SetActive(false);
             bossFrame.SetActive(false);
+            treasureFrame.SetActive(false);
+            forgeFrame.SetActive(false);
             return door;
         }
 
-        /// <summary>Two red posts on the gap's edges, sticking out of the wall on both faces and above it.</summary>
-        private static GameObject BuildBossFrame(DoorSide side, Transform parent, Vector3 gapSize, Material material, int layer)
+        /// <summary>Two coloured posts on the gap's edges, sticking out of the wall on both faces and above it.</summary>
+        private static GameObject BuildFrame(string name, DoorSide side, Transform parent, Vector3 gapSize, Material material, int layer)
         {
             const float PostWidth = 0.6f, Overhang = 0.35f, ExtraHeight = 0.5f;
             bool horizontal = side == DoorSide.North || side == DoorSide.South;
-            var frame = new GameObject("BossFrame") { layer = layer };
+            var frame = new GameObject(name) { layer = layer };
             frame.transform.SetParent(parent, false);
             float wallDepth = horizontal ? gapSize.z : gapSize.x;
             float edge = RoomGrid.DoorWidth * 0.5f + PostWidth * 0.5f;
@@ -356,6 +396,18 @@ namespace Game.Editor
             Box("PostA", frame.transform, along * edge + lift, postSize, material, layer, false);
             Box("PostB", frame.transform, -along * edge + lift, postSize, material, layer, false);
             return frame;
+        }
+
+        /// <summary>A soft coloured light that sets special rooms apart.</summary>
+        private static void BuildMoodLight(Transform room, Color color)
+        {
+            var light = new GameObject("MoodLight").AddComponent<Light>();
+            light.transform.SetParent(room, false);
+            light.transform.localPosition = new Vector3(0f, 5f, 0f);
+            light.type = LightType.Point;
+            light.color = color;
+            light.range = 16f;
+            light.intensity = 25f;
         }
 
         private static Vector3 DoorCentre(DoorSide side, float along, float halfW, float halfD, int wall, float h)
@@ -448,6 +500,7 @@ namespace Game.Editor
             {
                 case Object o: p.objectReferenceValue = o; break;
                 case Vector2Int v: p.vector2IntValue = v; break;
+                case int i: p.intValue = i; break;
                 case DoorSide side: p.enumValueIndex = (int)side; break;
                 default: throw new System.ArgumentException($"Unsupported value for {field}");
             }

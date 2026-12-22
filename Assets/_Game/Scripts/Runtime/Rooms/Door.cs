@@ -16,6 +16,15 @@ namespace Game.Rooms
             Closed
         }
 
+        /// <summary>Which special room is behind the door; decides its frame.</summary>
+        public enum DoorLead
+        {
+            Normal,
+            Boss,
+            Treasure,
+            Forge
+        }
+
         [SerializeField] private DoorSide _side;
         [SerializeField] private Vector2Int _cell;
         [SerializeField] private Collider _blocker;
@@ -23,8 +32,8 @@ namespace Game.Rooms
         [Tooltip("A neighbouring room is behind this door. Set by whoever builds the floor.")]
         [SerializeField] private bool _connected;
 
-        [Tooltip("The room behind this door is the boss room. Set by whoever builds the floor.")]
-        [SerializeField] private bool _leadsToBoss;
+        [Tooltip("What kind of room is behind this door. Set by whoever builds the floor.")]
+        [SerializeField] private DoorLead _leadsTo;
 
         private DoorState _state = DoorState.Sealed;
 
@@ -35,7 +44,7 @@ namespace Game.Rooms
         public Vector2Int Cell => _cell;
         public DoorState State => _state;
         public bool IsConnected => _connected;
-        public bool LeadsToBoss => _leadsToBoss;
+        public DoorLead LeadsTo => _leadsTo;
 
         private void Awake()
         {
@@ -44,10 +53,10 @@ namespace Game.Rooms
         }
 
         /// <summary>Called by whoever builds the floor when a neighbouring room is behind this door.</summary>
-        public void Connect(bool leadsToBoss = false)
+        public void Connect(DoorLead leadsTo = DoorLead.Normal)
         {
             _connected = true;
-            _leadsToBoss = leadsToBoss;
+            _leadsTo = leadsTo;
             SetState(DoorState.Open);
         }
 

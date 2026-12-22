@@ -82,10 +82,12 @@ namespace Game.Dungeon
 
             foreach (RoomConnection connection in Layout.Connections)
             {
-                // Both sides of a boss door are marked, so the player sees it coming and going.
-                bool boss = Layout.Rooms[connection.RoomA].Type == RoomType.Boss || Layout.Rooms[connection.RoomB].Type == RoomType.Boss;
-                ConnectSide(connection.RoomA, connection.CellA, connection.SideA, boss);
-                ConnectSide(connection.RoomB, connection.CellB, connection.SideB, boss);
+                // Both sides of a special room's door are marked, so the player sees it coming and going.
+                Door.DoorLead lead = LeadOf(Layout.Rooms[connection.RoomA].Type);
+                if (lead == Door.DoorLead.Normal)
+                    lead = LeadOf(Layout.Rooms[connection.RoomB].Type);
+                ConnectSide(connection.RoomA, connection.CellA, connection.SideA, lead);
+                ConnectSide(connection.RoomB, connection.CellB, connection.SideB, lead);
             }
 
             foreach (Room room in _rooms)
@@ -99,11 +101,22 @@ namespace Game.Dungeon
             FloorBuilt?.Invoke(Layout, _rooms);
         }
 
-        private void ConnectSide(int roomIndex, Vector2Int cell, DoorSide side, bool leadsToBoss)
+        private void ConnectSide(int roomIndex, Vector2Int cell, DoorSide side, Door.DoorLead leadsTo)
         {
             PlacedRoom placed = Layout.Rooms[roomIndex];
             Door door = _rooms[roomIndex].FindDoor(cell - placed.Origin, side);
-            door.Connect(leadsToBoss);
+            door.Connect(leadsTo);
+        }
+
+        private static Door.DoorLead LeadOf(RoomType type)
+        {
+            switch (type)
+            {
+                case RoomType.Boss: return Door.DoorLead.Boss;
+                case RoomType.Choice: return Door.DoorLead.Treasure;
+                case RoomType.Forge: return Door.DoorLead.Forge;
+                default: return Door.DoorLead.Normal;
+            }
         }
     }
 }

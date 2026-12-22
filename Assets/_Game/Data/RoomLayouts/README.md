@@ -28,6 +28,7 @@ size: 1x1
 | `T` | Tower (boss) |
 | `I` | item pe pedestal (choice room, exact 3) |
 | `U` | upgrade de la Forge (câte unul pentru fiecare asset din `Data/ForgeUpgrades`) |
+| `p` / `b` / `o` | potion / bombă / coins care stau acolo de la început (de obicei închise cu `X`) |
 
 ## Reguli (verificate de testul `RoomLayoutTests` și la rebuild)
 
