@@ -120,12 +120,26 @@ namespace Game.Rooms
             _aliveEnemies = _enemies.Count;
             foreach (Health enemy in _enemies)
             {
-                enemy.Died += OnEnemyDied;
                 enemy.gameObject.SetActive(true);
                 foreach (IEnemyBehaviour behaviour in enemy.GetComponents<IEnemyBehaviour>())
                     behaviour.SetTarget(player);
+                if (enemy.TryGetComponent(out IRoomBound flyer))
+                    flyer.SetBounds(PlayArea);
+                if (enemy.TryGetComponent(out IEnemySpawner spawner))
+                    spawner.Spawned += OnEnemySpawned;
+                // After it woke up: what it leaves behind on death must be counted before its death is.
+                enemy.Died += OnEnemyDied;
             }
             FightStarted?.Invoke(this);
+        }
+
+        private void OnEnemySpawned(Health enemy)
+        {
+            _aliveEnemies++;
+            _enemies.Add(enemy);
+            if (enemy.TryGetComponent(out IEnemySpawner spawner))
+                spawner.Spawned += OnEnemySpawned;
+            enemy.Died += OnEnemyDied;
         }
 
         private void OnEnemyDied()

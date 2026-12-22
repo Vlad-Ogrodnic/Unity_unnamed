@@ -217,10 +217,17 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 - **Shooter:** păstrează distanța față de jucător și trage proiectile lente spre el.
 - **Charger:** stă, apoi **telegrafiază** atacul (clipește, iar o săgeată pe podea arată direcția), apoi face charge în linie dreaptă până într-un perete sau obstacol. Direcția se fixează la începutul avertizării, ca jucătorul să se poată feri.
 
+Pe lângă ei, tot de la primul etaj (după MVP):
+
+- **Bat:** zboară peste obstacole (pereții room-ului îl opresc) și vine șerpuit spre jucător. Are puțin HP și apare în grup.
+- **Slime:** se mișcă în sărituri, cu pauze scurte. Când moare, se împarte în 2 Slimes mici; ușile rămân închise până mor și ele.
+
 De la etajele mai sus apar inamici mai grei:
 
 - **Turret (de la etajul 2):** stă pe loc. Avertizează (clipește, cu direcția fixată), apoi trage o rafală de 3 proiectile spre jucător.
 - **Spinner (de la etajul 3):** se apropie încet și, din când în când, avertizează și trage un cerc de proiectile lente în toate direcțiile, cu spații prin care te poți strecura.
+- **Wisp (de la etajul 2):** zboară în jurul jucătorului, peste obstacole. Se oprește, avertizează, apoi trage 3 proiectile în evantai.
+- **Bomber (de la etajul 3):** fuge spre jucător, se oprește lângă el și avertizează (un cerc pe podea arată cât de mare e explozia), apoi explodează. Explozia rănește și ceilalți inamici și sparge obstacolele distructibile. Omorât înainte, nu mai explodează.
 
 Toți inamicii iau 1 HP la contact și pot fi omorâți cu ambele atacuri.
 
@@ -244,8 +251,8 @@ Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unu
 - Stă în centrul unui room cu stâlpi; stâlpii sunt acoperire.
 - Alternează mai multe **attack patterns**: proiectile în **spirală**, o **rafală țintită** spre jucător, **linii (lasere)** avertizate pe podea, care apoi lovesc pe toată lungimea, și **chemarea a 1–2 Shooters**. Când moare, mor și inamicii chemați.
 - Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc. Cât e deschis **trage la fel ca de obicei**.
-- Înainte să se deschidă **clipește** scurt; cât e deschis are **altă culoare**. Cât e închis, loviturile nu-i fac nimic, și se vede asta.
-- La jumătate din HP poate deveni puțin mai rapid, doar dacă lupta rămâne echilibrată (se decide la playtest).
+- Înainte să se deschidă **clipește** scurt; cât e deschis are **altă culoare** și un cerc galben pe podea. Cât e închis, are un **scut** albastru în jur și loviturile nu-i fac nimic. Bara de viață scrie și ea dacă poate fi rănit.
+- **Nu** devine mai rapid la jumătate din HP: la playtest, lupta era prea grea.
 
 ---
 

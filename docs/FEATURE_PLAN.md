@@ -226,6 +226,7 @@ Fac parte din MVP, dar se lucrează în paralel cu M4, în afara acestui plan. S
 - [x] **R2-05 Dificultate pe etaje:** inamicii Turret (etajul 2+) și Spinner (etajul 3), rooms legate de etaje. **GDD:** cap. 5.
 - [x] **R2-06 Sunet în joc:** efecte și muzică placeholder, prin mixer.
 - [x] **R2-07 Finisaje:** inamicii ocolesc obstacolele, efecte vizuale de luptă, volum și items în meniul de pauză, timp și inamici învinși pe ecranul de final, buguri reparate.
+- [~] **R2-08 Tower și inamici noi:** Tower mai ușor, cu scut și lasere clare; Shooter redesenat; Bat, Slime, Wisp, Bomber și 9 rooms. **GDD:** cap. 5, 6. (De verificat la playtest.)
 
 ---
 

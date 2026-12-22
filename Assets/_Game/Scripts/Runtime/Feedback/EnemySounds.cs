@@ -17,6 +17,7 @@ namespace Game.Feedback
 
         private Health _health;
         private bool _isBoss;
+        private BomberBehaviour _bomber;
         private RangedAttack[] _ranged = Array.Empty<RangedAttack>();
         private LaserAttack[] _lasers = Array.Empty<LaserAttack>();
         private IAttackTelegraph[] _telegraphs = Array.Empty<IAttackTelegraph>();
@@ -25,6 +26,7 @@ namespace Game.Feedback
         {
             _health = GetComponent<Health>();
             _isBoss = TryGetComponent(out IBoss _);
+            _bomber = GetComponent<BomberBehaviour>();
             _ranged = GetComponentsInChildren<RangedAttack>(true);
             _lasers = GetComponentsInChildren<LaserAttack>(true);
             _telegraphs = GetComponentsInChildren<IAttackTelegraph>(true);
@@ -35,6 +37,8 @@ namespace Game.Feedback
             _health.Damaged += OnDamaged;
             _health.Blocked += OnBlocked;
             _health.Died += OnDied;
+            if (_bomber != null)
+                _bomber.Exploded += OnExploded;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired += OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -48,6 +52,8 @@ namespace Game.Feedback
             _health.Damaged -= OnDamaged;
             _health.Blocked -= OnBlocked;
             _health.Died -= OnDied;
+            if (_bomber != null)
+                _bomber.Exploded -= OnExploded;
             foreach (RangedAttack ranged in _ranged)
                 ranged.Fired -= OnFired;
             foreach (LaserAttack laser in _lasers)
@@ -68,6 +74,8 @@ namespace Game.Feedback
         private void OnBlocked(DamageInfo _) => _bank.Play(SoundId.BlockedHit);
 
         private void OnDied() => _bank.Play(_isBoss ? SoundId.BossDeath : SoundId.EnemyDeath);
+
+        private void OnExploded() => _bank.Play(SoundId.Explosion);
 
         private void OnFired() => _bank.Play(SoundId.EnemyShot);
 
