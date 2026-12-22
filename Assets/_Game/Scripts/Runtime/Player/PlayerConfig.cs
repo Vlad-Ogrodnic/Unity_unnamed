@@ -19,6 +19,12 @@ namespace Game.Player
         [Tooltip("HP restored by one potion (GDD: 2).")]
         [SerializeField, Min(1)] private int _potionHealAmount = 2;
 
+        [Tooltip("Most bombs the player can carry (GDD: 5).")]
+        [SerializeField, Min(0)] private int _maxBombs = 5;
+
+        [Tooltip("Bombs at the start of a run (GDD: 1).")]
+        [SerializeField, Min(0)] private int _startingBombs = 1;
+
         [Tooltip("How close (m) the player must be to use something with F.")]
         [SerializeField, Min(0.1f)] private float _interactRange = 1.6f;
 
@@ -26,6 +32,8 @@ namespace Game.Player
         public float InteractRange => _interactRange;
         public float KnockbackDuration => _knockbackDuration;
         public int MaxPotions => _maxPotions;
+        public int MaxBombs => _maxBombs;
+        public int StartingBombs => _startingBombs;
         public int PotionHealAmount => _potionHealAmount;
     }
 }

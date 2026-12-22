@@ -20,7 +20,7 @@ size: 1x1
 |---|---|
 | `.` | podea |
 | `#` | obstacol (blochează mișcarea și proiectilele) |
-| `X` | obstacol distructibil, **rezervat**: se construiește după M2-05 (bombe și obstacole distructibile) |
+| `X` | obstacol distructibil: blochează ca `#`, dar îl distrug bombele și charge-ul unui Charger / Warden |
 | `C` | Chaser |
 | `S` | Shooter |
 | `R` | Charger |
@@ -29,5 +29,6 @@ size: 1x1
 ## Reguli (verificate de testul `RoomLayoutTests` și la rebuild)
 
 - Ușile sunt la mijlocul fiecărei laturi de celulă, late de 2 tiles. Primele 2 tiles din fața fiecărei uși trebuie să fie podea.
-- Orice tile de podea trebuie să se poată atinge din uși.
+- Ușile, inamicii și locul unde cad drop-urile (podeaua accesibilă cea mai apropiată de mijloc) trebuie să se poată atinge **fără** a distruge vreun `X`.
+- O zonă de podea poate fi închisă doar cu `X` (de exemplu un colț cu surprize), dar niciodată complet cu `#`.
 - Inamicii stau la cel puțin 3 tiles de orice ușă, ca intrarea să fie corectă.

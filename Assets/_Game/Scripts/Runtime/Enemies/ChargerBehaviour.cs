@@ -6,9 +6,10 @@ namespace Game.Enemies
 {
     /// <summary>
     /// Wait → Telegraph (blinks; direction locked at the start so the player can dodge) →
-    /// Charge in a straight line until it hits a wall or obstacle → Recover → Wait.
+    /// Charge in a straight line until it hits a wall or solid obstacle → Recover → Wait.
+    /// Destructible obstacles in the way break without stopping it.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
+    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public sealed class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour, IChargeTelegraph
     {
         private enum State
@@ -28,6 +29,8 @@ namespace Game.Enemies
 
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
+        private float _radius;
+        private int _collisionMask;
         private State _state = State.Wait;
         private float _stateEndTime;
         private Vector3 _chargeDirection;
@@ -46,6 +49,8 @@ namespace Game.Enemies
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _radius = GetComponent<CapsuleCollider>().radius;
+            _collisionMask = PhysicsLayers.CollisionMaskFor(gameObject.layer);
         }
 
         private void OnEnable()
@@ -96,12 +101,15 @@ namespace Game.Enemies
                     break;
             }
 
+            if (_state == State.Charge)
+                ChargePath.Clear(_body.position, _radius, _chargeDirection, _config.ChargeSpeed * Time.fixedDeltaTime, _collisionMask);
             _body.linearVelocity = _state == State.Charge ? _chargeDirection * _config.ChargeSpeed : Vector3.zero;
         }
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null)
+            if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null
+                || ChargePath.TryBreak(collision.collider))
                 return;
 
             for (int i = 0; i < collision.contactCount; i++)

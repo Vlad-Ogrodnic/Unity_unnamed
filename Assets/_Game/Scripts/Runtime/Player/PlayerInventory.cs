@@ -16,12 +16,14 @@ namespace Game.Player
 
         public int Potions => _state.Potions;
         public int MaxPotions => _state.MaxPotions;
+        public int Bombs => _state.Bombs;
+        public int MaxBombs => _state.MaxBombs;
         public int Coins => _state.Coins;
         public bool HasRoomForPotion => _state.HasRoomForPotion;
 
         private void Awake()
         {
-            _state = new InventoryState(_config.MaxPotions);
+            _state = new InventoryState(_config.MaxPotions, _config.MaxBombs, _config.StartingBombs);
         }
 
         private void OnEnable()
@@ -73,6 +75,24 @@ namespace Game.Player
         public bool TryConsumePotion()
         {
             if (!_state.TryConsumePotion())
+                return false;
+
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool TryAddBombs(int amount)
+        {
+            if (!_state.TryAddBombs(amount))
+                return false;
+
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool TryConsumeBomb()
+        {
+            if (!_state.TryConsumeBomb())
                 return false;
 
             Changed?.Invoke();

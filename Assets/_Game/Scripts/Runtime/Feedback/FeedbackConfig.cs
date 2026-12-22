@@ -31,6 +31,16 @@ namespace Game.Feedback
 
         [SerializeField, Min(0f)] private float _screenShakeDuration = 0.15f;
 
+        [Header("Bomb explosion")]
+        [Tooltip("Game pause on an explosion, in real seconds.")]
+        [SerializeField, Min(0f)] private float _explosionHitStopDuration = 0.08f;
+
+        [SerializeField, Min(0f)] private float _explosionShakeStrength = 0.3f;
+        [SerializeField, Min(0f)] private float _explosionShakeDuration = 0.3f;
+
+        [Tooltip("Real seconds the blast takes to grow to its full radius. Keep it below the bomb's Linger Duration.")]
+        [SerializeField, Min(0.01f)] private float _explosionVisualDuration = 0.25f;
+
         [Header("Denied action (e.g. potion at full HP)")]
         [SerializeField, Min(0f)] private float _deniedShakeDuration = 0.25f;
 
@@ -45,6 +55,10 @@ namespace Game.Feedback
         public float HitStopDuration => _hitStopDuration;
         public float ScreenShakeStrength => _screenShakeStrength;
         public float ScreenShakeDuration => _screenShakeDuration;
+        public float ExplosionHitStopDuration => _explosionHitStopDuration;
+        public float ExplosionShakeStrength => _explosionShakeStrength;
+        public float ExplosionShakeDuration => _explosionShakeDuration;
+        public float ExplosionVisualDuration => _explosionVisualDuration;
         public float DeniedShakeDuration => _deniedShakeDuration;
         public float DeniedShakeAmplitude => _deniedShakeAmplitude;
     }

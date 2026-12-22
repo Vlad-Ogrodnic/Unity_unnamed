@@ -45,8 +45,8 @@ namespace Game.Player
 
         private void OnDisable()
         {
+            // Disabled only after unsubscribing: it reports held keys as released, which would throw a bomb.
             GameControls.GameplayActions gameplay = _controls.Gameplay;
-            gameplay.Disable();
             gameplay.Melee.performed -= OnMelee;
             gameplay.Bomb.performed -= OnBombPressed;
             gameplay.Bomb.canceled -= OnBombReleased;
@@ -54,6 +54,7 @@ namespace Game.Player
             gameplay.Interact.performed -= OnInteract;
             gameplay.Dash.performed -= OnDash;
             gameplay.Pause.performed -= OnPause;
+            gameplay.Disable();
 
             Move = Vector2.zero;
             FireHeld = false;

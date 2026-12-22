@@ -141,6 +141,9 @@ namespace Game.Rooms
             if (_config.PotionPickupPrefab != null && _config.RollPotion(cells))
                 Drop(_config.PotionPickupPrefab, Vector3.left);
 
+            if (_config.BombPickupPrefab != null && _config.RollBomb(cells))
+                Drop(_config.BombPickupPrefab, Vector3.back);
+
             int coins = _config.RollCoins(cells);
             if (_config.CoinPickupPrefab != null && coins > 0)
                 Drop(_config.CoinPickupPrefab, Vector3.right).GetComponent<Pickup>().SetAmount(coins);

@@ -4,6 +4,7 @@ namespace Game.Items
     public enum PickupKind
     {
         Potion,
-        Coins
+        Coins,
+        Bomb
     }
 }

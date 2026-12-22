@@ -3,13 +3,14 @@ using UnityEngine;
 
 namespace Game.Feedback
 {
-    /// <summary>Lives on the player's <c>Visual</c>: a short side-to-side wiggle when a potion can't be drunk.</summary>
+    /// <summary>Lives on the player's <c>Visual</c>: a short side-to-side wiggle when a potion can't be drunk or there is no bomb to throw.</summary>
     public sealed class DeniedShake : MonoBehaviour
     {
         // Wiggles per second.
         private const float Frequency = 30f;
 
         [SerializeField] private PlayerPotionUse _potionUse;
+        [SerializeField] private BombThrower _bombThrower;
         [SerializeField] private FeedbackConfig _config;
 
         private Vector3 _restPosition;
@@ -21,11 +22,18 @@ namespace Game.Feedback
             _restPosition = transform.localPosition;
         }
 
-        private void OnEnable() => _potionUse.UseFailed += OnUseFailed;
+        private void OnEnable()
+        {
+            _potionUse.UseFailed += OnDenied;
+            if (_bombThrower != null)
+                _bombThrower.ThrowDenied += OnDenied;
+        }
 
         private void OnDisable()
         {
-            _potionUse.UseFailed -= OnUseFailed;
+            _potionUse.UseFailed -= OnDenied;
+            if (_bombThrower != null)
+                _bombThrower.ThrowDenied -= OnDenied;
             _shaking = false;
             transform.localPosition = _restPosition;
         }
@@ -48,7 +56,7 @@ namespace Game.Feedback
             transform.localPosition = _restPosition + Vector3.right * offset;
         }
 
-        private void OnUseFailed()
+        private void OnDenied()
         {
             _shaking = true;
             _endTime = Time.unscaledTime + _config.DeniedShakeDuration;

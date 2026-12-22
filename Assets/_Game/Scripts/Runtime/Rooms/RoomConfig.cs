@@ -14,6 +14,14 @@ namespace Game.Rooms
 
         [SerializeField] private GameObject _potionPickupPrefab;
 
+        [Tooltip("Chance (0-1) that a cleared 1x1 combat room drops a bomb, independent of the potion.")]
+        [SerializeField, Range(0f, 1f)] private float _bombDropChance = 0.25f;
+
+        [Tooltip("Added to the bomb chance for every cell beyond the first.")]
+        [SerializeField, Range(0f, 1f)] private float _bombChancePerExtraCell = 0.05f;
+
+        [SerializeField] private GameObject _bombPickupPrefab;
+
         [Tooltip("Chance (0-1) that a cleared combat room drops coins.")]
         [SerializeField, Range(0f, 1f)] private float _coinDropChance = 0.75f;
 
@@ -23,9 +31,12 @@ namespace Game.Rooms
         [SerializeField] private GameObject _coinPickupPrefab;
 
         public GameObject PotionPickupPrefab => _potionPickupPrefab;
+        public GameObject BombPickupPrefab => _bombPickupPrefab;
         public GameObject CoinPickupPrefab => _coinPickupPrefab;
 
         public bool RollPotion(int cells) => Random.value < _potionDropChance + _potionChancePerExtraCell * (cells - 1);
+
+        public bool RollBomb(int cells) => Random.value < _bombDropChance + _bombChancePerExtraCell * (cells - 1);
 
         /// <summary>How many coins a cleared room drops; often 0.</summary>
         public int RollCoins(int cells)

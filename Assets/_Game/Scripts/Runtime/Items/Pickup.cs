@@ -46,6 +46,8 @@ namespace Game.Items
                 case PickupKind.Coins:
                     inventory.AddCoins(_amount);
                     return true;
+                case PickupKind.Bomb:
+                    return inventory.TryAddBombs(_amount);
                 default:
                     return false;
             }

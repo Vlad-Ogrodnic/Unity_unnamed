@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using Game.Combat;
 using Game.Dungeon;
 using Game.Rooms;
 using UnityEditor;
@@ -18,6 +19,7 @@ namespace Game.Editor
         private const string LayoutFolder = "Assets/_Game/Data/RoomLayouts";
         private const string PrefabFolder = "Assets/_Game/Prefabs/Rooms";
         private const string RoomConfigPath = "Assets/_Game/Data/RoomConfig.asset";
+        private const string DestructibleConfigPath = "Assets/_Game/Data/DestructibleObstacleConfig.asset";
         private const string CatalogPath = "Assets/_Game/Data/RoomCatalog.asset";
         private const string StartRoomPrefix = "Room_Start";
         private const string BossRoomPrefix = "Room_Boss";
@@ -122,9 +124,11 @@ namespace Game.Editor
         private sealed class BuildAssets
         {
             public readonly RoomConfig Config = AssetDatabase.LoadAssetAtPath<RoomConfig>(RoomConfigPath);
+            public readonly DestructibleObstacleConfig DestructibleConfig = AssetDatabase.LoadAssetAtPath<DestructibleObstacleConfig>(DestructibleConfigPath);
             public readonly Material Ground = Load("M_Ground");
             public readonly Material Wall = Load("M_Wall");
             public readonly Material Obstacle = Load("M_Obstacle");
+            public readonly Material Destructible = Load("M_Destructible");
             public readonly Material DoorBars = Load("M_DoorBars");
             public readonly Material Boss = Load("M_Boss");
             public readonly Dictionary<RoomTile, GameObject> Enemies = new Dictionary<RoomTile, GameObject>();
@@ -186,13 +190,15 @@ namespace Game.Editor
             WallSide(walls, DoorSide.East, gaps[DoorSide.East], outer.y, -halfD, new Vector3(halfW - wall / 2f, h / 2f, 0f), assets.Wall, obstacleLayer, false);
             WallSide(walls, DoorSide.West, gaps[DoorSide.West], outer.y, -halfD, new Vector3(-halfW + wall / 2f, h / 2f, 0f), assets.Wall, obstacleLayer, false);
 
-            // Obstacles: merge horizontal runs of '#' into single boxes.
+            // Obstacles: merge horizontal runs of '#' into single boxes. Every 'X' stays separate.
             var obstacles = new GameObject("Obstacles").transform;
             obstacles.SetParent(root.transform, false);
             for (int z = 0; z < interior.y; z++)
             {
                 for (int x = 0; x < interior.x; x++)
                 {
+                    if (layout[x, z] == RoomTile.Destructible)
+                        BuildDestructible($"Destructible_{x}_{z}", obstacles, TileCentre(x, z, halfW, halfD, wall), assets, obstacleLayer);
                     if (layout[x, z] != RoomTile.Obstacle)
                         continue;
                     int end = x;
@@ -224,7 +230,8 @@ namespace Game.Editor
 
             var drop = new GameObject("DropPoint").transform;
             drop.SetParent(root.transform, false);
-            drop.localPosition = NearestFloorToCentre(layout, halfW, halfD, wall);
+            Vector2Int dropTile = RoomLayoutValidator.DropTile(layout);
+            drop.localPosition = TileCentre(dropTile.x, dropTile.y, halfW, halfD, wall);
 
             Set(room, "_config", assets.Config);
             Set(room, "_cells", layout.Cells);
@@ -338,26 +345,21 @@ namespace Game.Editor
         private static Vector3 TileCentre(int x, int z, float halfW, float halfD, int wall) =>
             new Vector3(-halfW + wall + x + 0.5f, 0f, -halfD + wall + z + 0.5f);
 
-        private static Vector3 NearestFloorToCentre(RoomLayout layout, float halfW, float halfD, int wall)
+        /// <summary>A 1 m box of its own: gameplay on the root (standing on the floor), graphics in Visual. Not static, it can disappear.</summary>
+        private static void BuildDestructible(string name, Transform parent, Vector3 tileCentre, BuildAssets assets, int layer)
         {
-            Vector2 centre = new Vector2(layout.Size.x, layout.Size.y) * 0.5f;
-            Vector2Int best = Vector2Int.zero;
-            float bestDistance = float.MaxValue;
-            for (int x = 0; x < layout.Size.x; x++)
-            {
-                for (int z = 0; z < layout.Size.y; z++)
-                {
-                    if (layout[x, z] == RoomTile.Obstacle || layout[x, z] == RoomTile.Destructible)
-                        continue;
-                    float d = (new Vector2(x + 0.5f, z + 0.5f) - centre).sqrMagnitude;
-                    if (d < bestDistance)
-                    {
-                        bestDistance = d;
-                        best = new Vector2Int(x, z);
-                    }
-                }
-            }
-            return TileCentre(best.x, best.y, halfW, halfD, wall);
+            var go = new GameObject(name) { layer = layer };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = tileCentre;
+            var collider = go.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, 0.5f, 0f);
+            collider.size = Vector3.one;
+            Set(go.AddComponent<DestructibleObstacle>(), "_config", assets.DestructibleConfig);
+
+            var visual = new GameObject("Visual") { layer = layer };
+            visual.transform.SetParent(go.transform, false);
+            // A bit smaller than the tile, so neighbours read as separate pieces.
+            Box("Crate", visual.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.9f, 0.9f, 0.9f), assets.Destructible, layer, false);
         }
 
         private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material material, int layer, bool collider = true)

@@ -115,7 +115,7 @@ namespace Game.Combat
             if (target == null)
                 return false;
 
-            bool damaged = target.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source));
+            bool damaged = target.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source, DamageKind.Ranged));
             if (!damaged || _pierceLeft <= 0)
                 return false;
 
