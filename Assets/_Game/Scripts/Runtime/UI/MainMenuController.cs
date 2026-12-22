@@ -11,8 +11,7 @@ namespace Game.UI
         [SerializeField, FormerlySerializedAs("loadGamePanel")] private GameObject _loadGamePanel;
         [SerializeField, FormerlySerializedAs("settingsPanel")] private GameObject _settingsPanel;
 
-        [Tooltip("Scene loaded by Play. Must be in the build list.")]
-        [SerializeField] private string _gameScene = "Game";
+        [SerializeField] private LoadGameScreen _loadGame;
 
         [Tooltip("Scene loaded by Tutorial. Must be in the build list.")]
         [SerializeField] private string _tutorialScene = "Tutorial";
@@ -43,7 +42,14 @@ namespace Game.UI
             _settingsPanel.SetActive(true);
         }
 
-        public void PlayGame() => SceneLoader.Load(_gameScene);
+        /// <summary>A new run. With every save slot used, the player first picks the one to replace.</summary>
+        public void PlayGame()
+        {
+            if (_loadGame.TryStartNewRun())
+                return;
+            ShowLoadGame();
+            _loadGame.AskWhichToReplace();
+        }
 
         public void PlayTutorial() => SceneLoader.Load(_tutorialScene);
 

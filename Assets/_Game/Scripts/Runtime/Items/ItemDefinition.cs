@@ -24,6 +24,9 @@ namespace Game.Items
         [Tooltip("Shown on its pedestal. Graphics only, about 0.7 m, tilted towards the camera.")]
         [SerializeField] private GameObject _model;
 
+        [Tooltip("Shown in the inventory.")]
+        [SerializeField] private Sprite _icon;
+
         [Tooltip("Colour of the placeholder on its pedestal while it has no model.")]
         [SerializeField] private Color _color = Color.white;
 
@@ -33,6 +36,7 @@ namespace Game.Items
         public int HealOnPickup => _healOnPickup;
         public int PotionsOnPickup => _potionsOnPickup;
         public GameObject Model => _model;
+        public Sprite Icon => _icon;
         public Color Color => _color;
     }
 }

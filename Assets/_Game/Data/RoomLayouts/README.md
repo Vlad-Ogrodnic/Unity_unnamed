@@ -34,6 +34,8 @@ size: 1x1
 | `E` | Bomber (explodează lângă jucător, de la etajul 3) |
 | `W` | Warden (boss) |
 | `T` | Tower (boss) |
+| `H` | Rider (boss, etajul 3) |
+| `K` | Forgemaster (boss, etajul 4) |
 | `I` | item pe pedestal (choice room, exact 3) |
 | `U` | upgrade de la Forge (câte unul pentru fiecare asset din `Data/ForgeUpgrades`) |
 | `p` / `b` / `o` | potion / bombă / coins care stau acolo de la început (de obicei închise cu `X`) |

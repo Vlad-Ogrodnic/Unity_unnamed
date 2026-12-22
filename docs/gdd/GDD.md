@@ -89,9 +89,16 @@ Pilonii descriu experiența pe care vrem s-o ofere jocul. Sunt **ghiduri, nu reg
 
 Un run are mai multe **etaje**, fiecare cu un **boss**. Un etaj se termină când jucătorul a învins boss-ul sau a curățat toate combat rooms. Atunci apare o **scară** în ultimul room vizitat; jucătorul urcă la etajul următor cu **F** (apare un prompt). Terminarea ultimului etaj înseamnă câștigarea run-ului.
 
-Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului. Creșterea de dificultate nu intră în MVP și **nu** se face crescând HP-ul aceluiași inamic (ar fi ciudat ca același inamic să devină mai puternic). Direcția: pe etajele de sus apar **rooms mai grele** (mai mulți inamici, combinații mai grele) și **tipuri noi de inamici**; detaliile și inamicii noi se decid mai târziu.
+Inamicii devin mai puternici de la un etaj la altul, dar și jucătorul acumulează items și upgrades pe parcurs. Cele două cresc în paralel, astfel încât **dificultatea resimțită crește încet** pe parcursul run-ului. Creșterea de dificultate nu intră în MVP și **nu** se face crescând HP-ul aceluiași inamic (ar fi ciudat ca același inamic să devină mai puternic). Pe etajele de sus apar **rooms mai grele** (mai mulți inamici, combinații mai grele), **tipuri noi de inamici** (cap. 5) și **bosses mai grei** (cap. 6), fiindcă jucătorul are deja mai multe items.
 
-*Valori inițiale: 3 etaje în MVP, un run complet de ~20–30 de minute. Scope-ul pornește mic și se poate extinde ulterior.*
+*Valori inițiale: 3 etaje în MVP, un run complet de ~20–30 de minute. Acum un run are **4 etaje**; numărul se poate schimba.*
+
+## Salvarea run-ului
+
+- Run-ul se salvează **singur**, după fiecare room, nu doar la începutul etajului: altfel ai putea ieși din joc ca să refaci un etaj care a mers prost.
+- Dacă ieși în mijlocul unei lupte, lupta o ia de la capăt, dar cu HP-ul, potions și bombele pe care le mai aveai.
+- Sunt **6 sloturi**, câte un run în fiecare. Un run nou ia primul slot liber; dacă toate sunt pline, jucătorul alege ce run înlocuiește.
+- La moarte sau la victorie salvarea **se șterge**. Meta-progression (cap. 9) se va păstra separat și nu se pierde la moarte.
 
 ## Structura unui etaj
 
@@ -136,7 +143,7 @@ Jucătorul are un set de stats de bază, modificate de items, de upgrades de la 
 - **Ranged:** damage, fire rate, viteza proiectilului, range
 - **Melee:** damage, cooldown, raza și unghiul loviturii
 
-Valorile exacte se stabilesc la balans și stau în date configurabile, nu în cod.
+Viteza de mișcare de pornire e de aproximativ 6 m/s. Valorile exacte se stabilesc la balans și stau în date configurabile, nu în cod.
 
 ## Controale
 
@@ -150,6 +157,7 @@ Valorile exacte se stabilesc la balans și stau în date configurabile, nu în c
 | Bombă (ții apăsat pentru țintire, eliberezi pentru aruncare) | E |
 | Interacțiune (choice room, Forge, Merchant, scară) | F |
 | Dash (doar dacă e deblocat) | Space |
+| Inventar | Tab |
 | Pauză | Esc |
 
 Acțiunile folosite în luptă (potion, bombă) stau pe tastele apăsate fără a lua degetele de pe WASD. Interacțiunea se folosește doar în rooms curățate, deci poate sta pe F. Tastele pot fi schimbate din setări (vezi cap. 10).
@@ -205,7 +213,9 @@ Jucătorul **nu are dash la început**. Dash-ul poate fi obținut ca item sau un
 
 - Inamicul lovit clipește alb.
 - Lovitura melee și explozia bombei au un mic hit stop (o pauză de câteva frames) și un screen shake mic.
-- Nu afișăm cifre de damage, ca ecranul să rămână curat. Inamicii obișnuiți nu au bară de viață; doar boss-ul are.
+- Deasupra inamicilor loviți apar **cifre de damage**, care se pot opri din Settings → Graphics.
+- Atacurile grele ale inamicilor (de exemplu lovitura în podea a lui Forgemaster) zguduie și ele puțin ecranul.
+- Inamicii obișnuiți nu au bară de viață; doar boss-ul are.
 
 ---
 
@@ -231,15 +241,24 @@ De la etajele mai sus apar inamici mai grei:
 
 Toți inamicii iau 1 HP la contact și pot fi omorâți cu ambele atacuri.
 
-**Dificultatea pe etaje:** crește prin rooms mai grele și inamici noi, nu prin HP mai mare. Unele rooms apar doar de la etajul 2 sau 3, iar cele mai ușoare nu mai apar la etajul 3.
+**Dificultatea pe etaje:** crește prin rooms mai grele și inamici noi, nu prin HP mai mare. Unele rooms apar doar de la etajul 2, 3 sau 4, iar cele mai ușoare nu mai apar de la etajul 3 în sus.
 
 ---
 
 # 6. Bosses
 
-Fiecare etaj are un boss, în boss room. Boss-ul are o **bară de viață** pe ecran și cam de 15–20 de ori HP-ul unui inamic obișnuit.
+Fiecare etaj are un boss, în boss room. Boss-ul are o **bară de viață** pe ecran și cam de 15–20 de ori HP-ul unui inamic obișnuit; cel final are mult mai mult.
 
-Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unul dintre ei, la întâmplare.
+În MVP, Warden era pe fiecare etaj. Acum fiecare etaj are boss-ul lui:
+
+| Etaj | Boss | HP |
+|---|---|---|
+| 1 | Warden | 500 |
+| 2 | Tower | 450 (ia damage doar cât e deschis) |
+| 3 | Rider | 600 |
+| 4 | Forgemaster | 1500 |
+
+Inamicii chemați de un boss mor odată cu el.
 
 ## Warden (MVP)
 
@@ -249,10 +268,31 @@ Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unu
 ## Tower (după MVP)
 
 - Stă în centrul unui room cu stâlpi; stâlpii sunt acoperire.
-- Alternează mai multe **attack patterns**: proiectile în **spirală**, o **rafală țintită** spre jucător, **linii (lasere)** avertizate pe podea, care apoi lovesc pe toată lungimea, și **chemarea a 1–2 Shooters**. Când moare, mor și inamicii chemați.
+- Alternează mai multe **attack patterns**: proiectile în **spirală**, o **rafală țintită** spre jucător, **linii (lasere)** avertizate pe podea, care apoi lovesc pe toată lungimea, și **chemarea a 1–2 Shooters**.
 - Periodic se „deschide” câteva secunde: doar atunci ia damage, iar melee-ul îi face damage dublu. Asta îl împinge pe jucător să intre aproape, cu risc. Cât e deschis **trage la fel ca de obicei**.
 - Înainte să se deschidă **clipește** scurt; cât e deschis are **altă culoare** și un cerc galben pe podea. Cât e închis, are un **scut** albastru în jur și loviturile nu-i fac nimic. Bara de viață scrie și ea dacă poate fi rănit.
 - **Nu** devine mai rapid la jumătate din HP: la playtest, lupta era prea grea.
+
+## Rider (după MVP)
+
+- Plutește în jurul jucătorului, apoi **traversează room-ul în viteză**: iese printr-un perete lateral și intră prin cel opus, de mai multe ori la rând. Cât e afară nu poate fi lovit.
+- Alege linia pe care intră după locul în care era jucătorul cu puțin înainte, deci te ferești mișcându-te. Avertizarea e doar un sunet, **fără benzi pe podea**: la playtest arătau urât, iar timpul de reacție ajunge.
+- Între traversări trage **evantaie de proiectile** și cheamă 2 Bats.
+- La jumătate din HP intră în **faza a doua**: e mai rapid, traversează o dată în plus și lasă proiectile de o parte și de alta a drumului.
+
+## Forgemaster (după MVP, boss-ul final)
+
+Un fierar uriaș, cu ciocan și cu un cuptor în spate. Merge spre jucător și alege între 4 atacuri, niciodată același de două ori la rând:
+
+- **Aruncă ciocanul** pe lângă jucător. Unde se oprește scoate un cerc de proiectile, apoi se întoarce la boss. Rănește și la întoarcere și ia **2 HP**. Direcția se fixează cu puțin înainte de aruncare (boss-ul nu se mai rotește), ca jucătorul să se poată feri și fără viteză în plus.
+- **Lovește podeaua:** crăpături pornesc de la el în evantai și iau foc pe rând, până la pereți.
+- **Podeaua în flăcări:** focul izbucnește sub jucător de mai multe ori și mai arde câteva secunde, deci îi ia din spațiu.
+- **Inele de proiectile** cu o breșă care se mută mereu în aceeași parte; jucătorul merge odată cu ea.
+
+Focul e mereu avertizat: podeaua se înnegrește înainte să ardă. Are **3 faze**, fiecare mai rapidă:
+
+- **sub 65% HP:** aruncă ciocanul de două ori și face 5 crăpături în loc de 3;
+- **sub 30% HP:** podeaua ia foc sub jucător continuu, peste celelalte atacuri.
 
 ---
 
@@ -260,7 +300,9 @@ Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unu
 
 *TODO: raritate și item pools, Merchant.*
 
-## Items pasive (MVP)
+## Items pasive
+
+Primele 13 sunt din MVP; restul au fost adăugate după, iar multe dintre ele au și un dezavantaj.
 
 Items se găsesc în choice room. Un item luat **nu mai apare** în același run. Când jucătorul stă lângă un item, îi apar numele și efectul. Numele sunt în engleză, ca tot textul din joc.
 
@@ -279,6 +321,13 @@ Items se găsesc în choice room. Un item luat **nu mai apare** în același run
 | Piercing Bolt | proiectilele străpung primul inamic |
 | Ricochet | proiectilele ricoșează o dată din pereți |
 | Potion Belt | +2 potions, +1 la numărul maxim de potions |
+| Heavy Barrel | +45% damage ranged, fire rate −25% |
+| Scatter Muzzle | încă 2 proiectile, damage ranged și bătaie −35% |
+| Rail Slug | străpunge încă 2 inamici, +40% viteza proiectilului, fire rate −20% |
+| Greatsword | +60% damage melee, +15% rază melee, +35% cooldown melee |
+| Duelist's Sash | −20% cooldown melee, +10% viteză de mișcare, damage ranged −15% |
+| Glass Core | +35% damage ranged și melee, −2 HP maxim |
+| Iron Plate | +2 HP maxim, vindecă 2 HP, viteză de mișcare −10% |
 
 ## Forge (MVP)
 
@@ -353,12 +402,14 @@ Rooms se descriu ca text (`Assets/_Game/Data/RoomLayouts/`, format în README-ul
 **Tot textul din joc e în engleză** (meniuri, HUD, prompts, items).
 
 - **HUD:** HP ca bară segmentată, potions, coins (bombe după MVP) și prompt-ul de interacțiune deasupra obiectelor (F). Bara de viață a boss-ului apare doar în lupta cu el.
+- **Inventar** (Tab): items și upgrades de la Forge luate în run, plus stats actuale ale jucătorului. Jocul stă pe pauză cât e deschis; se închide cu Tab sau Esc.
 - **Minimap** (sus-dreapta): room-ul curent, rooms vizitate și vecinii descoperiți prin uși; restul e ascuns. *Idee:* rooms 1×1 desenate ca pătrat.
-- **Meniuri (MVP, minimale):** main menu (Play / Tutorial / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- **Meniuri (MVP, minimale):** main menu (Play / Load Game / Tutorial / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins, timpul, rooms curățate, inamicii învinși, damage-ul dat, items și upgrades, plus Restart / Main menu.
+- **Load Game** (din main menu): cele 6 sloturi (cap. 2), cu etajul, timpul jucat și data salvării. Un slot plin continuă run-ul, unul gol începe un run nou.
 - **Tutorial** (din main menu): 7 rooms scurte, în ordine: mișcare și tras, melee, potions, bombe și obstacole distructibile, choice room, Forge, apoi o luptă mică și scara. Ușa spre următorul room se deschide după ce faci lucrul învățat, iar textele arată tastele setate de jucător. Se poate ieși oricând din pauză.
 - *După MVP:* meniul de unlocks.
 
-**Settings:** volum, grafică (rezoluție, fullscreen, vsync) și controale. Load Game apare în main menu, dar nu face nimic deocamdată.
+**Settings:** volum, grafică (rezoluție, fullscreen, vsync, cifre de damage) și controale.
 
 **Keybinds custom:** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
 

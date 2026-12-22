@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using Game.Combat;
 using Game.Core;
+using Game.Enemies;
 using Game.Rooms;
 using NUnit.Framework;
 using UnityEditor;
@@ -15,6 +16,9 @@ namespace Game.Tests.PlayMode
     {
         private const string SlimeRoom = "Assets/_Game/Prefabs/Rooms/Room_Puddles.prefab";
 
+        private const string Slime = "Assets/_Game/Prefabs/Enemies/Enemy_Slime.prefab";
+
+        private GameObject _boss;
         private Room _room;
         private GameObject _player;
         private HealthConfig _playerConfig;
@@ -23,6 +27,7 @@ namespace Game.Tests.PlayMode
         public void TearDown()
         {
             Object.Destroy(_player);
+            Object.Destroy(_boss);
             Object.Destroy(_playerConfig);
             if (_room != null)
                 Object.Destroy(_room.gameObject);
@@ -45,6 +50,21 @@ namespace Game.Tests.PlayMode
             yield return null;
             KillAll(_room.Enemies.Except(slimes).ToArray());
             Assert.That(_room.State, Is.EqualTo(Room.RoomState.Cleared));
+        }
+
+        [UnityTest]
+        public IEnumerator BossMinions_DieWithTheBoss_IncludingTheirPieces()
+        {
+            _boss = new GameObject("Boss");
+            var minions = new BossMinions();
+            minions.Spawn(AssetDatabase.LoadAssetAtPath<GameObject>(Slime), Vector3.zero, _boss.transform, null, default);
+            yield return null;
+            Assert.That(minions.AnyAlive, Is.True);
+
+            minions.KillAll(_boss);
+
+            Assert.That(_boss.GetComponentsInChildren<Health>(true).Length, Is.EqualTo(3), "the Slime and its two pieces");
+            Assert.That(_boss.GetComponentsInChildren<Health>(true).All(h => h.IsDead), Is.True);
         }
 
         private void CreatePlayer(Vector3 position)

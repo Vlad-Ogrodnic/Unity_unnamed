@@ -1,5 +1,6 @@
 using System;
 using Game.Core;
+using Game.Player;
 using Game.Run;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,8 +8,8 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// End of the run (GDD ch. 10): "Victory" or "You died", the floor reached, run time and enemies
-    /// defeated, Restart / Main menu.
+    /// End of the run (GDD ch. 10): "Victory" or "You died", the floor reached, the run's
+    /// stats, Restart / Main menu.
     /// Works with a <see cref="RunManager"/>, or only with the player's Health in test scenes.
     /// </summary>
     public sealed class EndScreen : MonoBehaviour
@@ -16,8 +17,14 @@ namespace Game.UI
         [Tooltip("Optional: gives victory and the floor reached.")]
         [SerializeField] private RunManager _run;
 
-        [Tooltip("Optional: gives the run time and the enemies defeated.")]
+        [Tooltip("Optional: gives the run time, enemies, rooms and damage.")]
         [SerializeField] private RunStats _stats;
+
+        [Tooltip("Optional: gives the number of items taken.")]
+        [SerializeField] private PlayerItems _items;
+
+        [Tooltip("Optional: gives the number of Forge upgrades bought.")]
+        [SerializeField] private PlayerUpgrades _upgrades;
 
         [Tooltip("Used when there is no RunManager (sandbox scenes): shows the screen on death.")]
         [SerializeField] private Health _player;
@@ -75,7 +82,20 @@ namespace Game.UI
                 return floor;
             // Minutes go on past 59, there are no hours.
             TimeSpan time = _stats.Duration;
-            return $"{floor}\nTime: {(int)time.TotalMinutes:00}:{time.Seconds:00}\nEnemies defeated: {_stats.EnemiesDefeated}";
+            string details = $"{floor}\nTime: {(int)time.TotalMinutes:00}:{time.Seconds:00}"
+                + $"\nRooms cleared: {_stats.RoomsCleared}\nEnemies defeated: {_stats.EnemiesDefeated}"
+                + $"\nDamage dealt: {_stats.DamageDealt}";
+            if (_items != null && _upgrades != null)
+                details += $"\nItems: {_items.Owned.Count}   Forge upgrades: {UpgradesBought()}";
+            return details;
+        }
+
+        private int UpgradesBought()
+        {
+            int total = 0;
+            foreach (int times in _upgrades.Purchases.Values)
+                total += times;
+            return total;
         }
     }
 }

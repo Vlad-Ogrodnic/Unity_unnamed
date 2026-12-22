@@ -15,5 +15,6 @@ namespace Game.Player
         Potion,
         Bomb,
         Interact,
+        Inventory,
     }
 }

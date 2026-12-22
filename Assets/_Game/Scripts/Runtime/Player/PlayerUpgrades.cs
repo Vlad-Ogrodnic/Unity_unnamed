@@ -53,6 +53,14 @@ namespace Game.Player
             return true;
         }
 
+        /// <summary>For continuing a saved run: bought again, without paying and without what it gives at once.</summary>
+        public void Restore(ForgeUpgrade upgrade, int times)
+        {
+            _purchases[upgrade] = TimesBought(upgrade) + times;
+            for (int i = 0; i < times; i++)
+                _stats.Apply(upgrade.Modifiers);
+        }
+
         private int TimesBought(ForgeUpgrade upgrade) => _purchases.TryGetValue(upgrade, out int times) ? times : 0;
     }
 }

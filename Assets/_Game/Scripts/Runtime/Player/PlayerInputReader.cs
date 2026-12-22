@@ -28,6 +28,7 @@ namespace Game.Player
         public event Action InteractPressed;
         public event Action DashPressed;
         public event Action PausePressed;
+        public event Action InventoryPressed;
 
         private void Awake()
         {
@@ -49,6 +50,7 @@ namespace Game.Player
             gameplay.Interact.performed += OnInteract;
             gameplay.Dash.performed += OnDash;
             gameplay.Pause.performed += OnPause;
+            gameplay.Inventory.performed += OnInventory;
             gameplay.Enable();
         }
 
@@ -63,6 +65,7 @@ namespace Game.Player
             gameplay.Interact.performed -= OnInteract;
             gameplay.Dash.performed -= OnDash;
             gameplay.Pause.performed -= OnPause;
+            gameplay.Inventory.performed -= OnInventory;
             gameplay.Disable();
 
             Move = Vector2.zero;
@@ -89,5 +92,6 @@ namespace Game.Player
         private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
         private void OnDash(InputAction.CallbackContext _) => DashPressed?.Invoke();
         private void OnPause(InputAction.CallbackContext _) => PausePressed?.Invoke();
+        private void OnInventory(InputAction.CallbackContext _) => InventoryPressed?.Invoke();
     }
 }

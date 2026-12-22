@@ -66,6 +66,27 @@ namespace Game.Feedback
         [Tooltip("Seconds per pulse.")]
         [SerializeField, Min(0.1f)] private float _lowHealthPulsePeriod = 2f;
 
+        [Header("Damage numbers over enemies")]
+        [SerializeField] private Color _damageNumberColor = new Color(1f, 0.92f, 0.6f);
+
+        [Tooltip("Height of the text, about, in m.")]
+        [SerializeField, Min(0.01f)] private float _damageNumberSize = 0.55f;
+
+        [Tooltip("Seconds a number stays.")]
+        [SerializeField, Min(0.05f)] private float _damageNumberDuration = 0.6f;
+
+        [Tooltip("Where it starts, in m above the enemy's feet.")]
+        [SerializeField, Min(0f)] private float _damageNumberHeight = 1.5f;
+
+        [Tooltip("How far up the screen it moves, in m.")]
+        [SerializeField, Min(0f)] private float _damageNumberRise = 0.9f;
+
+        [Tooltip("Random offset to either side, in m.")]
+        [SerializeField, Min(0f)] private float _damageNumberSpread = 0.35f;
+
+        [Tooltip("Most numbers at the same time. The oldest is reused.")]
+        [SerializeField, Min(1)] private int _damageNumberCount = 32;
+
         public Material HitFlashMaterial => _hitFlashMaterial;
         public float HitFlashDuration => _hitFlashDuration;
         public float InvulnerabilityBlinkInterval => _invulnerabilityBlinkInterval;
@@ -86,5 +107,12 @@ namespace Game.Feedback
         public int LowHealth => _lowHealth;
         public float LowHealthAlpha => _lowHealthAlpha;
         public float LowHealthPulsePeriod => _lowHealthPulsePeriod;
+        public Color DamageNumberColor => _damageNumberColor;
+        public float DamageNumberSize => _damageNumberSize;
+        public float DamageNumberDuration => _damageNumberDuration;
+        public float DamageNumberHeight => _damageNumberHeight;
+        public float DamageNumberRise => _damageNumberRise;
+        public float DamageNumberSpread => _damageNumberSpread;
+        public int DamageNumberCount => _damageNumberCount;
     }
 }

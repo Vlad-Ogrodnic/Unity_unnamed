@@ -16,6 +16,9 @@ namespace Game.Items
         /// <summary>The player took it; it disappears right after.</summary>
         public event Action Taken;
 
+        public PickupKind Kind => _kind;
+        public int Amount => _amount;
+
         // Enter and Stay can both arrive in the same physics step; give the pickup only once.
         private bool _taken;
 

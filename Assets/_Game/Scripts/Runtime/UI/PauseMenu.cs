@@ -15,6 +15,7 @@ namespace Game.UI
         [SerializeField] private PlayerInputReader _input;
         [SerializeField] private RunManager _run;
         [SerializeField] private RunConfig _config;
+        [SerializeField] private InventoryScreen _inventory;
         [SerializeField] private GameObject _panel;
         [SerializeField] private Button _resume;
         [SerializeField] private Button _mainMenu;
@@ -41,6 +42,9 @@ namespace Game.UI
         private void OnPausePressed()
         {
             if (_run != null && _run.HasEnded)
+                return;
+            // Esc closes the inventory first.
+            if (_inventory.Close())
                 return;
             SetPaused(!IsPaused);
         }

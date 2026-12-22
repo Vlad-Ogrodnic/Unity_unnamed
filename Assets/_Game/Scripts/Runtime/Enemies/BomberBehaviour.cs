@@ -10,7 +10,7 @@ namespace Game.Enemies
     /// too, and breaking crates. Killed before that, it doesn't explode.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class BomberBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IAttackTelegraph
+    public sealed class BomberBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IAttackTelegraph, IHeavyImpact
     {
         private enum State
         {
@@ -32,7 +32,7 @@ namespace Game.Enemies
         public event Action TelegraphEnded;
 
         /// <summary>It blew itself up (not when it is killed).</summary>
-        public event Action Exploded;
+        public event Action Impacted;
 
         public float BlastRadius => _config.Blast.ExplosionRadius;
         public Vector3 AimDirection => _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
@@ -94,7 +94,7 @@ namespace Game.Enemies
             Vector3 position = transform.position;
             Bomb blast = Instantiate(_config.Blast.BombPrefab, position, Quaternion.identity, transform.parent);
             blast.Launch(position, position, _config.Blast, gameObject);
-            Exploded?.Invoke();
+            Impacted?.Invoke();
             _health.TryTakeDamage(new DamageInfo(_health.Current, Vector3.zero, 0f, gameObject));
         }
 

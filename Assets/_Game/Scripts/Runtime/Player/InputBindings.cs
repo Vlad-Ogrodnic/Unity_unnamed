@@ -129,6 +129,7 @@ namespace Game.Player
                 case BindableAction.Potion: return (gameplay.Potion, 0);
                 case BindableAction.Bomb: return (gameplay.Bomb, 0);
                 case BindableAction.Interact: return (gameplay.Interact, 0);
+                case BindableAction.Inventory: return (gameplay.Inventory, 0);
                 default: throw new ArgumentOutOfRangeException(nameof(bindable), bindable, null);
             }
         }

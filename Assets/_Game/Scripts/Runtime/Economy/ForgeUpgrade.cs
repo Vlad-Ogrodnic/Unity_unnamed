@@ -31,6 +31,9 @@ namespace Game.Economy
         [Tooltip("Shown on its stand. Graphics only, about 0.7 m, tilted towards the camera.")]
         [SerializeField] private GameObject _model;
 
+        [Tooltip("Shown in the inventory.")]
+        [SerializeField] private Sprite _icon;
+
         [Tooltip("Colour of the placeholder on its stand while it has no model.")]
         [SerializeField] private Color _color = Color.white;
 
@@ -40,6 +43,7 @@ namespace Game.Economy
         public int HealAmount => _healAmount;
         public int Potions => _potions;
         public GameObject Model => _model;
+        public Sprite Icon => _icon;
         public Color Color => _color;
 
         public int PriceAfter(int purchases) => _basePrice + _priceStep * purchases;

@@ -8,7 +8,7 @@ namespace Game.Player
 {
     /// <summary>
     /// Hold the Bomb key to aim, release to throw (GDD ch. 7, Bombe). The landing point follows the cursor
-    /// up to the throw distance and stays inside the room the player is in. Pausing, dying or being
+    /// up to the throw distance and stays inside the room the player is in. Pausing, opening the inventory, dying or being
     /// disabled cancels the aim without using a bomb. Must sit on the player's root, next to its collider.
     /// </summary>
     public sealed class BombThrower : MonoBehaviour
@@ -55,6 +55,7 @@ namespace Game.Player
             _input.BombPressed += OnBombPressed;
             _input.BombReleased += OnBombReleased;
             _input.PausePressed += CancelAim;
+            _input.InventoryPressed += CancelAim;
         }
 
         private void OnDisable()
@@ -62,6 +63,7 @@ namespace Game.Player
             _input.BombPressed -= OnBombPressed;
             _input.BombReleased -= OnBombReleased;
             _input.PausePressed -= CancelAim;
+            _input.InventoryPressed -= CancelAim;
             CancelAim();
         }
 
