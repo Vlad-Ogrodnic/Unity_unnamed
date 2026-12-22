@@ -116,7 +116,7 @@ public interface IDamageable
 }
 ```
 
-- **`Health`** (MonoBehaviour, implementează `IDamageable`): HP întreg, i-frames opționale, evenimente `Damaged(DamageInfo)`, `Healed(int)`, `Died`. Folosit atât de jucător, cât și de inamici. Logica stă în `HealthState` (C# simplu, testat). Valorile vin din `HealthConfig`, din care derivă `PlayerConfig` și `EnemyConfig`, ca fiecare personaj să aibă un singur asset de config.
+- **`Health`** (MonoBehaviour, implementează `IDamageable`): HP întreg, i-frames opționale, evenimente `Damaged(DamageInfo)`, `Healed(int)`, `Died`. Folosit atât de jucător, cât și de inamici. Logica stă în `HealthState` (C# simplu, testat). Un `IDamageModifier` pe același obiect poate schimba damage-ul (armură) sau îl poate bloca (`Blocked`); `DamageInfo.Kind` spune ce fel de atac e. Valorile vin din `HealthConfig`, din care derivă `PlayerConfig` și `EnemyConfig`, ca fiecare personaj să aibă un singur asset de config.
 - **`KnockbackState`**: împingere care scade liniar în timp. Cine se mișcă (jucător, inamici) o folosește în locul mișcării proprii cât e activă.
 - **`DisableOnDeath`**: la `Died` oprește componentele din listă și, opțional, tot obiectul.
 - **`PlanarMath`**: direcții pe XZ și intersecția unei raze cu podeaua. **`PhysicsLayers.CollisionMaskFor(layer)`**: masca de layers din collision matrix, ca query-urile (proiectile) să urmeze matricea fără măști duplicate în config.
@@ -178,8 +178,9 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - Drop-uri la curățarea unui room: `RoomConfig`, cu șansă separată pentru fiecare tip; rooms mai mari dau mai mult.
 - `Pickup`: se ia automat la atingere dacă inventarul are loc; altfel rămâne pe jos.
 - `RunManager`: etajul curent, trecerea la etajul următor, final de run (`RunEnded`: victorie / moarte). Un etaj e terminat când boss-ul e învins sau toate combat rooms sunt curățate (`FloorProgress`, testat); atunci apare `Stairs` (un `IInteractable`) la `DropPoint`-ul ultimului room vizitat. Urcarea reconstruiește etajul prin `FloorBuilder.Build`, cu același jucător (HP, potions etc. se păstrează).
-- Generatorul adaugă boss room-ul (1×1) ca fundătură lângă room-ul cel mai îndepărtat de start. Layout-urile `Room_Boss*` sunt boss rooms; caracterul `W` e Warden-ul.
+- Generatorul adaugă boss room-ul (1×1) ca fundătură lângă room-ul cel mai îndepărtat de start. Layout-urile `Room_Boss*` sunt boss rooms; caracterul `W` e Warden-ul, `T` e Tower. Ce boss rooms poate avea fiecare etaj se alege în `FloorGenerationConfig` (`Bosses Per Floor`; intrare goală = oricare).
 - `WardenBehaviour` (boss): mașină de stări charge → recover → cerc de proiectile (prin `RangedAttack.FireOnce`), faza a doua la jumătate din HP. Implementează `IChargeTelegraph`, ca și Charger-ul, deci refolosește `TelegraphBlink` și `ChargeDirectionIndicator`.
+- `TowerBehaviour` (boss) alternează patterns; `TowerArmor` (`IDamageModifier`) ține ciclul închis / clipește / deschis, independent de atacuri. `LaserAttack` trage linii avertizate, oprite de obstacole. Un boss nou implementează `IBoss` (numele pentru bara de viață).
 - **Damage-ul și HP-ul inamicilor sunt în zecimi** (M4-09): un proiectil face 10, un Chaser are 30 HP. Damage-ul primit de jucător rămâne discret (1, 2). Un singur obiect în scena `Game`; alte sisteme primesc de la el ce le trebuie, nu îl caută.
 
 ---
