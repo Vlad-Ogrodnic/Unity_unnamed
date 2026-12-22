@@ -26,6 +26,7 @@ namespace Game.Enemies
 
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
+        private ObstacleSteering _steering;
         private State _state;
 
         public Vector3 AimDirection { get; private set; } = Vector3.forward;
@@ -39,6 +40,7 @@ namespace Game.Enemies
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _steering = new ObstacleSteering(GetComponent<CapsuleCollider>().radius);
         }
 
         private void OnEnable() => _health.Damaged += OnDamaged;
@@ -80,7 +82,7 @@ namespace Game.Enemies
             switch (_state)
             {
                 case State.Approach:
-                    velocity = toTarget * _config.MoveSpeed;
+                    velocity = _steering.DirectionTo(_body.position, _target.position) * _config.MoveSpeed;
                     break;
                 case State.Retreat:
                     velocity = -toTarget * _config.MoveSpeed;

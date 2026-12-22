@@ -25,6 +25,7 @@ namespace Game.Enemies
 
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
+        private ObstacleSteering _steering;
         private State _state = State.Drift;
         private float _stateEndTime;
         private bool _shiftRing;
@@ -40,6 +41,7 @@ namespace Game.Enemies
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _steering = new ObstacleSteering(GetComponent<CapsuleCollider>().radius);
         }
 
         private void OnEnable()
@@ -80,7 +82,7 @@ namespace Game.Enemies
             }
 
             _body.linearVelocity = _state == State.Drift && _target != null
-                ? PlanarMath.Direction(_body.position, _target.position, Vector3.zero) * _config.MoveSpeed
+                ? _steering.DirectionTo(_body.position, _target.position) * _config.MoveSpeed
                 : Vector3.zero;
         }
 
