@@ -476,7 +476,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 90
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1188,6 +1188,9 @@ MonoBehaviour:
   _visited: {r: 0.75, g: 0.75, b: 0.78, a: 0.9}
   _current: {r: 1, g: 1, b: 1, a: 1}
   _discovered: {r: 0.35, g: 0.35, b: 0.4, a: 0.8}
+  _boss: {r: 0.8, g: 0.12, b: 0.15, a: 0.9}
+  _choice: {r: 0.9, g: 0.75, b: 0.2, a: 0.9}
+  _forge: {r: 0.9, g: 0.45, b: 0.1, a: 0.9}
   _gapPixels: 2
 --- !u!1 &1629053537
 GameObject:
@@ -1300,6 +1303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Feedback.ImpactFeedback
   _config: {fileID: 11400000, guid: c70b80d96f7da524a8d8321326307d35, type: 2}
   _melee: {fileID: 1735435636}
+  _bombs: {fileID: 1735435634}
   _hitStop: {fileID: 1722539336}
   _screenShake: {fileID: 87678061}
 --- !u!114 &1722539336
@@ -1390,6 +1394,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e1c8ce3d16e1a7e43bc376dbb4dad7ac, type: 3}
+--- !u!114 &1735435634 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3482979031664038156, guid: e1c8ce3d16e1a7e43bc376dbb4dad7ac, type: 3}
+  m_PrefabInstance: {fileID: 1735435633}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3306edbe81bae384190a11d318184948, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Player.BombThrower
 --- !u!114 &1735435635 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6788532004133125919, guid: e1c8ce3d16e1a7e43bc376dbb4dad7ac, type: 3}
