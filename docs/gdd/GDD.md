@@ -106,6 +106,8 @@ Un etaj e un **grid de rooms** legate prin uși, generat la începutul etajului 
 
 Jucătorul explorează etajul în ce ordine vrea. Un **minimap** arată rooms vizitate și pe cele vecine descoperite (cap. 10).
 
+Choice room și Forge se recunosc imediat: podea și lumină aurii în choice room, portocalii în Forge, iar ușile spre ele au un cadru de aceeași culoare (ca ușa boss-ului, roșie). La intrare apare câteva secunde un titlu mare: „TREASURE ROOM: Choose one item, free” sau „FORGE: Spend your coins”.
+
 ## Bucla unui room
 
 Când jucătorul intră într-un combat room nou, **ușile se închid** până sunt eliminați toți inamicii. Apoi se deschid, iar room-ul poate lăsa un drop: coins, healing sau consumables. Inamicii nu lasă coins, doar room-ul curățat. Rooms curățate rămân sigure. Explorarea completă a etajului aduce mai multe resurse, dar costă HP și timp.
@@ -264,7 +266,7 @@ Items se găsesc în choice room. Un item luat **nu mai apare** în același run
 | Double Barrel | 2 proiectile în evantai, fire rate −20% |
 | Piercing Bolt | proiectilele străpung primul inamic |
 | Ricochet | proiectilele ricoșează o dată din pereți |
-| Potion Belt | +1 la numărul maxim de potions |
+| Potion Belt | +2 potions, +1 la numărul maxim de potions |
 
 ## Forge (MVP)
 
@@ -340,7 +342,8 @@ Rooms se descriu ca text (`Assets/_Game/Data/RoomLayouts/`, format în README-ul
 
 - **HUD:** HP ca bară segmentată, potions, coins (bombe după MVP) și prompt-ul de interacțiune deasupra obiectelor (F). Bara de viață a boss-ului apare doar în lupta cu el.
 - **Minimap** (sus-dreapta): room-ul curent, rooms vizitate și vecinii descoperiți prin uși; restul e ascuns. *Idee:* rooms 1×1 desenate ca pătrat.
-- **Meniuri (MVP, minimale):** main menu (Play / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- **Meniuri (MVP, minimale):** main menu (Play / Tutorial / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- **Tutorial** (din main menu): 7 rooms scurte, în ordine: mișcare și tras, melee, potions, bombe și obstacole distructibile, choice room, Forge, apoi o luptă mică și scara. Ușa spre următorul room se deschide după ce faci lucrul învățat, iar textele arată tastele setate de jucător. Se poate ieși oricând din pauză.
 - *După MVP:* meniul de unlocks.
 
 **Settings:** volum, grafică (rezoluție, fullscreen, vsync) și controale. Load Game apare în main menu, dar nu face nimic deocamdată.

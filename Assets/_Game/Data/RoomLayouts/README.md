@@ -15,6 +15,7 @@ size: 1x1
 - Mărimi: `1x1` = 18 × 10, `2x1` = 38 × 10, `1x2` = 18 × 22, `2x2` = 38 × 22 (coloane × rânduri). Pereții nu se desenează.
 - Liniile care încep cu `//` sunt comentarii.
 - Fișierele `Room_Start*.txt` sunt start rooms (fără inamici), `Room_Boss*.txt` sunt boss rooms (1×1, cu boss-ul; ce boss apare pe fiecare etaj se alege în `Data/FloorGenerationConfig.asset`), `Room_Choice*.txt` choice rooms, `Room_Forge*.txt` Forge (toate 1×1); restul sunt combat rooms. Generatorul de etaj le ia din `Data/RoomCatalog.asset`, completat automat la rebuild.
+- Fișierele `Room_Tutorial_<n>_<Nume>.txt` sunt rooms fixe din scena Tutorial: se construiesc la fel, dar nu intră în catalog, deci nu apar pe etaje normale.
 
 | Caracter | Ce e |
 |---|---|
@@ -28,6 +29,7 @@ size: 1x1
 | `T` | Tower (boss) |
 | `I` | item pe pedestal (choice room, exact 3) |
 | `U` | upgrade de la Forge (câte unul pentru fiecare asset din `Data/ForgeUpgrades`) |
+| `p` / `b` / `o` | potion / bombă / coins care stau acolo de la început (de obicei închise cu `X`) |
 
 ## Reguli (verificate de testul `RoomLayoutTests` și la rebuild)
 

@@ -34,6 +34,7 @@ Assets/_Game/
 │   │   ├── Items/          pickups, items pasive, stats cu modificatori
 │   │   ├── Economy/        coins, Forge, choice room
 │   │   ├── Run/            starea run-ului, trecerea între etaje, final de run
+│   │   ├── Tutorial/       lecțiile și textele din scena Tutorial
 │   │   ├── Feedback/       hit flash, hit stop, screen shake
 │   │   └── UI/             HUD, minimap, meniuri
 │   ├── Editor/             Game.Editor.asmdef (unelte de editor, opțional)
@@ -159,11 +160,12 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 ### Rooms și Dungeon
 - `RoomGrid`: dimensiunile fixe ale grid-ului: o celulă are 20 × 12 m cu pereți (podea 18 × 10), pereți de 1 m, uși de 2 m la mijlocul fiecărei laturi de celulă.
 - `Room`: bounds (pentru cameră), lista de uși, inamicii (copii inactivi până intră jucătorul), starea (`Unvisited → Active → Cleared`), evenimentele `PlayerEntered`, `Cleared`. Collider-ul trigger al room-ului (layer `RoomTrigger`) detectează jucătorul. Când jucătorul intră într-un room necurățat: închide ușile, activează inamicii și le dă ținta prin `IEnemyBehaviour.SetTarget`; când moare ultimul: deschide ușile, dă drop-ul (`RoomConfig`).
-- `Door`: o ușă pe fiecare latură de celulă. `Sealed` (fără vecin, arată ca perete), `Open` sau `Closed`; cine construiește etajul apelează `Connect(leadsToBoss)`. Grafica e pe `Visual` (`DoorVisual`); ușile spre boss room au un cadru roșu, pe ambele părți.
+- `Door`: o ușă pe fiecare latură de celulă. `Sealed` (fără vecin, arată ca perete), `Open` sau `Closed`; cine construiește etajul apelează `Connect(DoorLead)`. Grafica e pe `Visual` (`DoorVisual`); ușile spre boss room, choice room și Forge au un cadru roșu, auriu sau portocaliu, pe ambele părți.
 - **Layout-uri de rooms ca text** (`Data/RoomLayouts/Room_*.txt`, format în README-ul de acolo): `RoomLayout` le citește, `RoomLayoutValidator` verifică regulile (uși libere, tot room-ul accesibil, inamici departe de uși), iar unealta de editor `RoomPrefabBuilder` (**Game → Rooms → Rebuild Room Prefabs**) generează prefab-urile din `Prefabs/Rooms/`. Prefab-urile nu se editează de mână. Caracterul `X` e rezervat pentru obstacole distructibile.
 - `FloorLayoutGenerator` (C# pur, seed explicit, `System.Random`): produce un `FloorLayout` = grid de celule; fiecare room ocupă 1×1, 2×1, 1×2 sau 2×2 celule și are un tip, plus conexiunile dintre rooms vecine. Tipuri: Start, Combat, Boss, Choice, Forge. Are teste EditMode (toate rooms accesibile, exact un start room, fără suprapuneri, determinism pe același seed).
 - Generatorul crește etajul din start room: alege un room deja pus și una din ușile lui, apoi pune în spate un room de mărime aleasă după ponderile din `FloorGenerationConfig`. Un room nou poate atinge cel mult 2 rooms existente, ca etajul să se ramifice în loc să se adune grămadă. Toate perechile de rooms vecine primesc ușă între ele, deci pot apărea bucle.
-- `FloorBuilder`: transformă `FloorLayout` în scenă, alegând template-uri de mărimea potrivită din `RoomCatalog` (completat automat de rebuild-ul de rooms; layout-urile `Room_Start*` sunt start rooms). Conectează ușile, înregistrează rooms la cameră, pune jucătorul în start room și anunță `FloorBuilt`. Mărimile fără template sunt sărite.
+- `FloorBuilder`: transformă `FloorLayout` în scenă, alegând template-uri de mărimea potrivită din `RoomCatalog` (completat automat de rebuild-ul de rooms; layout-urile `Room_Start*` sunt start rooms). Conectează ușile, înregistrează rooms la cameră, pune jucătorul în start room și anunță `FloorBuilt`. Mărimile fără template sunt sărite. `Assemble(layout, templates)` pune în scenă un etaj dat din afară (folosit de tutorial, cu `Build On Start` oprit).
+- În layout-uri, `p` / `b` / `o` pun un potion, o bombă sau coins pe jos. Layout-urile `Room_Tutorial*` se construiesc, dar nu intră în `RoomCatalog`.
 
 ### Camera
 - `RoomCameraRig`: camera orthographic la unghiul din config. Când jucătorul intră într-un room, calculează mărimea orthographic și poziția din bounds-ul room-ului și face tranziția.
@@ -178,6 +180,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `ForgeStation` vinde un `ForgeUpgrade` (`Data/ForgeUpgrades/`); prețul = preț de bază + pas × de câte ori a fost cumpărat. Layout-urile `Room_Choice*` (`I` = pedestal) și `Room_Forge*` (`U` = upgrade, în ordinea numelor de fișier) se construiesc ca orice room.
 - Choice room și Forge sunt adăugate de generator după boss room, ca fundături 1×1 lângă un combat room.
 - Drop-uri la curățarea unui room: `RoomConfig`, cu șansă separată pentru fiecare tip; rooms mai mari dau mai mult.
+- `StandVisual` (pe `Visual` la pedestal și la Forge) arată modelul din `ItemDefinition.Model` / `ForgeUpgrade.Model` și eticheta cu prețul. Modelele sunt în `Prefabs/ItemModels/`: doar grafică, cam 0.7 m, înclinate spre cameră.
 - `Pickup`: se ia automat la atingere dacă inventarul are loc; altfel rămâne pe jos.
 - `RunManager`: etajul curent, trecerea la etajul următor, final de run (`RunEnded`: victorie / moarte). Un etaj e terminat când boss-ul e învins sau toate combat rooms sunt curățate (`FloorProgress`, testat); atunci apare `Stairs` (un `IInteractable`) la `DropPoint`-ul ultimului room vizitat. Urcarea reconstruiește etajul prin `FloorBuilder.Build`, cu același jucător (HP, potions etc. se păstrează).
 - Generatorul adaugă boss room-ul (1×1) ca fundătură lângă room-ul cel mai îndepărtat de start. Layout-urile `Room_Boss*` sunt boss rooms; caracterul `W` e Warden-ul, `T` e Tower. Ce boss rooms poate avea fiecare etaj se alege în `FloorGenerationConfig` (`Bosses Per Floor`; intrare goală = oricare).
@@ -191,11 +194,14 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 
 - Feedback-ul (hit flash, hit stop, screen shake, sunete) **ascultă evenimente** (`Health.Damaged`, lovitura melee, `Bomb.Exploded` dacă bombele intră). Gameplay-ul nu apelează direct efecte.
 - `HitFlash` stă pe `Visual` și face flash alb când `Health` de pe root anunță damage. Așa, echipa de artă poate schimba grafica fără să atingă logica. Efectele care schimbă renderere (`HitFlash`, `InvulnerabilityBlink`, `TelegraphBlink`) primesc lista de renderere în Inspector (gol = toate din `Visual`), prin `RendererFlash`.
+- `FaceDirection` stă pe un copil `Model` din `Visual` și îl întoarce spre `IAimProvider`-ul personajului. Indicatoarele de pe podea (săgeți, cercuri, lasere) rămân în afara lui `Model`, fiindcă au direcția lor. `FloatingMotion` mișcă ușor pickups și items.
 - `HitStop` (unul pe scenă) oprește timpul câteva frames; `ScreenShake` stă pe cameră și rulează după rig. `ImpactFeedback` le declanșează la `MeleeAttack.Hit`. Efectele vizuale folosesc timp real (`unscaledTime`), ca să meargă și în hit stop.
 - `PauseMenu` (Esc) și `EndScreen` („Victory” / „You died”, etajul atins) sunt uGUI, în canvasul `Menus` al scenei `Game`; au nevoie de un `EventSystem` cu `InputSystemUIInputModule`. Încărcarea scenelor trece prin `SceneLoader`, care eliberează `GameTime`. `BossHealthBar` stă în HUD. Tot textul din joc e în engleză.
 - Setările din main menu (`SettingsController` audio, `GraphicsSettingsController`, `ControlsSettingsController`) se salvează în `PlayerPrefs` la Apply; Back renunță la schimbări. În Editor, rezoluția și vsync doar se țin minte; efectul se vede în build.
 - UI-ul se abonează la evenimente (`PlayerInventory.Changed`, `Health.Damaged`) și nu modifică starea jocului. UI-ul de joc e uGUI (Canvas cu `CanvasScaler` la 1920 × 1080).
 - `HudView`: HP ca bară segmentată, potions, bombe, coins; un contor clipește roșu când o cumpărătură e refuzată din cauza lui.
+- `RoomTitle` arată la intrare numele unui room special; explicația apare doar prima dată.
+- Tutorial: `TutorialDirector` pune rooms din `TutorialConfig` în rând, urmărește ce face jucătorul și ține închisă ușa următoare până e gata lecția (`TutorialProgress`, testat). `TutorialHintView` înlocuiește `{Fire}` etc. cu tastele curente. Scena `Tutorial` e o copie a scenei `Game`: ce schimbi în HUD-ul din `Game` trebuie schimbat și acolo.
 - `MinimapView` (în HUD, sus-dreapta) desenează etajul din `FloorBuilt` și se actualizează la `Room.PlayerEntered`; ce se vede decide `MinimapState` (vizitate, curent, vecini descoperiți).
 
 ---

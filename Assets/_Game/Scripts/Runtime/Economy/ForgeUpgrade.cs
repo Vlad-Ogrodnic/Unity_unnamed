@@ -28,7 +28,10 @@ namespace Game.Economy
         [Tooltip("Added to the price after every purchase of this upgrade.")]
         [SerializeField, Min(0)] private int _priceStep = 5;
 
-        [Tooltip("Colour of the placeholder on its stand.")]
+        [Tooltip("Shown on its stand. Graphics only, about 0.7 m, tilted towards the camera.")]
+        [SerializeField] private GameObject _model;
+
+        [Tooltip("Colour of the placeholder on its stand while it has no model.")]
         [SerializeField] private Color _color = Color.white;
 
         public string DisplayName => _displayName;
@@ -36,6 +39,7 @@ namespace Game.Economy
         public IReadOnlyList<StatModifier> Modifiers => _modifiers;
         public int HealAmount => _healAmount;
         public int Potions => _potions;
+        public GameObject Model => _model;
         public Color Color => _color;
 
         public int PriceAfter(int purchases) => _basePrice + _priceStep * purchases;

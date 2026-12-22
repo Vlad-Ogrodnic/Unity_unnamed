@@ -30,6 +30,10 @@ namespace Game.Rooms
 
         [SerializeField] private GameObject _coinPickupPrefab;
 
+        [Tooltip("Coins in a pile placed in the room's layout ('o').")]
+        [SerializeField, Min(1)] private int _placedCoins = 3;
+
+        public int PlacedCoins => _placedCoins;
         public GameObject PotionPickupPrefab => _potionPickupPrefab;
         public GameObject BombPickupPrefab => _bombPickupPrefab;
         public GameObject CoinPickupPrefab => _coinPickupPrefab;

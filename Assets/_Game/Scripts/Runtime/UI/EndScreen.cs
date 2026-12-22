@@ -24,6 +24,11 @@ namespace Game.UI
         [SerializeField] private Button _restart;
         [SerializeField] private Button _mainMenu;
 
+        [SerializeField] private string _victoryTitle = "Victory";
+
+        [Tooltip("Shows the floor reached. Off in the tutorial, which has no floors.")]
+        [SerializeField] private bool _showFloorReached = true;
+
         private void Awake()
         {
             _panel.SetActive(false);
@@ -52,8 +57,8 @@ namespace Game.UI
 
         private void Show(bool victory)
         {
-            _title.text = victory ? "Victory" : "You died";
-            _details.text = _run != null ? $"Floor reached: {_run.CurrentFloor} / {_run.FloorCount}" : "";
+            _title.text = victory ? _victoryTitle : "You died";
+            _details.text = _run != null && _showFloorReached ? $"Floor reached: {_run.CurrentFloor} / {_run.FloorCount}" : "";
             _panel.SetActive(true);
             GameTime.Freeze(this);
         }

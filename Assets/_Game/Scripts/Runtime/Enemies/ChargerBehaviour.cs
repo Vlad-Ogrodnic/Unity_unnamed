@@ -10,7 +10,7 @@ namespace Game.Enemies
     /// Destructible obstacles in the way break without stopping it.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour, IChargeTelegraph
+    public sealed class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph
     {
         private enum State
         {
@@ -40,6 +40,19 @@ namespace Game.Enemies
 
         /// <summary>For visuals: blinking ends (charge starts, or the telegraph was interrupted).</summary>
         public event Action TelegraphEnded;
+
+        /// <summary>For visuals: the locked charge direction from the telegraph until it recovers, else towards the target.</summary>
+        public Vector3 AimDirection
+        {
+            get
+            {
+                if (_state != State.Wait)
+                    return _chargeDirection;
+                return _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
+            }
+        }
+
+        public Vector3 AimPoint => _target != null ? _target.position : transform.position;
 
         public void SetTarget(Transform target)
         {

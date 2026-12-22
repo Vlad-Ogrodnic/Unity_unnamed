@@ -5,7 +5,7 @@ namespace Game.Enemies
 {
     /// <summary>Walks straight at its target. The room (or the scene, for now) gives it the target.</summary>
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class ChaserBehaviour : MonoBehaviour, IEnemyBehaviour
+    public sealed class ChaserBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider
     {
         private enum State
         {
@@ -20,6 +20,10 @@ namespace Game.Enemies
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
         private State _state;
+
+        /// <summary>For visuals: towards the target, also while being knocked back.</summary>
+        public Vector3 AimDirection => _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
+        public Vector3 AimPoint => _target != null ? _target.position : transform.position;
 
         public void SetTarget(Transform target)
         {

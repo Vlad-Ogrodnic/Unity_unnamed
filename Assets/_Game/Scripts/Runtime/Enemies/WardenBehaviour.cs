@@ -44,7 +44,18 @@ namespace Game.Enemies
         public event Action TelegraphEnded;
 
         public string DisplayName => _config.DisplayName;
-        public Vector3 AimDirection => _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
+
+        /// <summary>The locked charge direction from the telegraph until it recovers, else towards the target. The ring doesn't use it.</summary>
+        public Vector3 AimDirection
+        {
+            get
+            {
+                if (_state == State.Telegraph || _state == State.Charge || _state == State.Recover)
+                    return _chargeDirection;
+                return _target != null ? PlanarMath.Direction(transform.position, _target.position, Vector3.forward) : Vector3.forward;
+            }
+        }
+
         public Vector3 AimPoint => _target != null ? _target.position : transform.position;
 
         public void SetTarget(Transform target) => _target = target;

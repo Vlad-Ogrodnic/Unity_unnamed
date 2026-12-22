@@ -23,7 +23,7 @@ namespace Game.Rooms
             Cleared
         }
 
-        private const float DropSpacing = 0.3f;
+        private const float DropSpacing = 0.45f;
 
         [SerializeField] private RoomConfig _config;
         [SerializeField] private Vector2Int _cells = Vector2Int.one;

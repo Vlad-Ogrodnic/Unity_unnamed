@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35fe5953ced67f34fa6d799478b87fad, type: 3}
+  m_Name: TutorialConfig
+  m_EditorClassIdentifier: Game.Runtime::Game.Tutorial.TutorialConfig
+  _lessons:
+  - _room: {fileID: 1038932187701390545, guid: 615eff90f97cbf14ba9c2657edfd2075, type: 3}
+    _type: 0
+    _passiveEnemies: 1
+    _startHealth: 0
+    _startCoins: 0
+    _steps:
+    - _text: Welcome! Move with {Move}.
+      _goal: 1
+    - _text: Aim with the mouse and hold {Fire} to shoot.
+      _goal: 2
+    - _text: 'Destroy both targets to open the door.
+
+        Don''t worry, these ones don''t fight back.'
+      _goal: 4
+    - _text: 'The door on the right is open, go through it.
+
+        Esc pauses the game; from there you can also leave the tutorial.'
+      _goal: 0
+  - _room: {fileID: 8696004952314973541, guid: 9c46dc856c04be448876ea5078bdd8a8, type: 3}
+    _type: 0
+    _passiveEnemies: 0
+    _startHealth: 0
+    _startCoins: 0
+    _steps:
+    - _text: Enemies! Press {Melee} to strike up close, towards the mouse.
+      _goal: 3
+    - _text: 'One strike hits every enemy in the arc in front of you
+
+        and knocks back those that survive. Defeat them both!'
+      _goal: 4
+    - _text: 'Well done. Use it when enemies get too close.
+
+        On to the next room!'
+      _goal: 0
+  - _room: {fileID: 906550663701710777, guid: 7fcd85bec369547499e5781a558d0ae2, type: 3}
+    _type: 0
+    _passiveEnemies: 0
+    _startHealth: 3
+    _startCoins: 0
+    _steps:
+    - _text: 'The bar in the top left is your health: you start with 6 HP.
+
+        Most hits cost 1 HP. For this lesson, you have lost some.'
+      _goal: 0
+    - _text: 'HP doesn''t come back by itself. Walk over the potion to pick it up,
+
+        then press {Potion} to drink it.'
+      _goal: 5
+    - _text: 'You can only drink when you are hurt, so save potions for later.
+
+        The next door is open.'
+      _goal: 0
+  - _room: {fileID: 4539174346886685930, guid: ed8775b2a1e3bdb41b5da16d21c23952, type: 3}
+    _type: 0
+    _passiveEnemies: 0
+    _startHealth: 0
+    _startCoins: 0
+    _steps:
+    - _text: 'Hold {Bomb} to aim a bomb, let go to throw it. It flies over obstacles.
+
+        Keep away from the blast: it costs you 1 HP too!'
+      _goal: 6
+    - _text: 'Shots can''t break crates, but bombs can.
+
+        Blast open the corner in the top right. Out of bombs? You''ll get a new one.'
+      _goal: 7
+    - _text: 'Now grab what was hidden behind them.
+
+        Rocks never break, so don''t waste bombs on those.'
+      _goal: 0
+  - _room: {fileID: 8723986865179953633, guid: 4c025c32c622783478b18d459d0eb712, type: 3}
+    _type: 3
+    _passiveEnemies: 0
+    _startHealth: 0
+    _startCoins: 0
+    _steps:
+    - _text: 'Treasure room: choose one of three items, for free.
+
+        Stand next to one and press {Interact} to take it.'
+      _goal: 8
+    - _text: 'Items work for the whole run, and they add up.
+
+        Every floor has a treasure room, behind doors with a golden frame.'
+      _goal: 0
+  - _room: {fileID: 1078230019429641338, guid: 2e0016791aa4f5241bb5885012c4febb, type: 3}
+    _type: 4
+    _passiveEnemies: 0
+    _startHealth: 0
+    _startCoins: 30
+    _steps:
+    - _text: 'The Forge sells upgrades, and here you pay with coins. Have some!
+
+        Stand next to an upgrade and press {Interact} to buy it.'
+      _goal: 9
+    - _text: 'Each purchase makes that upgrade more expensive.
+
+        You can come back to the Forge at any time while you are on its floor.'
+      _goal: 0
+    - _text: 'Next is a real fight. The doors lock when you enter
+
+        and open again when every enemy is defeated.'
+      _goal: 0
+  - _room: {fileID: 4934897207839887566, guid: f76fa0850cba0e44686ebdba440128dd, type: 3}
+    _type: 1
+    _passiveEnemies: 0
+    _startHealth: 99
+    _startCoins: 0
+    _steps:
+    - _text: 'Defeat them all! One chases you, one shoots, one charges in a straight line.
+
+        {Potion}: potion   {Bomb}: bomb   {Melee}: strike'
+      _goal: 4
+    - _text: 'Every new room works like this. A cleared room stays safe
+
+        and can drop coins, potions and bombs.'
+      _goal: 0
+    - _text: 'A floor is done when you beat its boss or clear every fight room.
+
+        Then stairs appear. Press {Interact} next to them to finish the tutorial.'
+      _goal: 0
+    - _text: 'The map in the top right shows the rooms you know: gold is the treasure room,
+
+        orange the Forge, red the boss. Take the stairs ({Interact}) when you are ready!'
+      _goal: 0
+  _readDuration: 7
+  _moveDistance: 1.5

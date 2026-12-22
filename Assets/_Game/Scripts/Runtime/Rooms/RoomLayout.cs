@@ -15,7 +15,10 @@ namespace Game.Rooms
         Warden,
         Tower,
         ItemPedestal,
-        ForgeStation
+        ForgeStation,
+        Potion,
+        Bomb,
+        Coins
     }
 
     /// <summary>
@@ -23,7 +26,8 @@ namespace Game.Rooms
     /// then one line per row of interior tiles, north row first. Lines starting with <c>//</c> are comments.
     /// Legend: <c>.</c> floor, <c>#</c> obstacle, <c>X</c> destructible obstacle,
     /// <c>C</c> Chaser, <c>S</c> Shooter, <c>R</c> Charger, <c>W</c> Warden (boss), <c>T</c> Tower (boss),
-    /// <c>I</c> item pedestal (choice room), <c>U</c> upgrade stand (Forge). See Data/RoomLayouts/README.md.
+    /// <c>I</c> item pedestal (choice room), <c>U</c> upgrade stand (Forge),
+    /// <c>p</c> potion, <c>b</c> bomb, <c>o</c> coins (pickups lying there from the start). See Data/RoomLayouts/README.md.
     /// </summary>
     public sealed class RoomLayout
     {
@@ -113,6 +117,9 @@ namespace Game.Rooms
                 case 'T': return RoomTile.Tower;
                 case 'I': return RoomTile.ItemPedestal;
                 case 'U': return RoomTile.ForgeStation;
+                case 'p': return RoomTile.Potion;
+                case 'b': return RoomTile.Bomb;
+                case 'o': return RoomTile.Coins;
                 default:
                     throw new FormatException($"{name}: unknown tile '{c}' at row {row}, column {column}.");
             }
