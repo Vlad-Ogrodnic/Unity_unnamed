@@ -176,6 +176,8 @@ namespace Game.Tests.PlayMode
 
         private Projectile CreateProjectile(string layer)
         {
+            // Colliders are created at the origin; move them to their place in physics before the projectile looks around.
+            Physics.SyncTransforms();
             var go = new GameObject("TestProjectile");
             go.layer = LayerMask.NameToLayer(layer);
             go.transform.position = new Vector3(0f, 0.5f, 0f);
