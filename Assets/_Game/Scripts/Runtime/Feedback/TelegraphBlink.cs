@@ -4,14 +4,14 @@ using UnityEngine.Serialization;
 
 namespace Game.Feedback
 {
-    /// <summary>Lives on a charger's <c>Visual</c>: blinks white while the charger telegraphs its charge.</summary>
+    /// <summary>Lives on an enemy's <c>Visual</c>: blinks white while the enemy warns before an attack.</summary>
     public sealed class TelegraphBlink : MonoBehaviour
     {
-        [Tooltip("Component implementing IChargeTelegraph (a Charger or the Warden).")]
+        [Tooltip("Component implementing IAttackTelegraph (the enemy's behaviour).")]
         [FormerlySerializedAs("_charger")]
         [SerializeField] private MonoBehaviour _source;
 
-        private IChargeTelegraph _charger;
+        private IAttackTelegraph _telegraph;
         [SerializeField] private FeedbackConfig _config;
         [Tooltip("Renderers to affect. Empty = every renderer under this object.")]
         [SerializeField] private Renderer[] _renderers = System.Array.Empty<Renderer>();
@@ -22,20 +22,20 @@ namespace Game.Feedback
 
         private void Awake()
         {
-            _charger = (IChargeTelegraph)_source;
+            _telegraph = (IAttackTelegraph)_source;
             _flash = new RendererFlash(TargetRenderers(), _config.HitFlashMaterial);
         }
 
         private void OnEnable()
         {
-            _charger.TelegraphStarted += OnStarted;
-            _charger.TelegraphEnded += OnEnded;
+            _telegraph.TelegraphStarted += OnStarted;
+            _telegraph.TelegraphEnded += OnEnded;
         }
 
         private void OnDisable()
         {
-            _charger.TelegraphStarted -= OnStarted;
-            _charger.TelegraphEnded -= OnEnded;
+            _telegraph.TelegraphStarted -= OnStarted;
+            _telegraph.TelegraphEnded -= OnEnded;
             OnEnded();
         }
 
