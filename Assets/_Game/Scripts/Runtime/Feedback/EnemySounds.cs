@@ -19,7 +19,7 @@ namespace Game.Feedback
         private bool _isBoss;
         private RangedAttack[] _ranged = Array.Empty<RangedAttack>();
         private LaserAttack[] _lasers = Array.Empty<LaserAttack>();
-        private IChargeTelegraph[] _telegraphs = Array.Empty<IChargeTelegraph>();
+        private IAttackTelegraph[] _telegraphs = Array.Empty<IAttackTelegraph>();
 
         private void Awake()
         {
@@ -27,7 +27,7 @@ namespace Game.Feedback
             _isBoss = TryGetComponent(out IBoss _);
             _ranged = GetComponentsInChildren<RangedAttack>(true);
             _lasers = GetComponentsInChildren<LaserAttack>(true);
-            _telegraphs = GetComponentsInChildren<IChargeTelegraph>(true);
+            _telegraphs = GetComponentsInChildren<IAttackTelegraph>(true);
         }
 
         private void OnEnable()
@@ -39,7 +39,7 @@ namespace Game.Feedback
                 ranged.Fired += OnFired;
             foreach (LaserAttack laser in _lasers)
                 laser.PhaseChanged += OnLaserPhaseChanged;
-            foreach (IChargeTelegraph telegraph in _telegraphs)
+            foreach (IAttackTelegraph telegraph in _telegraphs)
                 telegraph.TelegraphStarted += OnTelegraphStarted;
         }
 
@@ -52,7 +52,7 @@ namespace Game.Feedback
                 ranged.Fired -= OnFired;
             foreach (LaserAttack laser in _lasers)
                 laser.PhaseChanged -= OnLaserPhaseChanged;
-            foreach (IChargeTelegraph telegraph in _telegraphs)
+            foreach (IAttackTelegraph telegraph in _telegraphs)
                 telegraph.TelegraphStarted -= OnTelegraphStarted;
         }
 

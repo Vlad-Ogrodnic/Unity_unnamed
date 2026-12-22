@@ -91,6 +91,7 @@ GameObject:
   - component: {fileID: 8420131064918943101}
   - component: {fileID: 2940079410066072639}
   - component: {fileID: 6238923977536100783}
+  - component: {fileID: 1536768234615818394}
   m_Layer: 11
   m_Name: Pickup_Bomb
   m_TagString: Untagged
@@ -149,6 +150,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Items.Pickup
   _kind: 2
   _amount: 1
+--- !u!114 &1536768234615818394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6174543141343906568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b381e3c633a7c248b71890121d5e273, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Feedback.PickupSound
+  _bank: {fileID: 11400000, guid: cf3d9f54bb5e3bc4ebfd0414aa61f5e5, type: 2}
+  _pickup: {fileID: 6238923977536100783}
+  _sound: 11
 --- !u!1001 &5032839901603160053
 PrefabInstance:
   m_ObjectHideFlags: 0
