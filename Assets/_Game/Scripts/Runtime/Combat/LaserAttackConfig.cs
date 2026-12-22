@@ -14,6 +14,9 @@ namespace Game.Combat
 
         [SerializeField, Min(0)] private int _damage = 1;
 
+        [Tooltip("Push given to whoever is hit, along the line, in m/s.")]
+        [SerializeField, Min(0f)] private float _knockbackForce = 3f;
+
         [Tooltip("Width of a line, in m. The warning on the floor has the same width as the hit.")]
         [SerializeField, Min(0.05f)] private float _width = 0.7f;
 
@@ -32,6 +35,7 @@ namespace Game.Combat
         public float TelegraphDuration => _telegraphDuration;
         public float ActiveDuration => _activeDuration;
         public int Damage => _damage;
+        public float KnockbackForce => _knockbackForce;
         public float Width => _width;
         public float MaxLength => _maxLength;
         public float Height => _height;

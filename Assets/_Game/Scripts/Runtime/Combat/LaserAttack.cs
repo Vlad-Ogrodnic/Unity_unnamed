@@ -112,7 +112,7 @@ namespace Game.Combat
                     IDamageable target = OverlapBuffer[i].GetComponentInParent<IDamageable>();
                     if (target == null || target.Team == _owner.Team || _alreadyHit.Contains(target))
                         continue;
-                    if (target.TryTakeDamage(new DamageInfo(_config.Damage, line.Direction, 0f, gameObject, DamageKind.Ranged)))
+                    if (target.TryTakeDamage(new DamageInfo(_config.Damage, line.Direction, _config.KnockbackForce, gameObject, DamageKind.Ranged)))
                         _alreadyHit.Add(target);
                 }
             }

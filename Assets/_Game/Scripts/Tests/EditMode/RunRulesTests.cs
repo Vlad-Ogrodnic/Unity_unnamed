@@ -33,8 +33,10 @@ namespace Game.Tests.EditMode
             var endScreen = new object();
             try
             {
+                GameTime.Freeze(hitStop, blocksInput: false);
+                Assert.That(GameTime.BlocksInput, Is.False, "keys pressed during hit stop must count");
                 GameTime.Freeze(endScreen);
-                GameTime.Freeze(hitStop);
+                Assert.That(GameTime.BlocksInput, Is.True);
                 GameTime.Release(hitStop);
                 Assert.That(Time.timeScale, Is.EqualTo(0f), "hit stop ending must not un-freeze the end screen");
 

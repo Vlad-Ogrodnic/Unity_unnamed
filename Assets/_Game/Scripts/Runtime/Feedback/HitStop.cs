@@ -16,7 +16,7 @@ namespace Game.Feedback
 
             _endTime = Mathf.Max(_active ? _endTime : 0f, Time.unscaledTime + duration);
             _active = true;
-            GameTime.Freeze(this);
+            GameTime.Freeze(this, blocksInput: false);
         }
 
         private void Update()

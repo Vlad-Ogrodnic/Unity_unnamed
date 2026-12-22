@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game.Enemies
 {
-    /// <summary>Walks straight at its target. The room (or the scene, for now) gives it the target.</summary>
+    /// <summary>Walks at its target, around obstacles. The room (or the scene, for now) gives it the target.</summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class ChaserBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider
     {
@@ -19,6 +19,7 @@ namespace Game.Enemies
 
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
+        private ObstacleSteering _steering;
         private State _state;
 
         /// <summary>For visuals: towards the target, also while being knocked back.</summary>
@@ -33,6 +34,7 @@ namespace Game.Enemies
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _steering = new ObstacleSteering(GetComponent<CapsuleCollider>().radius);
         }
 
         private void OnEnable()
@@ -62,7 +64,7 @@ namespace Game.Enemies
             switch (_state)
             {
                 case State.Chase:
-                    velocity = PlanarMath.Direction(_body.position, _target.position, Vector3.zero) * _config.MoveSpeed;
+                    velocity = _steering.DirectionTo(_body.position, _target.position) * _config.MoveSpeed;
                     break;
             }
 

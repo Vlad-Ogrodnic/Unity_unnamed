@@ -12,30 +12,41 @@ namespace Game.Core
     {
         private static readonly HashSet<object> Holders = new HashSet<object>();
 
-        public static bool IsFrozen => Holders.Count > 0;
+        // The holders that also stop the player's input: menus, but not a hit stop of a few frames.
+        private static readonly HashSet<object> InputBlockers = new HashSet<object>();
 
-        public static void Freeze(object holder)
+        /// <summary>A menu holds the time. False during hit stop, so quick key presses aren't lost.</summary>
+        public static bool BlocksInput => InputBlockers.Count > 0;
+
+        public static void Freeze(object holder, bool blocksInput = true)
         {
             Holders.Add(holder);
+            if (blocksInput)
+                InputBlockers.Add(holder);
             Apply();
         }
 
         public static void Release(object holder)
         {
             Holders.Remove(holder);
+            InputBlockers.Remove(holder);
             Apply();
         }
 
         /// <summary>Drops every hold, e.g. before loading a new scene.</summary>
         public static void Reset()
         {
-            Holders.Clear();
+            ResetOnPlay();
             Apply();
         }
 
         private static void Apply() => Time.timeScale = Holders.Count > 0 ? 0f : 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnPlay() => Holders.Clear();
+        private static void ResetOnPlay()
+        {
+            Holders.Clear();
+            InputBlockers.Clear();
+        }
     }
 }

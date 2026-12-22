@@ -125,7 +125,7 @@ public interface IDamageable
 - **`IAimProvider`**: `Vector3 AimDirection` (normalizat, pe XZ) și `Vector3 AimPoint` (punctul de pe podea). Jucătorul îl implementează cu mouse-ul; inamicii care trag pot avea propria implementare. Atacurile depind doar de această interfață, deci modul de țintire se poate schimba fără a atinge armele.
 - **`IInteractable`**: `string Prompt` (doar acțiunea, ex. „Climb”; tasta o adaugă `InteractionPrompt`), `bool CanInteract(PlayerContext)`, `void Interact(PlayerContext)`.
 - **Pooling:** proiectilele și efectele frecvente folosesc `PrefabPool<T>` (peste `UnityEngine.Pool.ObjectPool<T>`). Cine creează pool-ul le dă instanțelor un callback de `Release`; instanțele nu știu de pool.
-- **`GameTime`**: singurul loc care oprește timpul (`Freeze(holder)` / `Release(holder)`). Hit stop, pauza și ecranul de final îl țin fiecare separat; timpul pornește doar când nu-l mai ține nimeni. Nimeni nu scrie direct `Time.timeScale`.
+- **`GameTime`**: singurul loc care oprește timpul (`Freeze(holder)` / `Release(holder)`). Hit stop, pauza și ecranul de final îl țin fiecare separat; timpul pornește doar când nu-l mai ține nimeni. Meniurile blochează și inputul (`BlocksInput`), hit stop-ul nu. Nimeni nu scrie direct `Time.timeScale`.
 - **`PlayerContext`**: ce poate accesa un `IInteractable` la jucător: `Health`, `PlayerInventory`, `PlayerItems`, `PlayerUpgrades`.
 
 ---
@@ -155,7 +155,7 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - Tipurile cu valori proprii își extind config-ul: `ShooterConfig` și `ChargerConfig` derivă din `EnemyConfig`.
 - `TurretBehaviour` (stă pe loc, avertizează, trage o rafală) și `SpinnerBehaviour` (merge încet, trage cercuri: `ProjectileRing`) anunță avertizarea prin `IAttackTelegraph`, interfața generală pe care o ascultă `TelegraphBlink`; `IChargeTelegraph` o extinde.
 - `ShooterBehaviour` e și `IAimProvider` pentru propriul `RangedAttack` (proiectile pe layer-ul `EnemyProjectile`). `ChargerBehaviour` anunță `TelegraphStarted(direction)` / `TelegraphEnded`; pe `Visual`, `TelegraphBlink` clipește și `ChargeDirectionIndicator` arată o săgeată pe podea.
-- Comportamentele sunt mașini de stări mici, scrise direct în cod (enum + switch). Fără NavMesh în MVP: rooms sunt mici, mișcarea directă spre jucător + ocolire simplă e suficientă.
+- Comportamentele sunt mașini de stări mici, scrise direct în cod (enum + switch). Fără NavMesh în MVP: rooms sunt mici, mișcarea directă spre jucător + ocolire simplă e suficientă. `ObstacleSteering` face ocolirea: drept spre țintă dacă drumul e liber, altfel cel mai scurt drum pe tiles de 1 m, căutat pe colliderele reale (o ladă spartă deschide drumul). O folosesc Chaser, Shooter (când se apropie) și Spinner.
 - Inamicul nu își caută singur ținta: `Room` îi dă referința la jucător când îl activează.
 
 ### Rooms și Dungeon
@@ -200,6 +200,8 @@ Secțiunea descrie și sisteme care vin **după MVP** sau care sunt **încă ned
 - `HitStop` (unul pe scenă) oprește timpul câteva frames; `ScreenShake` stă pe cameră și rulează după rig. `ImpactFeedback` le declanșează la `MeleeAttack.Hit`. Efectele vizuale folosesc timp real (`unscaledTime`), ca să meargă și în hit stop.
 - **Sunet:** asset-ul `SoundBank` (`Data/`) ține clipurile și volumele și e canalul prin care se cer sunete: componentele de pe prefabs (`PlayerSounds`, `EnemySounds`, `PickupSound`) ascultă evenimente și apelează `Play(SoundId)`, iar `SoundPlayer` din scenă le redă pe grupul SFX al mixerului. Orice inamic nou are nevoie de `EnemySounds` pe root. `SoundId` se salvează ca număr: valori noi doar la final.
 - `GameMusic` trece de la muzica de dungeon la cea de boss cât ține lupta cu boss-ul. Volumele salvate se aplică prin `AudioVolumes` și în meniu, și în joc. Fișierele din `Audio/Game/` sunt placeholders: se înlocuiesc păstrând numele.
+- **Efecte vizuale:** `EffectBank` + `EffectPlayer` merg la fel ca sunetul, cu câte un ParticleSystem comun pentru fiecare efect. Orice inamic nou are nevoie de `EnemyEffects` pe root, iar orice proiectil nou de `ProjectileEffects`. `EffectId` primește valori noi doar la final. `HurtVignette` rămâne primul copil din canvasul HUD.
+- În pauză, `PauseVolumeSliders` schimbă aceleași volume salvate ca meniul principal, iar `OwnedItemsView` arată items și upgrades din run. `RunStats` numără timpul și inamicii învinși pentru `EndScreen`.
 - `PauseMenu` (Esc) și `EndScreen` („Victory” / „You died”, etajul atins) sunt uGUI, în canvasul `Menus` al scenei `Game`; au nevoie de un `EventSystem` cu `InputSystemUIInputModule`. Încărcarea scenelor trece prin `SceneLoader`, care eliberează `GameTime`. `BossHealthBar` stă în HUD. Tot textul din joc e în engleză.
 - Setările din main menu (`SettingsController` audio, `GraphicsSettingsController`, `ControlsSettingsController`) se salvează în `PlayerPrefs` la Apply; Back renunță la schimbări. În Editor, rezoluția și vsync doar se țin minte; efectul se vede în build.
 - UI-ul se abonează la evenimente (`PlayerInventory.Changed`, `Health.Damaged`) și nu modifică starea jocului. UI-ul de joc e uGUI (Canvas cu `CanvasScaler` la 1920 × 1080).

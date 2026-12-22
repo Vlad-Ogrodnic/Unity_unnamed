@@ -74,7 +74,7 @@ namespace Game.Player
 
         private void OnBombPressed()
         {
-            if (GameTime.IsFrozen)
+            if (GameTime.BlocksInput)
                 return;
 
             if (_inventory.Bombs <= 0)
@@ -89,8 +89,7 @@ namespace Game.Player
         {
             bool wasAiming = IsAiming;
             IsAiming = false;
-            // Not checking GameTime.IsFrozen: a pause has already cancelled the aim, and a release during hit stop must count.
-            if (wasAiming && _inventory.TryConsumeBomb())
+            if (wasAiming && !GameTime.BlocksInput && _inventory.TryConsumeBomb())
                 Throw(LandingPoint);
         }
 

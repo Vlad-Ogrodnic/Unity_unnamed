@@ -31,6 +31,12 @@ namespace Game.Combat
         // The collider just pierced or bounced off, so the next cast doesn't hit it again.
         private Collider _passed;
 
+        /// <summary>It was fired. Carries where from and the flight direction.</summary>
+        public event Action<Vector3, Vector3> Launched;
+
+        /// <summary>It ended on something (not by running out of range). Carries where and the surface's normal.</summary>
+        public event Action<Vector3, Vector3> Impacted;
+
         private void Awake()
         {
             _hitMask = PhysicsLayers.CollisionMaskFor(gameObject.layer);
@@ -52,7 +58,9 @@ namespace Game.Combat
             _pierceLeft = stats.Pierce;
             _ricochetsLeft = stats.Ricochets;
             _passed = null;
-            if (!_flying)
+            if (_flying)
+                Launched?.Invoke(transform.position, _direction);
+            else
                 Despawn();
         }
 
@@ -68,8 +76,9 @@ namespace Game.Combat
             {
                 _checkSpawnOverlap = false;
                 int count = Physics.OverlapSphereNonAlloc(position, _stats.Radius, OverlapBuffer, _hitMask, QueryTriggerInteraction.Ignore);
-                if (count > 0 && !TryPierce(OverlapBuffer[0]))
+                if (count > 0 && !TryPierce(PreferTarget(count)))
                 {
+                    Impacted?.Invoke(position, -_direction);
                     Despawn();
                     return;
                 }
@@ -82,7 +91,11 @@ namespace Game.Combat
                 _remainingRange -= hit.distance;
                 // After a pierce or a bounce it flies on from here next frame.
                 if (!TryPierce(hit.collider) && !TryRicochet(hit))
+                {
+                    // Distance 0 means it already overlapped; then the hit has no contact point.
+                    Impacted?.Invoke(hit.distance > 0f ? hit.point : position, hit.normal);
                     Despawn();
+                }
                 return;
             }
 
@@ -90,6 +103,17 @@ namespace Game.Combat
             _remainingRange -= step;
             if (_remainingRange <= 0f)
                 Despawn();
+        }
+
+        /// <summary>Of the overlapped colliders, one that can be damaged, so a wall right behind an enemy doesn't swallow the shot.</summary>
+        private static Collider PreferTarget(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (OverlapBuffer[i].GetComponentInParent<IDamageable>() != null)
+                    return OverlapBuffer[i];
+            }
+            return OverlapBuffer[0];
         }
 
         /// <summary>The nearest thing in the way, except what was just pierced or bounced off.</summary>

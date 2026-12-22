@@ -1,3 +1,4 @@
+using System;
 using Game.Items;
 using UnityEngine;
 
@@ -14,11 +15,15 @@ namespace Game.Combat
 
         private bool _broken;
 
+        /// <summary>It was destroyed. Carries its position on the floor.</summary>
+        public event Action<Vector3> Broken;
+
         public void Break()
         {
             if (_broken)
                 return;
             _broken = true;
+            Broken?.Invoke(transform.position);
 
             // Inactive right away, so whatever broke it can pass in the same physics step; Destroy waits for the frame's end.
             gameObject.SetActive(false);
