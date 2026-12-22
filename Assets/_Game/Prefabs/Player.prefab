@@ -436,6 +436,9 @@ GameObject:
   - component: {fileID: 6759276110320709202}
   - component: {fileID: 752550430513734170}
   - component: {fileID: 265565626068657091}
+  - component: {fileID: 4644665389299908528}
+  - component: {fileID: 8920115117815500914}
+  - component: {fileID: 3581646307967930862}
   m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
@@ -550,6 +553,7 @@ MonoBehaviour:
   _config: {fileID: 11400000, guid: c45b095fe1c0c4b448cf86f8f1b07527, type: 2}
   _input: {fileID: 6976051051951796654}
   _health: {fileID: 6788532004133125919}
+  _stats: {fileID: 4644665389299908528}
 --- !u!114 &5409167390879837976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -578,6 +582,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Combat.RangedAttack
   _config: {fileID: 11400000, guid: cec75074c0eceff41953faba03ea2e62, type: 2}
   _aimSource: {fileID: 5409167390879837976}
+  _statsSource: {fileID: 4644665389299908528}
 --- !u!114 &3713704178973077248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -630,6 +635,7 @@ MonoBehaviour:
   _config: {fileID: 11400000, guid: 6d2b0f9e93928744d8333bfdd4b4436a, type: 2}
   _aimSource: {fileID: 5409167390879837976}
   _owner: {fileID: 6788532004133125919}
+  _statsSource: {fileID: 4644665389299908528}
 --- !u!114 &6759276110320709202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -643,6 +649,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerInventory
   _config: {fileID: 11400000, guid: c45b095fe1c0c4b448cf86f8f1b07527, type: 2}
+  _stats: {fileID: 4644665389299908528}
 --- !u!114 &752550430513734170
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -673,3 +680,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerInteractor
   _config: {fileID: 11400000, guid: c45b095fe1c0c4b448cf86f8f1b07527, type: 2}
   _input: {fileID: 6976051051951796654}
+--- !u!114 &4644665389299908528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8418346716823873400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbd17c9a84627054e80627c1fc8d09f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerStats
+  _config: {fileID: 11400000, guid: c45b095fe1c0c4b448cf86f8f1b07527, type: 2}
+  _health: {fileID: 6788532004133125919}
+--- !u!114 &8920115117815500914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8418346716823873400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c5daab97d0fa454883a3e2080890a0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerItems
+  _stats: {fileID: 4644665389299908528}
+  _health: {fileID: 6788532004133125919}
+--- !u!114 &3581646307967930862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8418346716823873400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 403e29935f2b1374bba7e6bd815efd7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Player.PlayerUpgrades
+  _stats: {fileID: 4644665389299908528}
+  _inventory: {fileID: 6759276110320709202}
+  _health: {fileID: 6788532004133125919}
