@@ -7,7 +7,7 @@ namespace Game.Core
     {
         private float _invulnerableUntil = float.NegativeInfinity;
 
-        public int Max { get; }
+        public int Max { get; private set; }
         public int Current { get; private set; }
         public float InvulnerabilityDuration { get; }
         public bool IsDead => Current <= 0;
@@ -39,6 +39,16 @@ namespace Game.Core
             if (!died && InvulnerabilityDuration > 0f)
                 _invulnerableUntil = now + InvulnerabilityDuration;
             return true;
+        }
+
+        /// <summary>Changes the maximum. Current health stays the same unless it no longer fits.</summary>
+        public void SetMax(int max)
+        {
+            if (max <= 0)
+                throw new ArgumentOutOfRangeException(nameof(max), "Max health must be positive.");
+
+            Max = max;
+            Current = Math.Min(Current, max);
         }
 
         /// <summary>Heals up to max. Returns how much was actually restored (0 if dead).</summary>

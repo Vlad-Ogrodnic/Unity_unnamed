@@ -11,7 +11,11 @@ namespace Game.Combat
     /// </summary>
     public sealed class Projectile : MonoBehaviour
     {
+        // Keeps a bounced projectile from starting inside the wall it just hit.
+        private const float BounceSkin = 0.01f;
+
         private static readonly Collider[] OverlapBuffer = new Collider[4];
+        private static readonly RaycastHit[] HitBuffer = new RaycastHit[8];
 
         private ProjectileStats _stats;
         private Vector3 _direction;
@@ -21,6 +25,11 @@ namespace Game.Combat
         private int _hitMask;
         private bool _flying;
         private bool _checkSpawnOverlap;
+        private int _pierceLeft;
+        private int _ricochetsLeft;
+
+        // The collider just pierced or bounced off, so the next cast doesn't hit it again.
+        private Collider _passed;
 
         private void Awake()
         {
@@ -40,6 +49,9 @@ namespace Game.Combat
             _release = release;
             _flying = _direction != Vector3.zero;
             _checkSpawnOverlap = true;
+            _pierceLeft = stats.Pierce;
+            _ricochetsLeft = stats.Ricochets;
+            _passed = null;
             if (!_flying)
                 Despawn();
         }
@@ -56,18 +68,21 @@ namespace Game.Combat
             {
                 _checkSpawnOverlap = false;
                 int count = Physics.OverlapSphereNonAlloc(position, _stats.Radius, OverlapBuffer, _hitMask, QueryTriggerInteraction.Ignore);
-                if (count > 0)
+                if (count > 0 && !TryPierce(OverlapBuffer[0]))
                 {
-                    Hit(OverlapBuffer[0]);
+                    Despawn();
                     return;
                 }
             }
 
             float step = Mathf.Min(_stats.Speed * Time.deltaTime, _remainingRange);
-            if (Physics.SphereCast(position, _stats.Radius, _direction, out RaycastHit hit, step, _hitMask, QueryTriggerInteraction.Ignore))
+            if (TryFindHit(position, step, out RaycastHit hit))
             {
                 transform.position = position + _direction * hit.distance;
-                Hit(hit.collider);
+                _remainingRange -= hit.distance;
+                // After a pierce or a bounce it flies on from here next frame.
+                if (!TryPierce(hit.collider) && !TryRicochet(hit))
+                    Despawn();
                 return;
             }
 
@@ -77,11 +92,54 @@ namespace Game.Combat
                 Despawn();
         }
 
-        private void Hit(Collider other)
+        /// <summary>The nearest thing in the way, except what was just pierced or bounced off.</summary>
+        private bool TryFindHit(Vector3 position, float distance, out RaycastHit nearest)
+        {
+            nearest = default;
+            bool found = false;
+            int count = Physics.SphereCastNonAlloc(position, _stats.Radius, _direction, HitBuffer, distance, _hitMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (HitBuffer[i].collider == _passed || (found && HitBuffer[i].distance >= nearest.distance))
+                    continue;
+                nearest = HitBuffer[i];
+                found = true;
+            }
+            return found;
+        }
+
+        /// <summary>Damages the target, if it is one. Returns true if the projectile goes on through it.</summary>
+        private bool TryPierce(Collider other)
         {
             IDamageable target = other.GetComponentInParent<IDamageable>();
-            target?.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source));
-            Despawn();
+            if (target == null)
+                return false;
+
+            bool damaged = target.TryTakeDamage(new DamageInfo(_stats.Damage, _direction, _stats.KnockbackForce, _source));
+            if (!damaged || _pierceLeft <= 0)
+                return false;
+
+            _pierceLeft--;
+            _passed = other;
+            return true;
+        }
+
+        /// <summary>Bounces off walls and obstacles, never off something that can be damaged.</summary>
+        private bool TryRicochet(in RaycastHit hit)
+        {
+            if (_ricochetsLeft <= 0 || hit.collider.GetComponentInParent<IDamageable>() != null)
+                return false;
+
+            Vector3 normal = PlanarMath.FlattenAndNormalize(hit.normal);
+            // Distance 0 means it already overlapped; then there's no usable surface to bounce off.
+            if (normal == Vector3.zero || hit.distance <= 0f)
+                return false;
+
+            _ricochetsLeft--;
+            _direction = PlanarMath.FlattenAndNormalize(Vector3.Reflect(_direction, normal));
+            _passed = hit.collider;
+            transform.SetPositionAndRotation(transform.position + normal * BounceSkin, Quaternion.LookRotation(_direction, Vector3.up));
+            return true;
         }
 
         private void Despawn()
