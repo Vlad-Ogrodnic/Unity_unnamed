@@ -48,6 +48,8 @@ namespace Game.Editor
             { RoomTile.Bomber, "Assets/_Game/Prefabs/Enemies/Enemy_Bomber.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
             { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
+            { RoomTile.Rider, "Assets/_Game/Prefabs/Enemies/Enemy_Rider.prefab" },
+            { RoomTile.SlimeKing, "Assets/_Game/Prefabs/Enemies/Enemy_SlimeKing.prefab" },
         };
 
         [MenuItem("Game/Rooms/Rebuild Room Prefabs")]

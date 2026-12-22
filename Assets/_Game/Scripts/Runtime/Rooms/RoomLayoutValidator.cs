@@ -64,7 +64,7 @@ namespace Game.Rooms
             tile == RoomTile.Chaser || tile == RoomTile.Shooter || tile == RoomTile.Charger
             || tile == RoomTile.Turret || tile == RoomTile.Spinner
             || tile == RoomTile.Bat || tile == RoomTile.Wisp || tile == RoomTile.Slime || tile == RoomTile.Bomber
-            || tile == RoomTile.Warden || tile == RoomTile.Tower;
+            || tile == RoomTile.Warden || tile == RoomTile.Tower || tile == RoomTile.Rider || tile == RoomTile.SlimeKing;
 
         /// <summary>
         /// Where drops and stairs appear: the floor tile nearest to the room's middle that can be

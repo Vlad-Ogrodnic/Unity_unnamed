@@ -15,5 +15,8 @@ namespace Game.Player
         Potion,
         Bomb,
         Interact,
+
+        /// <summary>Has no row in the Controls menu yet.</summary>
+        Inventory,
     }
 }
