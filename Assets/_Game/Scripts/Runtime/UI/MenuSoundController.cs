@@ -1,41 +1,42 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.UI
 {
     [RequireComponent(typeof(AudioSource))]
-    public class MenuSoundController : MonoBehaviour
+    public sealed class MenuSoundController : MonoBehaviour
     {
         public static MenuSoundController Instance { get; private set; }
 
         [Header("Sound Effects")]
-        [SerializeField] private AudioClip hoverSound;
-        [SerializeField] private AudioClip clickSound;
+        [SerializeField, FormerlySerializedAs("hoverSound")] private AudioClip _hoverSound;
+        [SerializeField, FormerlySerializedAs("clickSound")] private AudioClip _clickSound;
 
         [Header("Volume Settings")]
-        [SerializeField, Range(0f, 1f)]
-        private float hoverVolume = 0.25f;
+        [SerializeField, Range(0f, 1f), FormerlySerializedAs("hoverVolume")]
+        private float _hoverVolume = 0.25f;
 
-        [SerializeField, Range(0f, 1f)]
-        private float clickVolume = 0.4f;
+        [SerializeField, Range(0f, 1f), FormerlySerializedAs("clickVolume")]
+        private float _clickVolume = 0.4f;
 
-        private AudioSource audioSource;
+        private AudioSource _audioSource;
 
         private void Awake()
         {
             Instance = this;
-            audioSource = GetComponent<AudioSource>();
+            _audioSource = GetComponent<AudioSource>();
         }
 
         public void PlayHover()
         {
-            if (hoverSound != null)
-                audioSource.PlayOneShot(hoverSound, hoverVolume);
+            if (_hoverSound != null)
+                _audioSource.PlayOneShot(_hoverSound, _hoverVolume);
         }
 
         public void PlayClick()
         {
-            if (clickSound != null)
-                audioSource.PlayOneShot(clickSound, clickVolume);
+            if (_clickSound != null)
+                _audioSource.PlayOneShot(_clickSound, _clickVolume);
         }
 
         private void OnDestroy()

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Game.Core;
 using Game.Enemies;
+using Game.Items;
 using UnityEngine;
 
 namespace Game.Rooms
@@ -21,6 +22,8 @@ namespace Game.Rooms
             Active,
             Cleared
         }
+
+        private const float DropSpacing = 0.3f;
 
         [SerializeField] private RoomConfig _config;
         [SerializeField] private Vector2Int _cells = Vector2Int.one;
@@ -124,11 +127,31 @@ namespace Game.Rooms
             foreach (Door door in _doors)
                 door.Open();
 
-            if (_config != null && _config.PotionPickupPrefab != null && UnityEngine.Random.value < _config.PotionDropChance)
-                Instantiate(_config.PotionPickupPrefab, _dropPoint.position, Quaternion.identity, transform);
-
+            DropRewards();
             Cleared?.Invoke(this);
         }
+
+        /// <summary>Each kind of drop has its own chance, so a room can give several or nothing.</summary>
+        private void DropRewards()
+        {
+            if (_config == null)
+                return;
+
+            int cells = _cells.x * _cells.y;
+            if (_config.PotionPickupPrefab != null && _config.RollPotion(cells))
+                Drop(_config.PotionPickupPrefab, Vector3.left);
+
+            if (_config.BombPickupPrefab != null && _config.RollBomb(cells))
+                Drop(_config.BombPickupPrefab, Vector3.back);
+
+            int coins = _config.RollCoins(cells);
+            if (_config.CoinPickupPrefab != null && coins > 0)
+                Drop(_config.CoinPickupPrefab, Vector3.right).GetComponent<Pickup>().SetAmount(coins);
+        }
+
+        // Slightly apart, so drops can be told from each other but stay on the same free tile.
+        private GameObject Drop(GameObject prefab, Vector3 side) =>
+            Instantiate(prefab, _dropPoint.position + side * DropSpacing, Quaternion.identity, transform);
 
         /// <summary>The door on a given cell side, or null.</summary>
         public Door FindDoor(Vector2Int cell, DoorSide side)

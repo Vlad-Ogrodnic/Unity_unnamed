@@ -77,6 +77,37 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PiercingProjectile_HitsTwoEnemiesOnceEach_AndStopsAtTheSecond()
+        {
+            Health first = CreateTarget("Enemy", Team.Enemy, new Vector3(0f, 0f, 3f), maxHealth: 5);
+            Health second = CreateTarget("Enemy", Team.Enemy, new Vector3(0f, 0f, 5f), maxHealth: 5);
+            Health third = CreateTarget("Enemy", Team.Enemy, new Vector3(0f, 0f, 7f), maxHealth: 5);
+
+            CreateProjectile("PlayerProjectile").Launch(Vector3.forward, new ProjectileStats(1, 20f, 10f, 0.15f, 0f, pierce: 1), null, null);
+            yield return WaitSeconds(1f);
+
+            Assert.That(new[] { first.Current, second.Current, third.Current }, Is.EqualTo(new[] { 4, 4, 5 }));
+        }
+
+        [UnityTest]
+        public IEnumerator RicochetProjectile_BouncesOnceOffAWall()
+        {
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _created.Add(wall);
+            wall.layer = LayerMask.NameToLayer("Obstacle");
+            wall.transform.SetPositionAndRotation(new Vector3(0f, 0.5f, 4f), Quaternion.Euler(0f, 45f, 0f));
+            wall.transform.localScale = new Vector3(4f, 1f, 0.5f);
+            // A wall turned 45 degrees sends a shot flying along +Z off to the side.
+            Health right = CreateTarget("Enemy", Team.Enemy, new Vector3(4f, 0f, 3.6f), maxHealth: 3);
+            Health left = CreateTarget("Enemy", Team.Enemy, new Vector3(-4f, 0f, 3.6f), maxHealth: 3);
+
+            CreateProjectile("PlayerProjectile").Launch(Vector3.forward, new ProjectileStats(1, 20f, 12f, 0.15f, 0f, ricochets: 1), null, null);
+            yield return WaitSeconds(1f);
+
+            Assert.That(right.Current + left.Current, Is.EqualTo(5), "exactly one of the side targets was hit");
+        }
+
+        [UnityTest]
         public IEnumerator Health_DiedFiresOnce()
         {
             Health target = CreateTarget("Enemy", Team.Enemy, Vector3.zero, maxHealth: 1);
@@ -145,6 +176,8 @@ namespace Game.Tests.PlayMode
 
         private Projectile CreateProjectile(string layer)
         {
+            // Colliders are created at the origin; move them to their place in physics before the projectile looks around.
+            Physics.SyncTransforms();
             var go = new GameObject("TestProjectile");
             go.layer = LayerMask.NameToLayer(layer);
             go.transform.position = new Vector3(0f, 0.5f, 0f);

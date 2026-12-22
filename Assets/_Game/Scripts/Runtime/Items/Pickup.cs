@@ -20,6 +20,9 @@ namespace Game.Items
 
         private void OnTriggerStay(Collider other) => TryGiveTo(other);
 
+        /// <summary>For drops whose size is rolled when they appear (coins).</summary>
+        public void SetAmount(int amount) => _amount = Mathf.Max(1, amount);
+
         private void TryGiveTo(Collider other)
         {
             if (_taken)
@@ -40,6 +43,11 @@ namespace Game.Items
             {
                 case PickupKind.Potion:
                     return inventory.TryAddPotions(_amount);
+                case PickupKind.Coins:
+                    inventory.AddCoins(_amount);
+                    return true;
+                case PickupKind.Bomb:
+                    return inventory.TryAddBombs(_amount);
                 default:
                     return false;
             }

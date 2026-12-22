@@ -9,10 +9,10 @@ namespace Game.Enemies
     /// <summary>
     /// The Warden boss (GDD ch. 6). Loops: wait → telegraph (arrow) → charge until a wall → recover
     /// → ring of projectiles → wait. At half health: faster, and calls two Chasers once; they die
-    /// with the boss. Not pushed by knockback.
+    /// with the boss. Not pushed by knockback. Its charge breaks destructible obstacles without stopping.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
-    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph
+    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
+    public sealed class WardenBehaviour : MonoBehaviour, IEnemyBehaviour, IAimProvider, IChargeTelegraph, IBoss
     {
         private enum State
         {
@@ -33,6 +33,8 @@ namespace Game.Enemies
 
         private readonly List<Health> _minions = new List<Health>();
         private Rigidbody _body;
+        private float _radius;
+        private int _collisionMask;
         private State _state = State.Wait;
         private float _stateEndTime;
         private Vector3 _chargeDirection = Vector3.forward;
@@ -47,7 +49,12 @@ namespace Game.Enemies
 
         public void SetTarget(Transform target) => _target = target;
 
-        private void Awake() => _body = GetComponent<Rigidbody>();
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+            _radius = GetComponent<CapsuleCollider>().radius;
+            _collisionMask = PhysicsLayers.CollisionMaskFor(gameObject.layer);
+        }
 
         private void OnEnable()
         {
@@ -99,12 +106,15 @@ namespace Game.Enemies
             }
 
             float speed = _config.ChargeSpeed * (_secondPhase ? _config.SecondPhaseSpeedUp : 1f);
+            if (_state == State.Charge)
+                ChargePath.Clear(_body.position, _radius, _chargeDirection, speed * Time.fixedDeltaTime, _collisionMask);
             _body.linearVelocity = _state == State.Charge ? _chargeDirection * speed : Vector3.zero;
         }
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null)
+            if (_state != State.Charge || collision.collider.GetComponentInParent<IDamageable>() != null
+                || ChargePath.TryBreak(collision.collider))
                 return;
             for (int i = 0; i < collision.contactCount; i++)
             {

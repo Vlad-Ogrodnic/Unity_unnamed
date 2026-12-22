@@ -21,6 +21,8 @@ namespace Game.UI
         [SerializeField] private Color _discovered = new Color(0.35f, 0.35f, 0.4f, 0.8f);
         [Tooltip("The boss room once it's on the map (and not the current room).")]
         [SerializeField] private Color _boss = new Color(0.8f, 0.12f, 0.15f, 0.9f);
+        [SerializeField] private Color _choice = new Color(0.9f, 0.75f, 0.2f, 0.9f);
+        [SerializeField] private Color _forge = new Color(0.9f, 0.45f, 0.1f, 0.9f);
         [SerializeField, Min(0f)] private float _gapPixels = 2f;
 
         private readonly List<Image> _images = new List<Image>();
@@ -95,6 +97,18 @@ namespace Game.UI
             }
         }
 
+        /// <summary>Rooms worth finding again keep their own colour; the others show visited / discovered.</summary>
+        private Color? TypeColor(RoomType type)
+        {
+            switch (type)
+            {
+                case RoomType.Boss: return _boss;
+                case RoomType.Choice: return _choice;
+                case RoomType.Forge: return _forge;
+                default: return null;
+            }
+        }
+
         private void Refresh()
         {
             for (int i = 0; i < _images.Count; i++)
@@ -102,8 +116,7 @@ namespace Game.UI
                 MinimapState.RoomVisibility visibility = _state[i];
                 _images[i].enabled = visibility != MinimapState.RoomVisibility.Hidden;
                 _images[i].color = i == _state.Current ? _current
-                    : _layout.Rooms[i].Type == RoomType.Boss ? _boss
-                    : visibility == MinimapState.RoomVisibility.Visited ? _visited : _discovered;
+                    : TypeColor(_layout.Rooms[i].Type) ?? (visibility == MinimapState.RoomVisibility.Visited ? _visited : _discovered);
             }
         }
     }

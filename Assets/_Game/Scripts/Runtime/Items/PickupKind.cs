@@ -1,8 +1,10 @@
 namespace Game.Items
 {
-    /// <summary>What a pickup gives. Coins are added with M4-02.</summary>
+    /// <summary>What a pickup gives. Stored by number in prefabs: only add at the end.</summary>
     public enum PickupKind
     {
-        Potion
+        Potion,
+        Coins,
+        Bomb
     }
 }

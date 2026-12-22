@@ -37,7 +37,8 @@ namespace Game.Dungeon
         public int NewSeed() => Environment.TickCount ^ (_lastSeed * 31 + 17);
 
         /// <summary>Removes the current floor (if any) and builds a new one, with the player in its start room.</summary>
-        public void Build(int seed)
+        /// <param name="floor">Which floor of the run it is (1-based); decides which bosses it may have.</param>
+        public void Build(int seed, int floor = 1)
         {
             foreach (Room old in _rooms)
             {
@@ -55,12 +56,21 @@ namespace Game.Dungeon
                     shapes.Add(shape);
             }
 
-            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes, _config.AddBossRoom && _catalog.HasBossRoom);
+            var specialRooms = new List<RoomType>();
+            foreach (RoomType type in _config.SpecialRooms)
+            {
+                if (_catalog.HasRoom(type))
+                    specialRooms.Add(type);
+            }
+
+            Layout = FloorLayoutGenerator.Generate(seed, _config.CombatRoomCount, shapes, _config.AddBossRoom && _catalog.HasBossRoom, specialRooms);
             var random = new System.Random(seed);
 
             foreach (PlacedRoom placed in Layout.Rooms)
             {
-                Room template = _catalog.Pick(placed.Type, placed.Size, random);
+                Room template = placed.Type == RoomType.Boss
+                    ? _catalog.PickBoss(_config.BossRoomsFor(floor), placed.Size, random)
+                    : _catalog.Pick(placed.Type, placed.Size, random);
                 Vector3 position = new Vector3(
                     (placed.Origin.x + placed.Size.x * 0.5f) * RoomGrid.CellSize.x,
                     0f,

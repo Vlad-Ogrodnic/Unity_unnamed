@@ -14,20 +14,24 @@ size: 1x1
 - Apoi câte un rând de caractere pentru fiecare rând de podea, **primul rând = nordul** (sus pe ecran). Un caracter = 1 m.
 - Mărimi: `1x1` = 18 × 10, `2x1` = 38 × 10, `1x2` = 18 × 22, `2x2` = 38 × 22 (coloane × rânduri). Pereții nu se desenează.
 - Liniile care încep cu `//` sunt comentarii.
-- Fișierele `Room_Start*.txt` sunt start rooms (fără inamici), `Room_Boss*.txt` sunt boss rooms (1×1, cu boss-ul); restul sunt combat rooms. Generatorul de etaj le ia din `Data/RoomCatalog.asset`, completat automat la rebuild.
+- Fișierele `Room_Start*.txt` sunt start rooms (fără inamici), `Room_Boss*.txt` sunt boss rooms (1×1, cu boss-ul; ce boss apare pe fiecare etaj se alege în `Data/FloorGenerationConfig.asset`), `Room_Choice*.txt` choice rooms, `Room_Forge*.txt` Forge (toate 1×1); restul sunt combat rooms. Generatorul de etaj le ia din `Data/RoomCatalog.asset`, completat automat la rebuild.
 
 | Caracter | Ce e |
 |---|---|
 | `.` | podea |
 | `#` | obstacol (blochează mișcarea și proiectilele) |
-| `X` | obstacol distructibil, **rezervat**: se construiește după M2-05 (bombe și obstacole distructibile) |
+| `X` | obstacol distructibil: blochează ca `#`, dar îl distrug bombele și charge-ul unui Charger / Warden |
 | `C` | Chaser |
 | `S` | Shooter |
 | `R` | Charger |
 | `W` | Warden (boss) |
+| `T` | Tower (boss) |
+| `I` | item pe pedestal (choice room, exact 3) |
+| `U` | upgrade de la Forge (câte unul pentru fiecare asset din `Data/ForgeUpgrades`) |
 
 ## Reguli (verificate de testul `RoomLayoutTests` și la rebuild)
 
 - Ușile sunt la mijlocul fiecărei laturi de celulă, late de 2 tiles. Primele 2 tiles din fața fiecărei uși trebuie să fie podea.
-- Orice tile de podea trebuie să se poată atinge din uși.
+- Ușile, inamicii și locul unde cad drop-urile (podeaua accesibilă cea mai apropiată de mijloc) trebuie să se poată atinge **fără** a distruge vreun `X`.
+- O zonă de podea poate fi închisă doar cu `X` (de exemplu un colț cu surprize), dar niciodată complet cu `#`.
 - Inamicii stau la cel puțin 3 tiles de orice ușă, ca intrarea să fie corectă.

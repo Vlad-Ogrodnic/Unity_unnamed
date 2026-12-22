@@ -1,31 +1,32 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Game.UI
 {
-    public class ButtonHoverEffect : MonoBehaviour,
+    public sealed class ButtonHoverEffect : MonoBehaviour,
         IPointerEnterHandler,
         IPointerExitHandler,
         IPointerDownHandler,
         IPointerUpHandler
     {
         [Header("Animation Settings")]
-        [SerializeField] private float hoverScale = 1.07f;
-        [SerializeField] private float pressedScale = 0.96f;
-        [SerializeField] private float animationSpeed = 15f;
+        [SerializeField, FormerlySerializedAs("hoverScale")] private float _hoverScale = 1.07f;
+        [SerializeField, FormerlySerializedAs("pressedScale")] private float _pressedScale = 0.96f;
+        [SerializeField, FormerlySerializedAs("animationSpeed")] private float _animationSpeed = 15f;
 
-        private Vector3 originalScale;
-        private Vector3 targetScale;
-        private bool isHovered;
-        private Button button;
+        private Vector3 _originalScale;
+        private Vector3 _targetScale;
+        private bool _isHovered;
+        private Button _button;
 
         private void Awake()
         {
-            originalScale = transform.localScale;
-            targetScale = originalScale;
+            _originalScale = transform.localScale;
+            _targetScale = _originalScale;
 
-            button = GetComponent<Button>();
+            _button = GetComponent<Button>();
 
             GetComponent<Image>().alphaHitTestMinimumThreshold = 0.1f;
         }
@@ -34,32 +35,32 @@ namespace Game.UI
         {
             transform.localScale = Vector3.Lerp(
                 transform.localScale,
-                targetScale,
-                Time.unscaledDeltaTime * animationSpeed
+                _targetScale,
+                Time.unscaledDeltaTime * _animationSpeed
             );
         }
 
         private bool CanInteract()
         {
-            return button != null &&
-                   button.isActiveAndEnabled &&
-                   button.IsInteractable();
+            return _button != null &&
+                   _button.isActiveAndEnabled &&
+                   _button.IsInteractable();
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (!CanInteract()) return;
 
-            isHovered = true;
-            targetScale = originalScale * hoverScale;
+            _isHovered = true;
+            _targetScale = _originalScale * _hoverScale;
 
             MenuSoundController.Instance?.PlayHover();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            isHovered = false;
-            targetScale = originalScale;
+            _isHovered = false;
+            _targetScale = _originalScale;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -68,26 +69,26 @@ namespace Game.UI
             if (eventData.button != PointerEventData.InputButton.Left)
                 return;
 
-            targetScale = originalScale * pressedScale;
+            _targetScale = _originalScale * _pressedScale;
 
             MenuSoundController.Instance?.PlayClick();
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-                if (eventData.button != PointerEventData.InputButton.Left)
-                    return;
+            if (eventData.button != PointerEventData.InputButton.Left)
+                return;
 
-                targetScale = isHovered && CanInteract()
-                    ? originalScale * hoverScale
-                    : originalScale;
-            }
+            _targetScale = _isHovered && CanInteract()
+                ? _originalScale * _hoverScale
+                : _originalScale;
+        }
 
         private void OnDisable()
         {
-            isHovered = false;
-            targetScale = originalScale;
-            transform.localScale = originalScale;
+            _isHovered = false;
+            _targetScale = _originalScale;
+            transform.localScale = _originalScale;
         }
     }
 }

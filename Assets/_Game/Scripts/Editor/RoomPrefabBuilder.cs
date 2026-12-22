@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
+using Game.Combat;
 using Game.Dungeon;
+using Game.Economy;
+using Game.Items;
 using Game.Rooms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -18,9 +21,16 @@ namespace Game.Editor
         private const string LayoutFolder = "Assets/_Game/Data/RoomLayouts";
         private const string PrefabFolder = "Assets/_Game/Prefabs/Rooms";
         private const string RoomConfigPath = "Assets/_Game/Data/RoomConfig.asset";
+        private const string DestructibleConfigPath = "Assets/_Game/Data/DestructibleObstacleConfig.asset";
         private const string CatalogPath = "Assets/_Game/Data/RoomCatalog.asset";
         private const string StartRoomPrefix = "Room_Start";
         private const string BossRoomPrefix = "Room_Boss";
+        private const string ChoiceRoomPrefix = "Room_Choice";
+        private const string ForgeRoomPrefix = "Room_Forge";
+        private const string PedestalPath = "Assets/_Game/Prefabs/Interactables/ItemPedestal.prefab";
+        private const string ForgeStationPath = "Assets/_Game/Prefabs/Interactables/ForgeStation.prefab";
+        private const string ItemCatalogPath = "Assets/_Game/Data/ItemCatalog.asset";
+        private const string ForgeUpgradeFolder = "Assets/_Game/Data/ForgeUpgrades";
         private const string MaterialFolder = "Assets/_Game/Materials";
 
         private static readonly Dictionary<RoomTile, string> EnemyPrefabs = new Dictionary<RoomTile, string>
@@ -29,6 +39,7 @@ namespace Game.Editor
             { RoomTile.Shooter, "Assets/_Game/Prefabs/Enemies/Enemy_Shooter.prefab" },
             { RoomTile.Charger, "Assets/_Game/Prefabs/Enemies/Enemy_Charger.prefab" },
             { RoomTile.Warden, "Assets/_Game/Prefabs/Enemies/Enemy_Warden.prefab" },
+            { RoomTile.Tower, "Assets/_Game/Prefabs/Enemies/Enemy_Tower.prefab" },
         };
 
         [MenuItem("Game/Rooms/Rebuild Room Prefabs")]
@@ -69,6 +80,8 @@ namespace Game.Editor
             var startRooms = new List<Object>();
             var combatRooms = new List<Object>();
             var bossRooms = new List<Object>();
+            var choiceRooms = new List<Object>();
+            var forgeRooms = new List<Object>();
             try
             {
                 var assets = new BuildAssets();
@@ -78,7 +91,9 @@ namespace Game.Editor
                     GameObject prefab = PrefabUtility.SaveAsPrefabAsset(room, $"{PrefabFolder}/{layout.Name}.prefab");
                     Object.DestroyImmediate(room);
                     List<Object> list = layout.Name.StartsWith(StartRoomPrefix) ? startRooms
-                        : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms : combatRooms;
+                        : layout.Name.StartsWith(BossRoomPrefix) ? bossRooms
+                        : layout.Name.StartsWith(ChoiceRoomPrefix) ? choiceRooms
+                        : layout.Name.StartsWith(ForgeRoomPrefix) ? forgeRooms : combatRooms;
                     list.Add(prefab.GetComponent<Room>());
                 }
             }
@@ -89,15 +104,15 @@ namespace Game.Editor
                 EditorSceneManager.CloseScene(temp, true);
             }
 
-            UpdateCatalog(startRooms, combatRooms, bossRooms);
+            UpdateCatalog(startRooms, combatRooms, bossRooms, choiceRooms, forgeRooms);
             AssetDatabase.SaveAssets();
             foreach (string error in errors)
                 Debug.LogError(error);
             return layouts.Count;
         }
 
-        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: Room_Start* are start rooms, Room_Boss* boss rooms.</summary>
-        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms, List<Object> bossRooms)
+        /// <summary>Lists the built rooms in Data/RoomCatalog.asset: the name's prefix (Room_Start, _Boss, _Choice, _Forge) gives the type.</summary>
+        private static void UpdateCatalog(List<Object> startRooms, List<Object> combatRooms, List<Object> bossRooms, List<Object> choiceRooms, List<Object> forgeRooms)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
             if (catalog == null)
@@ -109,6 +124,8 @@ namespace Game.Editor
             SetArray(so.FindProperty("_startRooms"), startRooms);
             SetArray(so.FindProperty("_combatRooms"), combatRooms);
             SetArray(so.FindProperty("_bossRooms"), bossRooms);
+            SetArray(so.FindProperty("_choiceRooms"), choiceRooms);
+            SetArray(so.FindProperty("_forgeRooms"), forgeRooms);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -122,9 +139,11 @@ namespace Game.Editor
         private sealed class BuildAssets
         {
             public readonly RoomConfig Config = AssetDatabase.LoadAssetAtPath<RoomConfig>(RoomConfigPath);
+            public readonly DestructibleObstacleConfig DestructibleConfig = AssetDatabase.LoadAssetAtPath<DestructibleObstacleConfig>(DestructibleConfigPath);
             public readonly Material Ground = Load("M_Ground");
             public readonly Material Wall = Load("M_Wall");
             public readonly Material Obstacle = Load("M_Obstacle");
+            public readonly Material Destructible = Load("M_Destructible");
             public readonly Material DoorBars = Load("M_DoorBars");
             public readonly Material Boss = Load("M_Boss");
             public readonly Dictionary<RoomTile, GameObject> Enemies = new Dictionary<RoomTile, GameObject>();
@@ -186,13 +205,15 @@ namespace Game.Editor
             WallSide(walls, DoorSide.East, gaps[DoorSide.East], outer.y, -halfD, new Vector3(halfW - wall / 2f, h / 2f, 0f), assets.Wall, obstacleLayer, false);
             WallSide(walls, DoorSide.West, gaps[DoorSide.West], outer.y, -halfD, new Vector3(-halfW + wall / 2f, h / 2f, 0f), assets.Wall, obstacleLayer, false);
 
-            // Obstacles: merge horizontal runs of '#' into single boxes.
+            // Obstacles: merge horizontal runs of '#' into single boxes. Every 'X' stays separate.
             var obstacles = new GameObject("Obstacles").transform;
             obstacles.SetParent(root.transform, false);
             for (int z = 0; z < interior.y; z++)
             {
                 for (int x = 0; x < interior.x; x++)
                 {
+                    if (layout[x, z] == RoomTile.Destructible)
+                        BuildDestructible($"Destructible_{x}_{z}", obstacles, TileCentre(x, z, halfW, halfD, wall), assets, obstacleLayer);
                     if (layout[x, z] != RoomTile.Obstacle)
                         continue;
                     int end = x;
@@ -222,9 +243,12 @@ namespace Game.Editor
                 }
             }
 
+            BuildInteractables(layout, room, halfW, halfD, wall);
+
             var drop = new GameObject("DropPoint").transform;
             drop.SetParent(root.transform, false);
-            drop.localPosition = NearestFloorToCentre(layout, halfW, halfD, wall);
+            Vector2Int dropTile = RoomLayoutValidator.DropTile(layout);
+            drop.localPosition = TileCentre(dropTile.x, dropTile.y, halfW, halfD, wall);
 
             Set(room, "_config", assets.Config);
             Set(room, "_cells", layout.Cells);
@@ -238,6 +262,53 @@ namespace Game.Editor
                 doorsProp.GetArrayElementAtIndex(i).objectReferenceValue = doors[i];
             so.ApplyModifiedPropertiesWithoutUndo();
             return root;
+        }
+
+        /// <summary>
+        /// Item pedestals ('I', choice room) and upgrade stands ('U', Forge). The stands get the upgrades from
+        /// Data/ForgeUpgrades in file name order, reading the layout row by row from the top left.
+        /// </summary>
+        private static void BuildInteractables(RoomLayout layout, Room room, float halfW, float halfD, int wall)
+        {
+            var root = new GameObject("Interactables").transform;
+            root.SetParent(room.transform, false);
+            var pedestals = new List<Object>();
+            var stations = new List<ForgeStation>();
+            for (int z = layout.Size.y - 1; z >= 0; z--)
+            {
+                for (int x = 0; x < layout.Size.x; x++)
+                {
+                    RoomTile tile = layout[x, z];
+                    if (tile != RoomTile.ItemPedestal && tile != RoomTile.ForgeStation)
+                        continue;
+                    string path = tile == RoomTile.ItemPedestal ? PedestalPath : ForgeStationPath;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                    go.transform.SetParent(root, false);
+                    go.transform.localPosition = TileCentre(x, z, halfW, halfD, wall);
+                    if (tile == RoomTile.ItemPedestal)
+                        pedestals.Add(go.GetComponent<ItemPedestal>());
+                    else
+                        stations.Add(go.GetComponent<ForgeStation>());
+                }
+            }
+
+            if (pedestals.Count > 0)
+            {
+                var so = new SerializedObject(room.gameObject.AddComponent<ChoiceRoom>());
+                so.FindProperty("_catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItemCatalog>(ItemCatalogPath);
+                SetArray(so.FindProperty("_pedestals"), pedestals);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (stations.Count > 0)
+            {
+                string[] files = Directory.GetFiles(ForgeUpgradeFolder, "*.asset");
+                System.Array.Sort(files, System.StringComparer.Ordinal);
+                if (files.Length != stations.Count)
+                    throw new System.InvalidOperationException($"{layout.Name} has {stations.Count} upgrade stands for {files.Length} upgrades.");
+                for (int i = 0; i < files.Length; i++)
+                    Set(stations[i], "_upgrade", AssetDatabase.LoadAssetAtPath<ForgeUpgrade>(files[i].Replace('\\', '/')));
+            }
         }
 
         private static Door BuildDoor(DoorSlot slot, Transform parent, Vector3 centre, Vector3 size, BuildAssets assets, int layer)
@@ -338,26 +409,21 @@ namespace Game.Editor
         private static Vector3 TileCentre(int x, int z, float halfW, float halfD, int wall) =>
             new Vector3(-halfW + wall + x + 0.5f, 0f, -halfD + wall + z + 0.5f);
 
-        private static Vector3 NearestFloorToCentre(RoomLayout layout, float halfW, float halfD, int wall)
+        /// <summary>A 1 m box of its own: gameplay on the root (standing on the floor), graphics in Visual. Not static, it can disappear.</summary>
+        private static void BuildDestructible(string name, Transform parent, Vector3 tileCentre, BuildAssets assets, int layer)
         {
-            Vector2 centre = new Vector2(layout.Size.x, layout.Size.y) * 0.5f;
-            Vector2Int best = Vector2Int.zero;
-            float bestDistance = float.MaxValue;
-            for (int x = 0; x < layout.Size.x; x++)
-            {
-                for (int z = 0; z < layout.Size.y; z++)
-                {
-                    if (layout[x, z] == RoomTile.Obstacle || layout[x, z] == RoomTile.Destructible)
-                        continue;
-                    float d = (new Vector2(x + 0.5f, z + 0.5f) - centre).sqrMagnitude;
-                    if (d < bestDistance)
-                    {
-                        bestDistance = d;
-                        best = new Vector2Int(x, z);
-                    }
-                }
-            }
-            return TileCentre(best.x, best.y, halfW, halfD, wall);
+            var go = new GameObject(name) { layer = layer };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = tileCentre;
+            var collider = go.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, 0.5f, 0f);
+            collider.size = Vector3.one;
+            Set(go.AddComponent<DestructibleObstacle>(), "_config", assets.DestructibleConfig);
+
+            var visual = new GameObject("Visual") { layer = layer };
+            visual.transform.SetParent(go.transform, false);
+            // A bit smaller than the tile, so neighbours read as separate pieces.
+            Box("Crate", visual.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.9f, 0.9f, 0.9f), assets.Destructible, layer, false);
         }
 
         private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material material, int layer, bool collider = true)

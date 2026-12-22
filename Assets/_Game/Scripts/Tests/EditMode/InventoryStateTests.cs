@@ -55,6 +55,26 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Bombs_StartWithSome_AndNeverPassTheMax()
+        {
+            var inventory = new InventoryState(3, maxBombs: 5, startingBombs: 1);
+            Assert.That(inventory.Bombs, Is.EqualTo(1));
+
+            Assert.That(inventory.TryAddBombs(4), Is.True);
+            Assert.That(inventory.TryAddBombs(1), Is.False, "the pickup stays on the floor");
+            Assert.That(inventory.Bombs, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void ConsumeBomb_OnlyWhenThereIsOne()
+        {
+            var inventory = new InventoryState(3, maxBombs: 5, startingBombs: 1);
+            Assert.That(inventory.TryConsumeBomb(), Is.True);
+            Assert.That(inventory.TryConsumeBomb(), Is.False);
+            Assert.That(inventory.Bombs, Is.EqualTo(0));
+        }
+
+        [Test]
         public void NegativeMax_Throws()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new InventoryState(-1));

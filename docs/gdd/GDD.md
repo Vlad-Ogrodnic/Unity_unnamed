@@ -248,7 +248,7 @@ Cu doi bosses (după MVP): etajul 1 are Warden, etajul 2 Tower, iar etajul 3 unu
 
 ## Items pasive (MVP)
 
-Items se găsesc în choice room. Când jucătorul stă lângă un item, îi apar numele și efectul. Numele sunt în engleză, ca tot textul din joc.
+Items se găsesc în choice room. Un item luat **nu mai apare** în același run. Când jucătorul stă lângă un item, îi apar numele și efectul. Numele sunt în engleză, ca tot textul din joc.
 
 | Item | Efect |
 |---|---|
@@ -268,16 +268,16 @@ Items se găsesc în choice room. Când jucătorul stă lângă un item, îi apa
 
 ## Forge (MVP)
 
-Forge-ul vinde upgrades generice pe coins, cu **F**. Prețul unui upgrade crește de fiecare dată când e cumpărat.
+Forge-ul vinde upgrades generice pe coins, cu **F**. Prețul unui upgrade crește de fiecare dată când e cumpărat. Upgrades puternice costă cam cât strângi pe un etaj întreg; din cele mai slabe îți permiți mai multe pe etaj.
 
-- +1 HP maxim
+- +1 HP maxim, vindecă 1 HP
 - +10% damage ranged, +10% fire rate
 - +10% damage melee, −10% cooldown melee
 - +1 potion
 
 ## Coins
 
-Coins cad la curățarea unui room (nu din inamici), se cheltuie la Forge și se pierd la finalul run-ului. Meta currency e o monedă separată (cap. 1, 9).
+Coins cad la curățarea unui room (nu din inamici), cu o șansă; rooms mai mari dau în general recompense mai mari. Se cheltuie la Forge și se pierd la finalul run-ului. Meta currency e o monedă separată (cap. 1, 9).
 
 ## Arme și armură (după MVP)
 
@@ -340,10 +340,12 @@ Rooms se descriu ca text (`Assets/_Game/Data/RoomLayouts/`, format în README-ul
 
 - **HUD:** HP ca bară segmentată, potions, coins (bombe după MVP) și prompt-ul de interacțiune deasupra obiectelor (F). Bara de viață a boss-ului apare doar în lupta cu el.
 - **Minimap** (sus-dreapta): room-ul curent, rooms vizitate și vecinii descoperiți prin uși; restul e ascuns. *Idee:* rooms 1×1 desenate ca pătrat.
-- **Meniuri (MVP, minimale):** main menu (Play / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
+- **Meniuri (MVP, minimale):** main menu (Play / Settings / Quit), pauză cu Esc (Resume / Main menu), ecran de final „Victory” sau „You died”, cu etajul atins și Restart / Main menu.
 - *După MVP:* meniul de unlocks.
 
-**Keybinds custom (nice to have):** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
+**Settings:** volum, grafică (rezoluție, fullscreen, vsync) și controale. Load Game apare în main menu, dar nu face nimic deocamdată.
+
+**Keybinds custom:** jucătorul poate schimba tastele din meniul de setări. Tastele din cap. 3 sunt doar default-urile.
 
 ---
 

@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Items;
 using UnityEngine;
 
 namespace Game.Player
@@ -13,6 +14,7 @@ namespace Game.Player
         [SerializeField] private PlayerConfig _config;
         [SerializeField] private PlayerInputReader _input;
         [SerializeField] private Health _health;
+        [SerializeField] private PlayerStats _stats;
 
         private readonly KnockbackState _knockback = new KnockbackState();
         private Rigidbody _body;
@@ -48,11 +50,15 @@ namespace Game.Player
             else
             {
                 Vector2 move = _input.Move;
-                velocity = new Vector3(move.x, 0f, move.y) * _config.MoveSpeed;
+                velocity = new Vector3(move.x, 0f, move.y) * CurrentSpeed;
             }
 
             _body.linearVelocity = velocity;
         }
+
+        // An unassigned Unity reference isn't a real null, so check it here instead of relying on the interface.
+        private float CurrentSpeed =>
+            _stats != null ? _stats.Evaluate(StatType.MoveSpeed, _config.MoveSpeed) : _config.MoveSpeed;
 
         private void OnDamaged(DamageInfo damage)
         {

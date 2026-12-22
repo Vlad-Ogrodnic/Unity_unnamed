@@ -11,10 +11,17 @@ namespace Game.Core
         [SerializeField] private Team _team;
 
         private HealthState _state;
+        private IDamageModifier _damageModifier;
 
+        /// <summary>A hit got through. Carries the damage after any <see cref="IDamageModifier"/>.</summary>
         public event Action<DamageInfo> Damaged;
+
+        /// <summary>A hit was stopped completely by the object's <see cref="IDamageModifier"/>. Carries the original hit.</summary>
+        public event Action<DamageInfo> Blocked;
+
         public event Action<int> Healed;
         public event Action Died;
+        public event Action MaxChanged;
 
         public Team Team => _team;
         public int Current => State.Current;
@@ -27,6 +34,7 @@ namespace Game.Core
 
         private void Awake()
         {
+            _damageModifier = GetComponent<IDamageModifier>();
             if (_config != null)
                 Configure(_config, _team);
         }
@@ -36,18 +44,38 @@ namespace Game.Core
         {
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
             _team = team;
+            _damageModifier = GetComponent<IDamageModifier>();
             _state = new HealthState(config.MaxHealth, config.InvulnerabilityDuration);
         }
 
         public bool TryTakeDamage(in DamageInfo damage)
         {
-            if (!State.TryDamage(damage.Amount, Time.time, out bool died))
+            DamageInfo applied = damage;
+            if (_damageModifier != null && damage.Amount > 0 && !IsDead && !IsInvulnerable)
+            {
+                int amount = _damageModifier.ModifyDamage(damage);
+                if (amount <= 0)
+                {
+                    Blocked?.Invoke(damage);
+                    return false;
+                }
+                applied = new DamageInfo(amount, damage.Direction, damage.KnockbackForce, damage.Source, damage.Kind);
+            }
+
+            if (!State.TryDamage(applied.Amount, Time.time, out bool died))
                 return false;
 
-            Damaged?.Invoke(damage);
+            Damaged?.Invoke(applied);
             if (died)
                 Died?.Invoke();
             return true;
+        }
+
+        /// <summary>Changes the maximum (e.g. a max HP item). Doesn't heal.</summary>
+        public void SetMax(int max)
+        {
+            State.SetMax(max);
+            MaxChanged?.Invoke();
         }
 
         public int Heal(int amount)

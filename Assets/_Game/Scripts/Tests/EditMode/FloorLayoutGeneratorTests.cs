@@ -68,6 +68,22 @@ namespace Game.Tests.EditMode
             Assert.That(distance.Max(), Is.EqualTo(distance[boss.Index]), "no room is farther than the boss room");
         }
 
+        [TestCaseSource(nameof(Seeds))]
+        public void SpecialRooms_AreDeadEnds_AwayFromTheBoss(int seed)
+        {
+            var special = new[] { RoomType.Choice, RoomType.Forge };
+            FloorLayout layout = FloorLayoutGenerator.Generate(seed, 8, Shapes, addBossRoom: true, specialRooms: special);
+
+            foreach (RoomType type in special)
+            {
+                PlacedRoom room = layout.Rooms.Single(r => r.Type == type);
+                Assert.That(layout.Neighbours(room.Index).Count, Is.EqualTo(1), $"{type} is a dead end");
+                Assert.That(layout.Rooms[layout.Neighbours(room.Index)[0]].Type, Is.Not.EqualTo(RoomType.Boss));
+            }
+            PlacedRoom boss = layout.Rooms.Single(r => r.Type == RoomType.Boss);
+            Assert.That(layout.Neighbours(boss.Index).Count, Is.EqualTo(1), "the boss room stays a dead end");
+        }
+
         private static int[] Distances(FloorLayout layout)
         {
             var d = Enumerable.Repeat(-1, layout.Rooms.Count).ToArray();
