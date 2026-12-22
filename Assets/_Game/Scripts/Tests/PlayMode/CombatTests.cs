@@ -61,11 +61,15 @@ namespace Game.Tests.PlayMode
 
             Projectile blocked = CreateProjectile("PlayerProjectile");
             bool blockedReleased = false;
+            Vector3? impact = null;
+            blocked.Impacted += (position, _) => impact = position;
             blocked.Launch(Vector3.forward, Stats(), null, _ => blockedReleased = true);
 
             Projectile shortRange = CreateProjectile("PlayerProjectile");
             shortRange.transform.position = new Vector3(10f, 0.5f, 0f);
             bool rangeReleased = false;
+            bool rangeImpacted = false;
+            shortRange.Impacted += (_, _) => rangeImpacted = true;
             shortRange.Launch(Vector3.forward, new ProjectileStats(1, 20f, 2f, 0.15f, 0f), null, _ => rangeReleased = true);
 
             yield return WaitSeconds(1f);
@@ -73,6 +77,10 @@ namespace Game.Tests.PlayMode
             Assert.That(enemyBehindWall.Current, Is.EqualTo(3));
             Assert.That(blockedReleased, Is.True);
             Assert.That(rangeReleased, Is.True);
+            // Only a real hit shows an impact, and on the wall's near face.
+            Assert.That(impact.HasValue, Is.True);
+            Assert.That(impact.Value.z, Is.EqualTo(2.5f).Within(0.05f));
+            Assert.That(rangeImpacted, Is.False);
             Assert.That(shortRange.transform.position.z, Is.EqualTo(2f).Within(0.01f));
         }
 

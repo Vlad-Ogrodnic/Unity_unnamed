@@ -47,6 +47,25 @@ namespace Game.Feedback
         [Tooltip("Side-to-side wiggle of the character's visual, in m.")]
         [SerializeField, Min(0f)] private float _deniedShakeAmplitude = 0.08f;
 
+        [Header("Player hurt (red screen edges)")]
+        [Tooltip("Its alpha is not used; see the two below.")]
+        [SerializeField] private Color _hurtColor = new Color(0.8f, 0.05f, 0.05f);
+
+        [Tooltip("Opacity at the very edge right after a hit (0-1).")]
+        [SerializeField, Range(0f, 1f)] private float _hurtAlpha = 0.45f;
+
+        [Tooltip("Real seconds until it is gone.")]
+        [SerializeField, Min(0.01f)] private float _hurtDuration = 0.45f;
+
+        [Tooltip("At this much HP or less the edges pulse.")]
+        [SerializeField, Min(0)] private int _lowHealth = 1;
+
+        [Tooltip("Strongest opacity of the low HP pulse (0-1).")]
+        [SerializeField, Range(0f, 1f)] private float _lowHealthAlpha = 0.2f;
+
+        [Tooltip("Seconds per pulse.")]
+        [SerializeField, Min(0.1f)] private float _lowHealthPulsePeriod = 2f;
+
         public Material HitFlashMaterial => _hitFlashMaterial;
         public float HitFlashDuration => _hitFlashDuration;
         public float InvulnerabilityBlinkInterval => _invulnerabilityBlinkInterval;
@@ -61,5 +80,11 @@ namespace Game.Feedback
         public float ExplosionVisualDuration => _explosionVisualDuration;
         public float DeniedShakeDuration => _deniedShakeDuration;
         public float DeniedShakeAmplitude => _deniedShakeAmplitude;
+        public Color HurtColor => _hurtColor;
+        public float HurtAlpha => _hurtAlpha;
+        public float HurtDuration => _hurtDuration;
+        public int LowHealth => _lowHealth;
+        public float LowHealthAlpha => _lowHealthAlpha;
+        public float LowHealthPulsePeriod => _lowHealthPulsePeriod;
     }
 }
